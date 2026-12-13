@@ -15,7 +15,7 @@ ${main}
 export function tagsIndex({ site, assets, folders, tags }) {
   const page = {
     title: `Tags · ${site.name}`,
-    description: `All tags used in the ${site.name} notes.`,
+    description: `All tags used in the notes of the ${site.name}.`,
     path: '/tags',
     type: 'website',
     bodyClass: 'page-tags',
@@ -35,7 +35,7 @@ export function tagPage({ site, assets, folders, tag }) {
   const page = {
     title: `#${tag.name} · ${site.name}`,
     description: `Notes tagged #${tag.name} in the ${site.name}.`,
-    path: `/tags/${tag.slug}`,
+    path: `/tags/${encodeURIComponent(tag.slug)}`,
     type: 'website',
     bodyClass: 'page-tags',
     active: 'tags',
