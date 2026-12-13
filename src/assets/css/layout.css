@@ -48,7 +48,7 @@
 
 @media (max-width:899px){
   .sidebar,.sidebar-drawer-only{display:block;position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;z-index:50;background:var(--surface);padding:8px 12px 24px;box-shadow:0 0 40px rgba(15,23,42,.18);transform:translateX(-100%);transition:transform .2s ease,visibility .2s;visibility:hidden;overflow-y:auto}
-  .sidebar.is-open{transform:none;visibility:visible}
+  .sidebar.is-open{transform:none;visibility:visible;transition:transform .2s ease}
   .drawer-head{display:flex;justify-content:space-between;align-items:center;height:52px;padding-left:10px;font-weight:700}
   .drawer-close{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
   .drawer-close:hover{background:var(--line-2)}
