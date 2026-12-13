@@ -443,12 +443,241 @@ function parseList(lines, i, ctx, depth) {
   };
 }
 
+function highlightShellLine(line) {
+  let out = '';
+  let buf = '';
+  const flush = () => {
+    out += escapeHtml(buf);
+    buf = '';
+  };
+  let i = 0;
+  while (i < line.length) {
+    const c = line[i];
+    if (c === '\\') {
+      buf += line.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      flush();
+      let j = i + 1;
+      while (j < line.length) {
+        if (c === '"' && line[j] === '\\') {
+          j += 2;
+          continue;
+        }
+        if (line[j] === c) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      j = Math.min(j, line.length);
+      out += `<span class="tok-string">${escapeHtml(line.slice(i, j))}</span>`;
+      i = j;
+      continue;
+    }
+    if (c === '#' && (line.slice(0, i).trim() === '' || line[i - 1] === ' ' || line[i - 1] === '\t')) {
+      flush();
+      out += `<span class="tok-comment">${escapeHtml(line.slice(i))}</span>`;
+      return out;
+    }
+    buf += c;
+    i++;
+  }
+  flush();
+  return out;
+}
+
 function highlightShell(code) {
-  return escapeHtml(code);
+  return code.split('\n').map(highlightShellLine).join('\n');
+}
+
+const unescapeHtml = (s) =>
+  s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+function restore(s, arr) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, n) => arr[Number(n)]);
+  } while (s !== prev && s.includes('\u0000'));
+  return s;
+}
+
+function isSafeUrl(url) {
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url);
+  if (!scheme) return true;
+  return ['http', 'https', 'mailto'].includes(scheme[1].toLowerCase());
+}
+
+function findClose(s, i, open, close) {
+  let level = 0;
+  for (let j = i; j < s.length; j++) {
+    if (s[j] === '\\') {
+      j++;
+      continue;
+    }
+    if (s[j] === open) level++;
+    else if (s[j] === close) {
+      level--;
+      if (level === 0) return j;
+    }
+  }
+  return -1;
+}
+
+const STRONG_RES = [/\*\*(?=\S)(.+?)(?<=\S)\*\*/gu, /(?<![\p{L}\p{N}_])__(?=\S)(.+?)(?<=\S)__(?![\p{L}\p{N}_])/gu];
+const EM_RES = [
+  /(?<![\p{L}\p{N}*\\])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\p{L}\p{N}*])/gu,
+  /(?<![\p{L}\p{N}_\\])_(?=\S)(.+?)(?<=\S)_(?![\p{L}\p{N}_])/gu,
+];
+const DEL_RE = /~~(?=\S)(.+?)(?<=\S)~~/gu;
+const TAG_RE = /(^|[\s(])#([\p{L}\p{N}_/-]*[\p{L}_/-][\p{L}\p{N}_/-]*)/gu;
+
+function inlineStage(src, ctx, st, nested) {
+  const put = (html, plain) => {
+    st.html.push(html);
+    st.plain.push(plain);
+    return `\u0000${st.html.length - 1}\u0000`;
+  };
+  let s = '';
+  for (let i = 0; i < src.length; ) {
+    if (src[i] === '\\' && src[i + 1] === '`') {
+      s += '\\`';
+      i += 2;
+      continue;
+    }
+    if (src[i] !== '`') {
+      s += src[i++];
+      continue;
+    }
+    let j = i;
+    while (src[j] === '`') j++;
+    const n = j - i;
+    let found = -1;
+    for (let k = j; k < src.length; ) {
+      if (src[k] !== '`') {
+        k++;
+        continue;
+      }
+      let e = k;
+      while (src[e] === '`') e++;
+      if (e - k === n) {
+        found = k;
+        break;
+      }
+      k = e;
+    }
+    if (found < 0) {
+      s += src.slice(i, j);
+      i = j;
+      continue;
+    }
+    let content = src.slice(j, found).replace(/\n/g, ' ');
+    if (content.length >= 2 && content[0] === ' ' && content[content.length - 1] === ' ' && content.trim()) {
+      content = content.slice(1, -1);
+    }
+    s += put(`<code class="md-code">${escapeHtml(content)}</code>`, content);
+    i = found + n;
+  }
+
+  s = s.replace(/\\([\\`*_{}[\]()#+\-.!|<>~])/g, (_, c) => put(escapeHtml(c), c));
+
+  if (!nested) {
+    s = s.replace(/<(https?:\/\/[^\s<>]+)>/g, (_, u) =>
+      put(`<a class="ext-link" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(u)}</a>`, u),
+    );
+
+    let out = '';
+    for (let i = 0; i < s.length; ) {
+      if (s[i] === '[') {
+        const close = findClose(s, i, '[', ']');
+        if (close > 0 && s[close + 1] === '(') {
+          const pclose = findClose(s, close + 1, '(', ')');
+          if (pclose > 0) {
+            const dest = s.slice(close + 2, pclose).trim();
+            const dm = /^(<[^>]*>|\S+)(?:\s+("[^"]*"|'[^']*'|\([^)]*\)))?$/.exec(dest);
+            if (dm && !dest.includes('\u0000')) {
+              let url = dm[1];
+              if (url.startsWith('<')) url = url.slice(1, -1);
+              const inner = inlineStage(s.slice(i + 1, close), ctx, st, true);
+              out += put(linkHtml(inner.h, url, ctx), inner.p);
+              i = pclose + 1;
+              continue;
+            }
+          }
+        }
+      }
+      out += s[i++];
+    }
+    s = out;
+
+    s = s.replace(/https?:\/\/[^\s<>"\u0000]+/g, (match) => {
+      let url = match;
+      let tail = '';
+      for (;;) {
+        const last = url[url.length - 1];
+        if ('.,;:!?'.includes(last)) {
+          tail = last + tail;
+          url = url.slice(0, -1);
+        } else if (last === ')' && (url.match(/\)/g) || []).length > (url.match(/\(/g) || []).length) {
+          tail = last + tail;
+          url = url.slice(0, -1);
+        } else break;
+      }
+      return put(`<a class="ext-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`, url) + tail;
+    });
+  }
+
+  let h = escapeHtml(s);
+  let p = s;
+
+  for (const re of STRONG_RES) {
+    h = h.replace(re, (_, inner) => {
+      const plain = restore(unescapeHtml(inner), st.plain).trim();
+      const slug = nested ? undefined : ctx.opts.titleToSlug.get(plain);
+      if (slug && slug !== ctx.opts.currentSlug) {
+        if (!ctx.outgoing.includes(slug)) ctx.outgoing.push(slug);
+        return `<a class="note-link" href="/notes/${escapeHtml(slug)}"><strong>${inner}</strong></a>`;
+      }
+      return `<strong>${inner}</strong>`;
+    });
+    p = p.replace(re, '$1');
+  }
+  for (const re of EM_RES) {
+    h = h.replace(re, '<em>$1</em>');
+    p = p.replace(re, '$1');
+  }
+  h = h.replace(DEL_RE, '<del>$1</del>');
+  p = p.replace(DEL_RE, '$1');
+
+  if (!nested) {
+    h = h.replace(TAG_RE, (_, pre, tag) => {
+      const name = tag.toLowerCase();
+      if (!ctx.inlineTags.includes(name)) ctx.inlineTags.push(name);
+      return `${pre}<a class="tag" href="${escapeHtml(ctx.opts.tagUrl(name))}">#${tag}</a>`;
+    });
+  }
+  return { h, p };
+}
+
+function linkHtml(textHtml, url, ctx) {
+  if (url.startsWith('#')) return `<a href="${escapeHtml(url)}">${textHtml}</a>`;
+  const r = ctx.opts.resolveLink(url);
+  if (r && r.hidden) return `<span class="note-link-hidden">${textHtml}</span>`;
+  if (r && r.url) {
+    if (r.slug && r.slug !== ctx.opts.currentSlug && !ctx.outgoing.includes(r.slug)) ctx.outgoing.push(r.slug);
+    return `<a class="note-link" href="${escapeHtml(r.url)}">${textHtml}</a>`;
+  }
+  if (!isSafeUrl(url)) return textHtml;
+  return `<a class="ext-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${textHtml}</a>`;
 }
 
 function renderInline(text, ctx) {
-  return { html: escapeHtml(text), plain: text };
+  const st = { html: [], plain: [] };
+  const { h, p } = inlineStage(text, ctx, st, false);
+  return { html: restore(h, st.html), plain: restore(p, st.plain) };
 }
 
 function cutDescription(text) {
