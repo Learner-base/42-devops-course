@@ -1,0 +1,369 @@
+{
+  "note": "notes/05-vim-va-tmux.md",
+  "questions": [
+    {
+      "id": "05-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "vim Normal rejimida `o` tugmasi nima qiladi?",
+      "options": [
+        "Pastda yangi qator ochib Insert rejimiga o'tadi",
+        "Kursordan keyin Insert rejimiga o'tadi",
+        "Kursor oldidan Insert rejimiga o'tadi",
+        "Boshqa faylni ochish oynasini chiqaradi"
+      ],
+      "answer": 0,
+      "why": "Insert rejimiga `i` (kursor oldidan), `a` (kursordan keyin) va `o` (pastda yangi qator ochib) bilan o'tiladi."
+    },
+    {
+      "id": "05-02",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Faylni ochib, hech narsa bosmasdan darhol matn yoza boshladingiz. Nima uchun fayl buziladi?",
+      "code": "vim notes.txt\n# hech narsa bosmasdan yozilgan matn: deploy xato bo'ldi",
+      "options": [
+        "vim faylni faqat o'qish uchun ochgan",
+        "Normal rejimda har bir harf buyruq bo'lib ishlaydi",
+        "Matn faylning oxiriga emas, boshiga yoziladi",
+        "vim Insert rejimida ochiladi, lekin tez yozib bo'lmaydi"
+      ],
+      "answer": 1,
+      "why": "vim Normal rejimda ochiladi va u yerda har bir harf buyruq (`d`, `x` o'chiradi). Avval `i` bosish kerak."
+    },
+    {
+      "id": "05-03",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Faylda bir qatorni o'zgartirib, saqlamasdan `:q` yozdingiz. vim nima deydi?",
+      "code": "vim config.txt\n# bir qator o'zgartirildi, Esc\n:q",
+      "options": [
+        "E32: No file name",
+        "E212: Can't open file for writing",
+        "E37: No write since last change",
+        "Hech narsa demaydi, vim yopiladi"
+      ],
+      "answer": 2,
+      "why": "Saqlanmagan o'zgarish bo'lsa `:q` ishlamaydi va E37 chiqadi. Yechim: `:w` yoki `:q!`."
+    },
+    {
+      "id": "05-04",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Nega saqlab bo'lmadi va to'g'ri yo'l qaysi?",
+      "code": "vim /etc/nginx/nginx.conf\n# o'zgartirish kiritildi\n:w\nE212: Can't open file for writing",
+      "options": [
+        "Fayl nomsiz ochilgan, `:w nginx.conf` kerak",
+        "Avval `Esc` bosilmagan, `:w` matn bo'lib tushgan",
+        "Fayl juda katta, `:wq` bilan saqlash kerak",
+        "Yozish ruxsati yo'q, faylni `sudo vim` bilan ochish kerak"
+      ],
+      "answer": 3,
+      "why": "E212 — faylga yozish ruxsati yo'q (masalan `/etc` ichida). Faylni `sudo vim` bilan qayta ochish kerak."
+    },
+    {
+      "id": "05-05",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "vim argumentsiz ochildi, bir qator yozildi, keyin `Esc` va `:w`. Qaysi xato chiqadi?",
+      "code": "vim\ni\nsalom\nEsc\n:w",
+      "options": [
+        "E32: No file name",
+        "E37: No write since last change",
+        "E212: Can't open file for writing",
+        "Xato chiqmaydi, fayl saqlanadi"
+      ],
+      "answer": 0,
+      "why": "Fayl nomsiz ochilgan bo'lsa E32 chiqadi. `:w fayl.txt` bilan nom berib saqlanadi."
+    },
+    {
+      "id": "05-06",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Foydalanuvchi saqlab chiqmoqchi edi, lekin `:wq` faylning ichiga yozilib qoldi. Sabab?",
+      "code": "-- INSERT --\nserver_name example.com;\n:wq",
+      "options": [
+        "`:wq` faqat terminalda ishlaydi",
+        "U Insert rejimida yozilgan, avval `Esc` kerak edi",
+        "`:wq` o'rniga faqat `ZZ` ishlaydi",
+        "Fayl nomsiz ochilgani uchun"
+      ],
+      "answer": 1,
+      "why": "`:wq`ni Insert rejimida yozish uni matn qilib faylga tushiradi. `:` buyruqlari Normal rejimda yoziladi, shuning uchun avval `Esc`."
+    },
+    {
+      "id": "05-07",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "Quyidagilardan qaysi biri faylni SAQLAMASDAN chiqadi?",
+      "options": [
+        ":wq",
+        ":x",
+        ":q!",
+        "ZZ"
+      ],
+      "answer": 2,
+      "why": "`:q!` — saqlamasdan majburan chiqish. `:wq`, `:x` va `ZZ` saqlab chiqadi."
+    },
+    {
+      "id": "05-08",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "Kursor 1-qatorda. Normal rejimda `dd`, keyin `p` bosildi. Fayl qanday ko'rinadi?",
+      "code": "bir\nikki\nuch",
+      "options": [
+        "bir, bir, ikki, uch",
+        "ikki, uch",
+        "bir, ikki, uch",
+        "ikki, bir, uch"
+      ],
+      "answer": 3,
+      "why": "`dd` qatorni o'chirib xotiraga oladi, `p` uni kursordan keyin (pastga) joylaydi. `dd`, keyin `p` — qatorni ko'chirish."
+    },
+    {
+      "id": "05-09",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "Kursor 1-qatorda. Normal rejimda `yy`, keyin `p` bosildi. Natija?",
+      "code": "a\nb",
+      "options": [
+        "a, a, b",
+        "b, a",
+        "a, b, a",
+        "a, b"
+      ],
+      "answer": 0,
+      "why": "`yy` qatorni nusxalaydi, `p` kursordan keyin joylaydi. `yy` keyin `p` — qatorni dublikat qilish."
+    },
+    {
+      "id": "05-10",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "Normal rejimda `$`, keyin `a` bosilsa nima bo'ladi?",
+      "options": [
+        "Fayl oxiriga o'tib, yangi qator ochadi",
+        "Qator oxiriga o'tib, o'sha yerdan yozishni boshlaydi",
+        "Qator boshiga o'tib, oldidan yozishni boshlaydi",
+        "Butun qatorni nusxalaydi"
+      ],
+      "answer": 1,
+      "why": "`$` — qator oxiri, `a` — kursordan keyin Insert. Cheat-sheet: `$` keyin `a` — oxiriga yozish."
+    },
+    {
+      "id": "05-11",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "Katta log faylning oxiriga bir zumda o'tish uchun vim'da qaysi tugma?",
+      "options": [
+        "gg",
+        "$",
+        "G",
+        "0"
+      ],
+      "answer": 2,
+      "why": "`gg` — fayl boshi, `G` — fayl oxiri. `$` va `0` faqat joriy qator ichida harakatlanadi."
+    },
+    {
+      "id": "05-12",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`u` bilan bekor qilingan o'zgarishni qayta tiklash (redo) uchun nima bosiladi?",
+      "options": [
+        "U",
+        "p",
+        "P",
+        "Ctrl+r"
+      ],
+      "answer": 3,
+      "why": "vim'da `u` — undo, `Ctrl+r` — redo."
+    },
+    {
+      "id": "05-13",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`/proxy_pass` bilan qidirgandan keyin `n` nima qiladi?",
+      "options": [
+        "Keyingi moslikka o'tadi",
+        "Oldingi moslikka o'tadi",
+        "Qidiruvni bekor qiladi",
+        "Topilgan so'zni o'chiradi"
+      ],
+      "answer": 0,
+      "why": "`/so'z` — qidirish, `n` — keyingi moslik, `N` — oldingi moslik."
+    },
+    {
+      "id": "05-14",
+      "type": "output",
+      "section": "mashq",
+      "q": "5 qatorli fayl. Normal rejimda ketma-ket `gg`, `j`, `yy`, `G`, `p` bosildi. Natija?",
+      "code": "1\n2\n3\n4\n5",
+      "options": [
+        "2, 1, 2, 3, 4, 5",
+        "1, 2, 3, 4, 5, 2",
+        "1, 2, 2, 3, 4, 5",
+        "1, 3, 4, 5, 2"
+      ],
+      "answer": 1,
+      "why": "`gg` `j` — 2-qatorga, `yy` uni nusxalaydi, `G` — oxirgi qatorga, `p` nusxani pastga joylaydi. 2-qator o'chirilmaydi."
+    },
+    {
+      "id": "05-15",
+      "type": "does",
+      "section": "mashq",
+      "q": "`~/.bashrc` oxiriga yangi qator qo'shish uchun vim'da Normal rejimda qaysi ketma-ketlik to'g'ri?",
+      "options": [
+        "gg, o",
+        "G, x",
+        "G, o",
+        "$, p"
+      ],
+      "answer": 2,
+      "why": "`G` fayl oxiriga olib boradi, `o` pastda yangi qator ochib Insert rejimiga o'tadi."
+    },
+    {
+      "id": "05-16",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "tmux'da window nima?",
+      "options": [
+        "Alohida SSH ulanish",
+        "Oynaning bo'lagi, alohida shell bilan",
+        "tmux server'ining o'zi",
+        "Sessiya ichidagi \"tab\""
+      ],
+      "answer": 3,
+      "why": "Window — sessiya ichidagi \"tab\". Oynani bo'laklarga bo'lish esa pane deyiladi."
+    },
+    {
+      "id": "05-17",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "tmux'da `C-b z` nima qiladi?",
+      "options": [
+        "Joriy pane'ni to'liq ekranga yoyadi yoki qaytaradi",
+        "Joriy pane'ni yopadi",
+        "Sessiyadan detach qiladi",
+        "Yangi window ochadi"
+      ],
+      "answer": 0,
+      "why": "`C-b z` — joriy pane'ni to'liq ekran qilish / qaytarish (zoom)."
+    },
+    {
+      "id": "05-18",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "tmux ichida dastur ishga tushirildi. SSH'ni yopishdan oldin tmux'dan `exit` bilan chiqildi. Qaytib kelganda dastur o'lgan edi. Xato qayerda?",
+      "options": [
+        "Sessiyaga nom berilgani uchun",
+        "`exit` shell'ni (oxirgisi bo'lsa sessiyani) yopadi; `C-b d` kerak edi",
+        "tmux SSH uzilganda doim dasturni o'ldiradi",
+        "`tmux attach` o'rniga `tmux ls` ishlatilishi kerak edi"
+      ],
+      "answer": 1,
+      "why": "tmux'dan `exit` bilan chiqish shell'ni yopadi va ichidagi dastur o'ladi. Dasturni qoldirish uchun `C-b d` (detach)."
+    },
+    {
+      "id": "05-19",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Foydalanuvchi `Ctrl`, `b` va `d`ni bir vaqtda bosib turadi, lekin detach bo'lmaydi. Nega?",
+      "options": [
+        "tmux'da detach tugmasi `x`",
+        "Detach faqat `tmux kill-session` bilan bo'ladi",
+        "Prefix'ni qo'yib yuborib, keyin `d`ni bosish kerak",
+        "Avval `Esc` bosish kerak"
+      ],
+      "answer": 2,
+      "why": "Hamma tmux tugmalari prefix'dan keyin: `Ctrl+b` bosib qo'yib yuboriladi, keyin tugma bosiladi."
+    },
+    {
+      "id": "05-20",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Tarixdan buyruq qidirmoqchi bo'lib `Ctrl+R` bosildi, lekin ekranda faqat `^R` chiqdi. Sabab?",
+      "code": "$ python3 -m http.server 8000\n^R",
+      "options": [
+        "`history` buyrug'i o'chirilgan",
+        "tmux ichida `Ctrl+R` ishlamaydi",
+        "`Ctrl+R` faqat vim ichida ishlaydi",
+        "Dastur ishlab turibdi; avval `Ctrl+C` bilan to'xtatish kerak"
+      ],
+      "answer": 3,
+      "why": "Dastur ishlab turgan paytda `Ctrl+R` ishlamaydi va faqat `^R` chiqadi. Avval `Ctrl+C`."
+    },
+    {
+      "id": "05-21",
+      "type": "does",
+      "section": "best-practices",
+      "q": "tmux ichida deploy ketyapti va SSH ulanish uzilib qoldi. Qayta ulangach nima qilasiz?",
+      "options": [
+        "`tmux attach` bilan sessiyaga qaytasiz",
+        "Deploy'ni boshidan qayta boshlaysiz",
+        "`tmux new` bilan yangi sessiya ochasiz",
+        "Server'ni reboot qilasiz"
+      ],
+      "answer": 0,
+      "why": "Session terminaldan alohida yashaydi, SSH uzilsa ham ichidagi dastur ishlayveradi. Ulanish uzilsa `tmux attach`."
+    },
+    {
+      "id": "05-22",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`deploy` nomli yangi tmux sessiya oching.",
+      "answers": [
+        "tmux new -s deploy"
+      ],
+      "why": "`tmux new -s nom` — nomli sessiya yaratadi."
+    },
+    {
+      "id": "05-23",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`deploy` nomli mavjud tmux sessiyasiga qayting.",
+      "answers": [
+        "tmux attach -t deploy"
+      ],
+      "why": "`tmux attach -t nom` — nomli sessiyaga qaytish."
+    },
+    {
+      "id": "05-24",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Barcha tmux sessiyalari ro'yxatini chiqaring.",
+      "answers": [
+        "tmux ls"
+      ],
+      "why": "`tmux ls` — sessiyalar ro'yxati."
+    },
+    {
+      "id": "05-25",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`work` nomli tmux sessiyasini butunlay yoping.",
+      "answers": [
+        "tmux kill-session -t work"
+      ],
+      "why": "`tmux kill-session -t nom` — sessiyani yopish."
+    },
+    {
+      "id": "05-26",
+      "type": "type",
+      "section": "best-practices",
+      "q": "O'zgartirishdan oldin `nginx.conf` faylidan sudo bilan `nginx.conf.bak` nusxa oling.",
+      "answers": [
+        "sudo cp nginx.conf nginx.conf.bak"
+      ],
+      "why": "Config'ni o'zgartirishdan oldin nusxa olinadi: `sudo cp nginx.conf nginx.conf.bak`."
+    },
+    {
+      "id": "05-27",
+      "type": "type",
+      "section": "mashq",
+      "q": "Bitta buyruq bilan tmux'da sichqonchani doimiy yoqing (sozlamani `~/.tmux.conf` oxiriga qo'shing).",
+      "answers": [
+        "echo 'set -g mouse on' >> ~/.tmux.conf",
+        "echo \"set -g mouse on\" >> ~/.tmux.conf"
+      ],
+      "why": "Doimiy sozlama `~/.tmux.conf`da saqlanadi: `echo 'set -g mouse on' >> ~/.tmux.conf`."
+    }
+  ]
+}

@@ -1,0 +1,597 @@
+{
+  "note": "notes/10-server-va-nginx.md",
+  "questions": [
+    {
+      "id": "10-01",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "VM tarifida \"Shared CPU\" nimani bildiradi?",
+      "options": [
+        "CPU'ni qo'shnilar bilan bo'lishasiz",
+        "CPU faqat sizga ajratilgan",
+        "CPU GUI uchun ishlatiladi",
+        "CPU bir nechta VM'ni boshqaradi"
+      ],
+      "answer": 0,
+      "why": "Shared CPU = CPU'ni qo'shnilar bilan bo'lishasiz, shuning uchun arzon."
+    },
+    {
+      "id": "10-02",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "`ssh 1.2.3.4` user ko'rsatilmasdan ishga tushirildi. ssh qaysi username bilan kirishga urinadi?",
+      "options": [
+        "Har doim `root`",
+        "Har doim `deploy`",
+        "Lokal kompyuterdagi username'ingiz",
+        "Serverdagi birinchi user"
+      ],
+      "answer": 2,
+      "why": "User berilmasa ssh lokal username'ingizni oladi."
+    },
+    {
+      "id": "10-03",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "SSH kalit juftligida public key qayerda turadi?",
+      "options": [
+        "Faqat sizning kompyuteringizda",
+        "Serverda, `~/.ssh/authorized_keys` ichida",
+        "`/etc/ssh/sshd_config` ichida",
+        "Cloud firewall sozlamasida"
+      ],
+      "answer": 1,
+      "why": "Public key serverda (`~/.ssh/authorized_keys`), private key faqat sizda."
+    },
+    {
+      "id": "10-04",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "Cloud firewall odatda qanday standart qoida bilan keladi?",
+      "options": [
+        "Inbound ACCEPT, outbound DROP",
+        "Inbound va outbound DROP",
+        "Inbound va outbound ACCEPT",
+        "Inbound DROP, outbound ACCEPT"
+      ],
+      "answer": 3,
+      "why": "Cloud firewall odatda inbound DROP, outbound ACCEPT. Port `ufw`'da ham, cloud'da ham ochilishi kerak."
+    },
+    {
+      "id": "10-05",
+      "type": "error",
+      "section": "yangi-vm-birinchi-10-daqiqa",
+      "q": "Yangi VM'da shu buyruqlar bajarildi. Keyin nima bo'ladi?",
+      "code": "sudo ufw allow 80,443/tcp\nsudo ufw enable",
+      "options": [
+        "Hech narsa, 22 avtomatik ochiq",
+        "SSH ulanishi yopiladi va serverdan qulflanasiz",
+        "nginx ishlamay qoladi",
+        "Faqat outbound trafik bloklanadi"
+      ],
+      "answer": 1,
+      "why": "22-port ochilmagan. Firewall avval SSH'ni ochib, keyin yoqiladi; aks holda faqat cloud web konsol qutqaradi."
+    },
+    {
+      "id": "10-06",
+      "type": "error",
+      "section": "yangi-vm-birinchi-10-daqiqa",
+      "q": "Buyruqlar shu tartibda bajarildi. Oxirgi buyruq nega ishlamaydi?",
+      "code": "# serverda: PasswordAuthentication no, sshd reload\n# o'z kompyuteringizda:\nssh-copy-id deploy@SERVER_IP",
+      "options": [
+        "`ssh-copy-id` parol bilan kiradi, parol esa o'chirilgan",
+        "`ssh-copy-id` faqat root uchun ishlaydi",
+        "`deploy` userda sudo yo'q",
+        "ed25519 kalitni ko'chirib bo'lmaydi"
+      ],
+      "answer": 0,
+      "why": "`ssh-copy-id` parol bilan kiradi — shuning uchun parol login o'chirilishidan oldin bajariladi."
+    },
+    {
+      "id": "10-07",
+      "type": "does",
+      "section": "yangi-vm-birinchi-10-daqiqa",
+      "q": "`sudo systemctl reload ssh` dan keyin note nimani tavsiya qiladi?",
+      "options": [
+        "Darhol joriy sessiyadan chiqish",
+        "Serverni reboot qilish",
+        "Joriy sessiyani yopmay, yangi terminalda kirishni tekshirish",
+        "`ufw disable` qilish"
+      ],
+      "answer": 2,
+      "why": "sshd'ni reload qilgach joriy sessiyani yopmang: yangi terminalda `ssh deploy@SERVER_IP` ishlashini tekshiring."
+    },
+    {
+      "id": "10-08",
+      "type": "does",
+      "section": "yangi-vm-birinchi-10-daqiqa",
+      "q": "`apt install nginx -y` dagi `-y` nima qiladi?",
+      "options": [
+        "Paket indeksini yangilaydi",
+        "Savollarga \"ha\" deb javob beradi",
+        "nginx'ni avtomatik ishga tushiradi",
+        "Eski versiyani o'chiradi"
+      ],
+      "answer": 1,
+      "why": "`-y` \"ha\" deb javob beradi — setup skriptlar uchun qulay."
+    },
+    {
+      "id": "10-09",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`sshd_config`'da `PasswordAuthentication no` yozildi va reload qilindi, lekin parol bilan kirish hali ishlaydi. Eng ehtimolli sabab?",
+      "code": "$ sudo sshd -T | grep -i passwordauthentication\npasswordauthentication yes",
+      "options": [
+        "`ufw` 22-portni yopmagan",
+        "Kalit ed25519 emas",
+        "`apt upgrade` qilinmagan",
+        "`/etc/ssh/sshd_config.d/` dagi fayl qiymatni bekor qilgan"
+      ],
+      "answer": 3,
+      "why": "`sshd_config.d/` dagi fayl sozlamani bekor qilishi mumkin. Haqiqiy qiymat `sudo sshd -T` bilan tekshiriladi."
+    },
+    {
+      "id": "10-10",
+      "type": "does",
+      "section": "dns-domenni-serverga-ulash",
+      "q": "Domenni server IPv6 manziliga qaratish uchun qaysi DNS rekord kerak?",
+      "options": [
+        "`A`",
+        "`CNAME`",
+        "`AAAA`",
+        "`MX`"
+      ],
+      "answer": 2,
+      "why": "`A` — IPv4, `AAAA` — IPv6. Ularni aralashtirmang."
+    },
+    {
+      "id": "10-11",
+      "type": "does",
+      "section": "dns-domenni-serverga-ulash",
+      "q": "Quyidagilardan qaysi biri DNS rekord turi emas, balki har rekordning maydoni?",
+      "options": [
+        "`TTL`",
+        "`TXT`",
+        "`CNAME`",
+        "`MX`"
+      ],
+      "answer": 0,
+      "why": "`TTL` — rekord turi emas: javob necha soniya keshlanishini bildiruvchi maydon."
+    },
+    {
+      "id": "10-12",
+      "type": "does",
+      "section": "dns-domenni-serverga-ulash",
+      "q": "`CNAME` rekord nima qiladi?",
+      "options": [
+        "Brauzerni boshqa URL'ga redirect qiladi",
+        "Pochta serverini ko'rsatadi",
+        "Domen egaligini isbotlaydi",
+        "Boshqa domen nomiga alias beradi"
+      ],
+      "answer": 3,
+      "why": "`CNAME` — boshqa domen nomiga alias, redirect emas."
+    },
+    {
+      "id": "10-13",
+      "type": "does",
+      "section": "dns-domenni-serverga-ulash",
+      "q": "Ish tugab VM o'chirildi. Nega DNS rekordni ham o'chirish kerak?",
+      "options": [
+        "Registrar pul olishda davom etadi",
+        "IP boshqaga o'tadi va domeningizda uning sayti chiqadi",
+        "TTL cheksiz bo'lib qoladi",
+        "certbot xato bera boshlaydi"
+      ],
+      "answer": 1,
+      "why": "IP boshqaga o'tadi va sizning domeningizda uning sayti chiqadi."
+    },
+    {
+      "id": "10-14",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "nginx bitta VM'da qanday qilib o'nlab saytga xizmat qiladi?",
+      "options": [
+        "Har sayt uchun alohida 80-port ochadi",
+        "Har saytni alohida protsessda ishga tushiradi",
+        "`Host`'ga qarab mos `server` blokini tanlab, ichki portga uzatadi",
+        "DNS'ni o'zi boshqaradi"
+      ],
+      "answer": 2,
+      "why": "nginx 80/443'ning egasi; so'rov qaysi domenga kelganiga qarab `server` blokini tanlaydi va ichki portdagi ilovaga uzatadi."
+    },
+    {
+      "id": "10-15",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "`proxy_pass` ortidagi ilovani kim ishga tushiradi va yuritadi?",
+      "options": [
+        "systemd",
+        "nginx",
+        "certbot",
+        "ufw"
+      ],
+      "answer": 0,
+      "why": "nginx ilovani ishga tushirmaydi, faqat so'rovni uzatadi. Ilovani systemd yuritadi."
+    },
+    {
+      "id": "10-16",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "Note bo'yicha nginx Apache'ning klassik rejimidan nimasi bilan farq qiladi?",
+      "options": [
+        "Faqat PHP bilan ishlaydi",
+        "Har ulanishga alohida thread ochadi",
+        "HTTPS'ni qo'llamaydi",
+        "Asinxron, non-blocking: har ulanishga thread ochmaydi"
+      ],
+      "answer": 3,
+      "why": "nginx asinxron, non-blocking — 10 000 ulanishga 10 000 thread ochmaydi. Apache klassik rejimda har ulanishga protsess/thread ajratadi."
+    },
+    {
+      "id": "10-17",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "nginx sozlamasi `location /api` ichida yozildi. U nimaga ta'sir qiladi?",
+      "options": [
+        "Butun saytga",
+        "Faqat `/api` yo'liga",
+        "Serverdagi barcha saytlarga",
+        "Faqat statik fayllarga"
+      ],
+      "answer": 1,
+      "why": "`server` darajasidagi sozlama butun saytga, `location` ichidagisi faqat o'sha yo'lga ta'sir qiladi."
+    },
+    {
+      "id": "10-18",
+      "type": "error",
+      "section": "nginx-reverse-proxy",
+      "q": "Statik sayt shu config bilan ishlaydi. Papkaga `.env` fayl qo'yilgan. Muammo nimada?",
+      "code": "server {\n    server_name cs50.uz;\n    root /var/www/cs50;\n}\n# /var/www/cs50/.env  (DB paroli)",
+      "options": [
+        "`.env` nginx'ni ishga tushirmaydi",
+        "`server_name` noto'g'ri",
+        "`root` ichidagi hamma narsa, `.env` ham, internetga ochiq",
+        "Config `.conf` bilan tugamagan"
+      ],
+      "answer": 2,
+      "why": "`/var/www/SAYT/` — statik fayllar; `root` ichidagi hamma narsa internetga ochiq."
+    },
+    {
+      "id": "10-19",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "Bitta domenda `/` → frontend, `/api` → backend qilib proxy qilishning foydasi nima?",
+      "options": [
+        "CORS muammosi bo'lmaydi",
+        "HTTPS kerak bo'lmaydi",
+        "Backend tezroq ishlaydi",
+        "DNS rekord kerak bo'lmaydi"
+      ],
+      "answer": 0,
+      "why": "Bitta domenda `/` va `/api` bo'lsa, CORS muammosi bo'lmaydi."
+    },
+    {
+      "id": "10-20",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`curl -H \"Host: cs50.uz\" http://127.0.0.1` sizning sahifangiz o'rniga shuni qaytaryapti. Sababi qaysi bo'lishi mumkin?",
+      "code": "<h1>Welcome to nginx!</h1>",
+      "options": [
+        "Backend o'chiq",
+        "`sites-enabled`'da symlink yo'q yoki `server_name` noto'g'ri",
+        "`client_max_body_size` juda kichik",
+        "certbot sertifikat bermagan"
+      ],
+      "answer": 1,
+      "why": "So'rov sizning server blokingizga tushmayapti, shuning uchun nginx default saytni beradi."
+    },
+    {
+      "id": "10-21",
+      "type": "output",
+      "section": "mashq",
+      "q": "nginx `proxy_pass http://127.0.0.1:8080;` bilan sozlangan. Backend to'xtatildi. Qaysi status keladi?",
+      "code": "kill %1\ncurl -I -H \"Host: mysite.local\" http://127.0.0.1",
+      "options": [
+        "200 OK",
+        "504 Gateway Timeout",
+        "404 Not Found",
+        "502 Bad Gateway"
+      ],
+      "answer": 3,
+      "why": "502 — nginx ilovaga ulana olmadi: ilova o'chiq yoki port noto'g'ri."
+    },
+    {
+      "id": "10-22",
+      "type": "output",
+      "section": "mashq",
+      "q": "`error.log`'da shu qator chiqdi. Foydalanuvchi qaysi status kodni ko'rgan?",
+      "code": "connect() failed (111: Connection refused)",
+      "options": [
+        "502 Bad Gateway",
+        "503 Service Unavailable",
+        "504 Gateway Timeout",
+        "413"
+      ],
+      "answer": 0,
+      "why": "Mashq 3: backend to'xtatilganda nginx ilovaga ulana olmaydi, error.log'da shu qator chiqadi va javob 502 Bad Gateway bo'ladi."
+    },
+    {
+      "id": "10-23",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`nginx -t` muvaffaqiyatli, lekin sayt 502 beryapti. Xato qayerda?",
+      "code": "# nginx config\nproxy_pass http://127.0.0.1:8080;\n# sudo ss -tlnp\nLISTEN 127.0.0.1:8000  users:((\"python\",pid=900,fd=4))",
+      "options": [
+        "Config sintaksisida",
+        "Ilova 8000'da, nginx esa 8080'ga yuboryapti",
+        "DNS rekord noto'g'ri",
+        "Cloud firewall 80-portni yopgan"
+      ],
+      "answer": 1,
+      "why": "Darsdagi holat: nginx 8080'ga, Django 8000'da. `nginx -t` port xatosini ushlamaydi."
+    },
+    {
+      "id": "10-24",
+      "type": "does",
+      "section": "502-503-504-kim-aybdor",
+      "q": "Ilova ishlayapti, lekin yuklama tufayli hozir so'rovlarga xizmat qila olmayapti. Qaysi kod bunga mos?",
+      "options": [
+        "502",
+        "504",
+        "503",
+        "413"
+      ],
+      "answer": 2,
+      "why": "503 Service Unavailable — ilova bor, lekin hozir xizmat qila olmaydi (band, yuklama)."
+    },
+    {
+      "id": "10-25",
+      "type": "error",
+      "section": "nginx-tez-tez-kerak-boladigan-4-sozlama",
+      "q": "Foydalanuvchi 5 MB rasm yuklaganda nginx `413` qaytaradi. Sababi nima?",
+      "options": [
+        "`proxy_read_timeout` 60 s",
+        "gzip yoqilmagan",
+        "Backend o'chiq",
+        "`client_max_body_size` standart 1 MB"
+      ],
+      "answer": 3,
+      "why": "413 ni `client_max_body_size` hal qiladi; standart limit 1 MB."
+    },
+    {
+      "id": "10-26",
+      "type": "error",
+      "section": "nginx-tez-tez-kerak-boladigan-4-sozlama",
+      "q": "nginx ortidagi ilova logida hamma so'rov bitta IP'dan kelyapti. Nima yetishmayapti?",
+      "code": "127.0.0.1 GET /\n127.0.0.1 GET /login\n127.0.0.1 POST /api/order",
+      "options": [
+        "`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`",
+        "`gzip on;`",
+        "`client_max_body_size 20m;`",
+        "`proxy_read_timeout 120s;`"
+      ],
+      "answer": 0,
+      "why": "`X-Forwarded-For` uzatilmasa ilova foydalanuvchi IP'sini ko'rmaydi — hamma so'rov 127.0.0.1 dan keladi."
+    },
+    {
+      "id": "10-27",
+      "type": "does",
+      "section": "nginx-tez-tez-kerak-boladigan-4-sozlama",
+      "q": "`gzip on;` ning narxi nima?",
+      "options": [
+        "Disk joyi ko'proq ketadi",
+        "CPU sarfi oshadi",
+        "Trafik ko'payadi",
+        "HTTPS o'chadi"
+      ],
+      "answer": 1,
+      "why": "gzip matnli javoblarni siqadi — kamroq trafik, lekin CPU sarfi."
+    },
+    {
+      "id": "10-28",
+      "type": "does",
+      "section": "nginx-tez-tez-kerak-boladigan-4-sozlama",
+      "q": "Nega limit va timeout'larni butun serverda katta qo'yish tavsiya etilmaydi?",
+      "options": [
+        "nginx -t xato beradi",
+        "certbot ishlamay qoladi",
+        "Slowloris kabi hujumlarga yo'l ochadi",
+        "gzip o'chib qoladi"
+      ],
+      "answer": 2,
+      "why": "Katta limit/timeout Slowloris kabi hujumlarga yo'l ochadi; kerak bo'lsa faqat kerakli `location`'da oshiriladi."
+    },
+    {
+      "id": "10-29",
+      "type": "does",
+      "section": "https-certbot",
+      "q": "`sudo certbot --nginx -d cs50.uz` config'ga nimalarni o'zi yozadi?",
+      "options": [
+        "`proxy_pass` va `gzip on`",
+        "`listen 443 ssl`, sertifikat yo'llari, HTTP → HTTPS redirect",
+        "Yangi `A` rekord",
+        "`ufw allow 443`"
+      ],
+      "answer": 1,
+      "why": "certbot `listen 443 ssl`, sertifikat yo'llari va HTTP → HTTPS redirect'ni (\"managed by Certbot\") yozadi."
+    },
+    {
+      "id": "10-30",
+      "type": "does",
+      "section": "https-certbot",
+      "q": "Let's Encrypt sertifikati haqida qaysi gap to'g'ri?",
+      "options": [
+        "Pullik, 1 yillik",
+        "Kompaniya hujjatlarini tekshiradi",
+        "Qo'lda har oy yangilanadi",
+        "Bepul, 90 kunlik, certbot timer orqali yangilaydi"
+      ],
+      "answer": 3,
+      "why": "Let's Encrypt — bepul, faqat domen egaligini tekshiradi; 90 kunlik, certbot timer orqali o'zi yangilaydi."
+    },
+    {
+      "id": "10-31",
+      "type": "does",
+      "section": "https-certbot",
+      "q": "Cloudflare proxy orqali HTTPS'ning kamchiligi nima?",
+      "options": [
+        "U o'rtakash — butun trafikni ko'radi",
+        "Sertifikat faqat 7 kunlik",
+        "nginx'ni o'chirishni talab qiladi",
+        "Faqat IPv6 bilan ishlaydi"
+      ],
+      "answer": 0,
+      "why": "Cloudflare proxy ham HTTPS beradi, lekin u o'rtakash — butun trafikni ko'radi."
+    },
+    {
+      "id": "10-32",
+      "type": "error",
+      "section": "https-certbot",
+      "q": "WebSocket ulanmayapti, brauzerda `Upgrade Required`. Config'da nima yetishmayapti?",
+      "code": "location /ws {\n    proxy_pass http://127.0.0.1:8080;\n    proxy_set_header Host $host;\n}",
+      "options": [
+        "`gzip on;`",
+        "`client_max_body_size 20m;`",
+        "`Upgrade` va `Connection \"upgrade\"` header'lari",
+        "`listen 443 ssl;`"
+      ],
+      "answer": 2,
+      "why": "Sabab — nginx `Upgrade` header'ini uzatmayapti. `proxy_http_version 1.1` va uzoqroq timeout ham kerak."
+    },
+    {
+      "id": "10-33",
+      "type": "error",
+      "section": "https-certbot",
+      "q": "Mac'da `go build -o quiz50 .` qilib, binar Linux serverga `scp` qilindi. Ishga tushirganda xato. Nega?",
+      "code": "$ ./quiz50\nexec format error",
+      "options": [
+        "Serverda Go o'rnatilmagan",
+        "Binar Mac uchun build qilingan; `GOOS=linux GOARCH=amd64` kerak edi",
+        "`scp` faylni buzgan, `-r` kerak",
+        "Fayl `.conf` bilan tugamagan"
+      ],
+      "answer": 1,
+      "why": "GOOS'siz Mac'da build qilingan binar Linux'da `exec format error` beradi. Go binariga serverda Go shart emas."
+    },
+    {
+      "id": "10-34",
+      "type": "does",
+      "section": "best-practices",
+      "q": "nginx config o'zgargach `reload` va `restart` haqida qaysi gap noto'g'ri?",
+      "options": [
+        "restart ulangan foydalanuvchilarni uzadi",
+        "Buzilgan config bilan restart saytni butunlay o'chiradi",
+        "reload buzilgan config'ni qabul qilmay eskisi bilan ishlaydi",
+        "reload backend ishlayotganini ham tekshiradi"
+      ],
+      "answer": 3,
+      "why": "`nginx -t` faqat sintaksisni tekshiradi, backend ishlayotganini emas — buni `curl` bilan ko'rasiz. Qolgan uch gap note'da bor."
+    },
+    {
+      "id": "10-35",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Statik (reserved) IP olishning foydasi nima?",
+      "options": [
+        "Reboot/rebuild'da IP o'zgarmaydi, DNS'ni qayta o'zgartirmaysiz",
+        "Trafik tezlashadi",
+        "Firewall kerak bo'lmaydi",
+        "HTTPS bepul bo'ladi"
+      ],
+      "answer": 0,
+      "why": "Reserved IP reboot/rebuild'da o'zgarmaydi, DNS'ni qayta o'zgartirish shart bo'lmaydi."
+    },
+    {
+      "id": "10-36",
+      "type": "output",
+      "section": "mashq",
+      "q": "`mysite` statik sayti yoqildi, `/var/www/mysite/index.html` ichida `salom`. Oxirgi buyruq nimani chiqaradi?",
+      "code": "sudo ln -s /etc/nginx/sites-available/mysite /etc/nginx/sites-enabled/\nsudo nginx -t && sudo systemctl reload nginx\ncurl -H \"Host: mysite.local\" http://127.0.0.1",
+      "options": [
+        "`Welcome to nginx!` sahifasi",
+        "`502 Bad Gateway`",
+        "`salom`",
+        "`Could not resolve host`"
+      ],
+      "answer": 2,
+      "why": "`Host` header bilan VM ichidan aynan `mysite.local` server bloki sinaladi va u `index.html`ni qaytaradi."
+    },
+    {
+      "id": "10-37",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "O'z kompyuteringizda ed25519 turidagi SSH kalit juftligini yaratish buyrug'ini yozing.",
+      "answers": [
+        "ssh-keygen -t ed25519"
+      ],
+      "why": "`ssh-keygen -t ed25519` private va `.pub` public kalitni yaratadi."
+    },
+    {
+      "id": "10-38",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`deploy` userni `sudo` guruhiga qo'shish buyrug'ini yozing.",
+      "answers": [
+        "sudo usermod -aG sudo deploy",
+        "usermod -aG sudo deploy"
+      ],
+      "why": "`usermod -aG sudo` userga sudo huquqini beradi."
+    },
+    {
+      "id": "10-39",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "nginx config'ni tekshirib, faqat test o'tsa reload qiladigan bitta qatorni yozing.",
+      "answers": [
+        "sudo nginx -t && sudo systemctl reload nginx"
+      ],
+      "why": "`&&` tufayli reload faqat `nginx -t` muvaffaqiyatli bo'lsa bajariladi."
+    },
+    {
+      "id": "10-40",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "nginx xatolarini jonli kuzatish buyrug'ini yozing.",
+      "answers": [
+        "sudo tail -f /var/log/nginx/error.log"
+      ],
+      "why": "`/var/log/nginx/error.log` — xatolar uchun birinchi qaraladigan joy, `tail -f` jonli kuzatadi."
+    },
+    {
+      "id": "10-41",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "certbot sertifikatining avtoyangilanishini sinab ko'rish buyrug'ini yozing.",
+      "answers": [
+        "sudo certbot renew --dry-run"
+      ],
+      "why": "`certbot renew --dry-run` haqiqiy yangilamasdan avtoyangilanishni sinaydi."
+    },
+    {
+      "id": "10-42",
+      "type": "type",
+      "section": "mashq",
+      "q": "Ilova `0.0.0.0:8080`'da tashqaridan ochiq. `ufw` bilan 8080-portni yopish buyrug'ini yozing.",
+      "answers": [
+        "sudo ufw deny 8080"
+      ],
+      "why": "`ufw deny` portni rad etadi. Ikkinchi yo'l — ilovani `127.0.0.1:8080`'da ishga tushirish; eng yaxshisi ikkalasi."
+    },
+    {
+      "id": "10-43",
+      "type": "output",
+      "section": "mashq",
+      "q": "A rekord VM IP'siga qaratildi va tarqaldi. Certbot'dan oldin bu buyruq nimani chiqarishi kerak?",
+      "code": "dig +short cs50.uz",
+      "options": [
+        "VM'ning IP manzili",
+        "Sertifikat yo'llari",
+        "`listen 443 ssl`",
+        "Domen registrar nomi"
+      ],
+      "answer": 0,
+      "why": "Mashq 5: `dig +short cs50.uz` VM IP'sini ko'rsatishi kerak, shundan keyin certbot ishlatiladi."
+    }
+  ]
+}
