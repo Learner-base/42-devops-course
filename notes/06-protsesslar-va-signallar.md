@@ -1,3 +1,9 @@
+---
+tags:
+  - linux
+  - processes
+  - signals
+---
 # 06 · Protsesslar va signallar
 
 > **Nega kerak:** dasturchi kod yozadi, DevOps esa o'sha dastur doim ishlab turishiga javob beradi. Ishga tushgan dastur — process: uni topish, kuzatish, signal yuborish va terminal yopilganda o'lib qolmasligini ta'minlash shu sahifada.

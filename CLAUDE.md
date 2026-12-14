@@ -18,6 +18,13 @@ Static site that publishes Muxsinjon Maxsudovich's notes from the 42.uz DevOps c
 - `scripts/` — `markdown.mjs` (converter), `build.mjs`, `check.mjs`, `serve.mjs`.
 - `tests/` — `node:test` tests. `dist/` — build output (git-ignored).
 
+## Docs
+
+- Read `docs/codebase-map.md` first to find files: one line per file. When you add, remove or rename a file, update it in the same commit (`npm run check` fails otherwise).
+- `docs/architecture.md` — build pipeline, `publish.json` format, pages, deploy.
+- `docs/workflow.md` — branches, commits, publishing, checks.
+- `docs/claude-harness.md` — rules, skills, slash commands, hooks, permissions.
+
 ## Rules
 
 The rules in `.claude/rules/` always apply: `git.md`, `publishing.md`, `content-protection.md`, `design.md`, `code.md`. In short:

@@ -1,3 +1,9 @@
+---
+tags:
+  - archive
+  - linux
+  - filesystem
+---
 # Linux
 
 Linked files: [Hafta 1](arxiv-hafta-1.md)

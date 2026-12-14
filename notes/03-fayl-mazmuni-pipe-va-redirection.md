@@ -1,3 +1,10 @@
+---
+tags:
+  - linux
+  - pipes
+  - redirection
+  - text-processing
+---
 # 03 · Fayl mazmuni, pipe va redirection
 
 > **Nega kerak:** serverdagi deyarli hamma narsa matn — config, log, dastur chiqishi. Logni tez o'qish, filtrlash, sanash va xatolarni ajratish — DevOps'ning kundalik ishi.

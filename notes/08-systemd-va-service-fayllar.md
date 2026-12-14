@@ -1,3 +1,10 @@
+---
+tags:
+  - linux
+  - systemd
+  - services
+  - processes
+---
 # 08 · Systemd va service fayllar
 
 > **Nega kerak:** serverdagi dastur SSH'dan chiqqanda, crash bo'lganda va reboot'dan keyin ham o'zi ishlab turishi kerak. Buni systemd ta'minlaydi — har bir backend deploy'ning oxirgi qadami.

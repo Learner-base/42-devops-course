@@ -1,3 +1,9 @@
+---
+tags:
+  - networking
+  - dns
+  - ports
+---
 # 09 · Tarmoq asoslari
 
 > **Nega kerak:** dasturlar bir-biri bilan tarmoq orqali gaplashadi. "Sayt ochilmayapti" — DevOps'ning kundalik savoli, va javob har doim pastdan yuqoriga tekshirishdan boshlanadi: IP, host, DNS, port, ilova.

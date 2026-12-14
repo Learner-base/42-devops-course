@@ -1,3 +1,9 @@
+---
+tags:
+  - linux
+  - bash
+  - shell
+---
 # 07 · Bash script va shell muhiti
 
 > **Nega kerak:** takrorlanadigan ishni (log tekshirish, backup, deploy) bir faylga yozib, bitta buyruq bilan bajarish — DevOps avtomatlashtirishning eng oddiy va eng ko'p ishlatiladigan vositasi. Shell muhiti (PATH, export, .bashrc) esa buyruqlar qayerdan topilishi va sozlamalar qayerda yashashini belgilaydi.

@@ -1,3 +1,10 @@
+---
+tags:
+  - linux
+  - vim
+  - tmux
+  - editors
+---
 # 05 · Vim va tmux
 
 > **Nega kerak:** serverda GUI yo'q — config fayllarni (`/etc/nginx/...`, `*.service`) terminalda tahrirlaysiz, bu esa vim yoki nano degani. tmux esa bitta SSH ulanishda bir nechta oyna beradi va ulanish uzilsa ham sessiyani saqlaydi.

@@ -1,3 +1,8 @@
+---
+tags:
+  - index
+  - devops
+---
 # Notes from 42-devops course
 
 42.uz DevOps kursi bo'yicha qisqa, mavzu bo'yicha notelar. Qamrov: [42.uz](http://42.uz)'dagi 1–2 darslar, [lab.42.uz](http://lab.42.uz)'dagi Linux asoslari 01–04, 1- va 2-hafta jonli darslari.

@@ -1,3 +1,10 @@
+---
+tags:
+  - archive
+  - processes
+  - bash
+  - systemd
+---
 # Protsesslar, bash script va systemd
 
 link: https://42.uz/course/devops/protsesslar-bash-skript-va-systemd/ps-tty-va-protsesslar-daraxti

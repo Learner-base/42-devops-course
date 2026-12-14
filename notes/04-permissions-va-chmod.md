@@ -1,3 +1,9 @@
+---
+tags:
+  - linux
+  - permissions
+  - security
+---
 # 04 · Permissions va chmod
 
 > **Nega kerak:** "Permission denied" — serverdagi eng ko'p uchraydigan xato. Ruxsatni to'g'ri bermaslik yoki servis ishlamay qoladi (nginx faylni o'qiy olmaydi), yoki xavfsizlik teshigi ochiladi (`chmod 777`).

@@ -1,3 +1,10 @@
+---
+tags:
+  - server
+  - nginx
+  - ssh
+  - security
+---
 # 10 · Server va nginx
 
 > **Nega kerak:** yangi VM'ning birinchi 10 daqiqasi uning xavfsizligini belgilaydi. nginx esa bitta serverda ko'p saytni, HTTPS'ni va ilovani internetga chiqarishni ta'minlaydi — deyarli har bir deploy shu ikkisidan o'tadi.
