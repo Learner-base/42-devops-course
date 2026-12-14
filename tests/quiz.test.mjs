@@ -92,6 +92,8 @@ test('validatePractice checks slugs and lab links', () => {
   assert.ok(validatePractice({ zz: { title: 't', url: 'https://lab.42.uz/x', task: 'x' } }, slugs).length);
   assert.ok(validatePractice({ '01-a': { title: 't', url: 'https://youtube.com/x', task: 'x' } }, slugs).length);
   assert.ok(validatePractice({ '01-a': { title: 't', url: 'https://lab.42.uz/x', task: '' } }, slugs).length);
+  assert.deepEqual(validatePractice({ '01-a': { task: 'Mashqni bajaring.' } }, slugs), []);
+  assert.ok(validatePractice({ '01-a': { url: 'https://lab.42.uz/x', task: 'x' } }, slugs).length);
 });
 
 test('extractRecall takes only the toggles under the Recall heading', () => {
@@ -140,6 +142,13 @@ test('fixture builds quiz pages, data and note blocks', async () => {
   assert.match(note, /href="#amaliyot"/);
   assert.match(note, /href="#test-yourself"/);
   assert.ok(!fs.readFileSync(path.join(out, 'notes/02-b.html'), 'utf8').includes('quiz-blocks'));
+
+  const noLab = fixture({ practice: { '01-a': { task: 'Mashqni bajaring.' } } });
+  const out2 = path.join(tmp(), 'out');
+  await build({ root: noLab, outDir: out2, siteUrl: '' });
+  const note2 = fs.readFileSync(path.join(out2, 'notes/01-a.html'), 'utf8');
+  assert.match(note2, /href="\/notes\/01-a#mashq"/);
+  assert.ok(!note2.includes('lab.42.uz'));
 
   const home = fs.readFileSync(path.join(out, 'quiz.html'), 'utf8');
   assert.match(home, /data-quiz-topic-row="01-a"/);

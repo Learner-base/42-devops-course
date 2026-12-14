@@ -26,7 +26,7 @@ One line per file. Keep it in sync: `npm run check` fails if a file is missing h
 
 - `src/site.json` — site and owner metadata (name, description, links, devUrl)
 - `src/quiz/` — quiz questions, one JSON file per note (`<note-slug>.json`), written only from that note
-- `src/practice.json` — lab.42.uz lesson link and a one-line task per note, shown as "Amaliyot"
+- `src/practice.json` — one-line practice task per note (from its Mashq), optional lab.42.uz link; shown as "Amaliyot"
 - `src/templates/layout.mjs` — page shell: head, SEO meta, JSON-LD, header, sidebar, footer
 - `src/templates/partials.mjs` — HTML escaping, icons, date formatting
 - `src/templates/home.mjs` — home page: hero, folders, latest notes, tags

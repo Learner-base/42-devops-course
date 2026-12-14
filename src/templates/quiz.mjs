@@ -141,7 +141,13 @@ ${icon('terminal', 22)}
 <div class="quiz-block-body">
 <h2 class="quiz-block-title" id="amaliyot">Amaliyot</h2>
 <p lang="uz">${esc(p.task)}</p>
-<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">lab.42.uz · ${esc(p.title)} ${icon('external', 14)}</a>
+${
+  p.url
+    ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">lab.42.uz · ${esc(p.title)} ${icon('external', 14)}</a>`
+    : p.hasMashq
+      ? `<a href="${esc(p.noteUrl)}#mashq">Note'dagi Mashq bo'limi ${icon('arrow', 14)}</a>`
+      : ''
+}
 </div>
 </section>`;
 }

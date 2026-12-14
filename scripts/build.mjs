@@ -131,9 +131,11 @@ export function validatePractice(data, slugs) {
       errors.push(`${label} must be an object.`);
       continue;
     }
-    if (typeof p.title !== 'string' || !p.title.trim()) errors.push(`${label} needs a "title".`);
     if (typeof p.task !== 'string' || !p.task.trim()) errors.push(`${label} needs a "task".`);
-    if (typeof p.url !== 'string' || !/^https:\/\/lab\.42\.uz\//.test(p.url)) errors.push(`${label}: "url" must start with https://lab.42.uz/.`);
+    if (p.url !== undefined || p.title !== undefined) {
+      if (typeof p.title !== 'string' || !p.title.trim()) errors.push(`${label}: a lab link needs a "title".`);
+      if (typeof p.url !== 'string' || !/^https:\/\/lab\.42\.uz\//.test(p.url)) errors.push(`${label}: "url" must start with https://lab.42.uz/.`);
+    }
   }
   return errors;
 }
@@ -329,7 +331,7 @@ export async function build({ root = process.cwd(), outDir, siteUrl } = {}) {
   quizzes.sort((a, b) => a.index - b.index);
   for (const note of notes) {
     note.recall = extractRecall(note.html);
-    note.practice = practice[note.slug] || null;
+    note.practice = practice[note.slug] ? { ...practice[note.slug], noteUrl: note.url, hasMashq: note.toc.some((t) => t.id === 'mashq') } : null;
     const blocks = [];
     const tocAdd = [];
     if (note.practice) {

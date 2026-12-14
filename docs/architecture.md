@@ -77,6 +77,6 @@ Vercel runs `node scripts/build.mjs` and serves `dist/` (`vercel.json`): clean U
 - `src/quiz/<note-slug>.json` holds the questions of one note: `{ "note": "notes/<slug>.md", "questions": [...] }`. Only published notes get a quiz; others are skipped with a warning.
 - Each question has `id`, `type` (`does`, `output`, `error`, `calc`, `type`), `section` (a heading id of the note), `q`, optional `code`, `why`, and either 4 `options` with an `answer` index or, for `type`, the accepted commands in `answers`. The build fails on invalid data.
 - Questions come only from the note they belong to. Recall cards are taken from the note's `## Recall` toggles at build time.
-- `src/practice.json` maps a note slug to a lab.42.uz lesson (`title`, `url`, `task`).
+- `src/practice.json` maps a note slug to a one-line `task` taken from the note's Mashq. An optional lab.42.uz lesson (`title`, `url`) is linked; without it the block links to the note's `#mashq` section.
 - The build writes the quiz pages and `quiz/data.json`, and adds the "Amaliyot" and "Test yourself" blocks before a note's Recall section.
 - `quiz.js` keeps answers in `sessionStorage` and clears them when the page is reloaded, so results last until reload and nothing is saved anywhere else.
