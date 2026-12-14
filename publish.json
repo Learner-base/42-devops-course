@@ -1,0 +1,59 @@
+{
+  "folders": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "collapsed": false,
+      "files": [
+        { "path": "notes/00-index.md", "added": "2026-12-13T23:36:09+05:00" }
+      ]
+    },
+    {
+      "id": "linux-basics",
+      "title": "Linux basics",
+      "collapsed": false,
+      "files": [
+        { "path": "notes/01-linux-falsafasi-va-fayl-tizimi.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/02-navigatsiya-va-fayllar-bilan-ishlash.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/03-fayl-mazmuni-pipe-va-redirection.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/04-permissions-va-chmod.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/05-vim-va-tmux.md", "added": "2026-12-13T23:36:09+05:00" }
+      ]
+    },
+    {
+      "id": "processes-and-systemd",
+      "title": "Processes and systemd",
+      "collapsed": false,
+      "files": [
+        { "path": "notes/06-protsesslar-va-signallar.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/07-bash-script-va-shell-muhiti.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/08-systemd-va-service-fayllar.md", "added": "2026-12-13T23:36:09+05:00" }
+      ]
+    },
+    {
+      "id": "network-and-server",
+      "title": "Network and server",
+      "collapsed": false,
+      "files": [
+        { "path": "notes/09-tarmoq-asoslari.md", "added": "2026-12-13T23:36:09+05:00" },
+        { "path": "notes/10-server-va-nginx.md", "added": "2026-12-13T23:36:09+05:00" }
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "Archive",
+      "collapsed": true,
+      "files": [
+        { "path": "notes/arxiv-index.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-linux.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-hafta-1.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-02-file-yaratish-va-kochirish.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-03-fayl-mazmunini-korish.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-shell-bor-joyda-yol-bor.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-protsesslar-bash-script-va-systemd.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-systemd-pid-1-va-demonlar.md", "added": "2026-12-13T23:36:10+05:00" },
+        { "path": "notes/arxiv-2-jonli-dars.md", "added": "2026-12-13T23:36:10+05:00" }
+      ]
+    }
+  ]
+}

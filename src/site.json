@@ -1,0 +1,24 @@
+{
+  "name": "42 DevOps course",
+  "description": "Notes from the 42.uz DevOps course: Linux, the shell, processes, systemd, networking and nginx. Written and published by Muxsinjon Maxsudovich.",
+  "lang": "en",
+  "contentLang": "uz",
+  "devUrl": "https://www.muxsinjon.uz/dev",
+  "owner": {
+    "name": "Muxsinjon Maxsudovich",
+    "handle": "@muxsinjon",
+    "jobTitle": "Software Engineer",
+    "location": "Tashkent, Uzbekistan",
+    "website": "https://www.muxsinjon.uz",
+    "email": "mxsnjon@gmail.com",
+    "twitter": "@mxsn_m",
+    "links": [
+      { "label": "muxsinjon.uz", "url": "https://www.muxsinjon.uz" },
+      { "label": "GitHub", "url": "https://github.com/muxsin" },
+      { "label": "Telegram", "url": "https://t.me/muxsinjohn" },
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/muxsinjon/" },
+      { "label": "X", "url": "https://x.com/mxsn_m" },
+      { "label": "Email", "url": "mailto:mxsnjon@gmail.com" }
+    ]
+  }
+}
