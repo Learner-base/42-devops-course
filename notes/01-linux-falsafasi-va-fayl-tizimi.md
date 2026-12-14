@@ -1,3 +1,9 @@
+---
+tags:
+  - linux
+  - filesystem
+  - devops
+---
 # 01 · Linux falsafasi va fayl tizimi
 
 > **Nega kerak:** serverlarning deyarli hammasi Linux'da ishlaydi. Config qayerda, log qayerda, fayl aslida nima ekanini bilmasangiz, production'dagi nosozlikni topa olmaysiz.

@@ -1,3 +1,9 @@
+---
+tags:
+  - linux
+  - navigation
+  - files
+---
 # 02 · Navigatsiya va fayllar bilan ishlash
 
 > **Nega kerak:** notanish serverda yo'l topish — har qanday tergovning birinchi qadami. `rm` savatsiz va so'roqsiz o'chiradi: bitta shoshilinch buyruq kimningdir bir haftalik ishini yo'q qiladi.
