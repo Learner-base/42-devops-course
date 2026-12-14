@@ -130,3 +130,15 @@ test('real repo builds all published notes', async () => {
     assert.ok(!fs.readFileSync(path.join(out, f), 'utf8').includes(readme), f);
   }
 });
+
+test('codebase map check reports missing and stale entries', async () => {
+  const { checkCodebaseMap } = await import('../scripts/check.mjs');
+  const map = '# Map\n\n- `a.mjs` — a\n- `gone.mjs` — gone\n- `notes/` — notes\n- `empty/` — empty\n';
+  const errors = checkCodebaseMap(map, ['a.mjs', 'b.mjs', 'notes/x.md']);
+  assert.deepEqual(errors.sort(), [
+    'docs/codebase-map.md: lists empty/, which has no files',
+    'docs/codebase-map.md: lists gone.mjs, which does not exist',
+    'docs/codebase-map.md: missing b.mjs',
+  ]);
+  assert.deepEqual(checkCodebaseMap('- `a.mjs` — a\n- `notes/` — n\n', ['a.mjs', 'notes/x.md']), []);
+});
