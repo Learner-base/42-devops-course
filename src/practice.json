@@ -18,5 +18,23 @@
     "title": "04 · Ruxsatlar va chmod",
     "url": "https://lab.42.uz/darslar/linux/3",
     "task": "~/skriptlar dagi .sh fayllarga faqat egasi uchun x bering, ~/maxfiy.txt ni faqat egasi o'qiy oladigan (400) qiling."
+  },
+  "05-vim-va-tmux": {
+    "task": "work nomli tmux sessiya oching, ekranni chap/o'ngga bo'ling: chapda python3 -m http.server 8000, o'ngda curl localhost:8000. Keyin detach qilib, sessiyaga qayting."
+  },
+  "06-protsesslar-va-signallar": {
+    "task": "sleep 60 ni foreground'da ishga tushiring, pauza qiling, fonda davom ettiring, keyin yana oldinga chiqarib Ctrl+C bilan to'xtating."
+  },
+  "07-bash-script-va-shell-muhiti": {
+    "task": "date.sh yozing: har soniyada joriy vaqtni date.txt oxiriga qo'shsin. Keyin uni istalgan papkadan faqat nomi bilan (date.sh) ishlaydigan qiling."
+  },
+  "08-systemd-va-service-fayllar": {
+    "task": "~/tick.sh skriptini tick.service sifatida systemd'ga ulang: avtostart yoqilgan, xatoda qayta tirilsin. kill -9 bilan o'ldirib, qayta tiklanishini tekshiring."
+  },
+  "09-tarmoq-asoslari": {
+    "task": "Ikki xil manzilda (127.0.0.1 va 0.0.0.0) server ishga tushirib, ss da farqni ko'ring. Keyin curl -v http://github.com dagi status kod va redirect header'ini toping."
+  },
+  "10-server-va-nginx": {
+    "task": "Backend'ni 8080'da ishga tushirib, nginx'dan proxy_pass qiling. Keyin backend'ni to'xtatib, 502 ni va error.log'dagi xatoni o'z ko'zingiz bilan ko'ring."
   }
 }
