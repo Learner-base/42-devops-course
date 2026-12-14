@@ -1,3 +1,9 @@
+---
+tags:
+  - archive
+  - shell
+  - vim
+---
 # Shell bor joyda yo'l bor
 
 - input → dastur (if failed send error nor output) → output ⇒ all STD (standard)

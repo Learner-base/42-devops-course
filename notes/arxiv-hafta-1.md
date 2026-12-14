@@ -1,3 +1,10 @@
+---
+tags:
+  - archive
+  - linux
+  - filesystem
+  - devops
+---
 # Hafta 1
 
 Linked files: [Linux](arxiv-linux.md)

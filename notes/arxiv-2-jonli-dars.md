@@ -1,3 +1,9 @@
+---
+tags:
+  - archive
+  - nginx
+  - server
+---
 # 2-jonli dars
 
 - nginx → proxy dastur. qaysi domenga kelgan requestga qarab shuni configlarini load qiladi. dasturni yuritmaydi, shunchaki requestlarni yuborib beradi

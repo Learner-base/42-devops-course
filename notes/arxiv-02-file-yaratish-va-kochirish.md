@@ -1,3 +1,9 @@
+---
+tags:
+  - archive
+  - linux
+  - files
+---
 # 02 - File yaratish va kochirish
 
 link: https://lab.42.uz/darslar/linux/1

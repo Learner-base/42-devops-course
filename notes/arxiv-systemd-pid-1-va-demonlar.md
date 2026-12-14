@@ -1,3 +1,9 @@
+---
+tags:
+  - archive
+  - systemd
+  - processes
+---
 # Systemd: eng bosh protses (PID 1) va demonlar
 
 link: https://42.uz/course/devops/protsesslar-bash-skript-va-systemd/systemd-pid-1-va-demonlar

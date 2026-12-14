@@ -1,3 +1,8 @@
+---
+tags:
+  - archive
+  - index
+---
 # Arxiv · eski notelar
 
 Eski notelar o'zgarishsiz shu yerda saqlanadi. Yangi sahifalardagi Manbalar bo'limi shularga havola beradi.
