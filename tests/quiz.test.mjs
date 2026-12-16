@@ -183,4 +183,6 @@ test('real repo: every published topic note with a quiz file gets a valid quiz p
   const files = listFiles(out);
   for (const f of quizFiles) assert.ok(files.includes(`quiz/${f.replace(/\.json$/, '.html')}`), f);
   assert.equal(r.quizzes, quizFiles.length);
+  const data = JSON.parse(fs.readFileSync(path.join(out, 'quiz/data.json'), 'utf8'));
+  assert.deepEqual(data.questions.filter((q) => !q.example).map((q) => q.id), []);
 });
