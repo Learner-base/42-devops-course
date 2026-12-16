@@ -108,13 +108,15 @@ export function validateQuiz(data, { file, notePath, sectionIds }) {
     if (!str(q.q)) err(`${label} needs "q".`);
     if (!str(q.why)) err(`${label} needs "why".`);
     if (q.code !== undefined && !str(q.code)) err(`${label}: "code" must be a non-empty string when present.`);
+    if (q.example !== undefined && !str(q.example)) err(`${label}: "example" must be a non-empty string when present.`);
     if (q.type === 'type') {
       if (!Array.isArray(q.answers) || !q.answers.length || !q.answers.every(str)) err(`${label}: "answers" must list accepted commands.`);
       if (q.options !== undefined || q.answer !== undefined) err(`${label}: a "type" question has no "options" or "answer".`);
     } else {
-      if (!Array.isArray(q.options) || q.options.length !== 4 || !q.options.every(str)) err(`${label}: "options" must be 4 non-empty strings.`);
-      else if (new Set(q.options.map((o) => o.trim())).size !== 4) err(`${label}: "options" must all be different.`);
-      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) err(`${label}: "answer" must be 0–3.`);
+      const n = Array.isArray(q.options) ? q.options.length : 0;
+      if ((n !== 2 && n !== 4) || !q.options.every(str)) err(`${label}: "options" must be 2 or 4 non-empty strings.`);
+      else if (new Set(q.options.map((o) => o.trim())).size !== n) err(`${label}: "options" must all be different.`);
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= (n || 4)) err(`${label}: "answer" must be an index of "options".`);
       if (q.answers !== undefined) err(`${label}: only "type" questions have "answers".`);
     }
   });
@@ -507,6 +509,7 @@ export async function build({ root = process.cwd(), outDir, siteUrl } = {}) {
         questions: all.map((q) => {
           const o = { id: q.id, topic: q.topic, type: q.type, section: q.section, q: q.q };
           if (q.code) o.code = q.code;
+          if (q.example) o.example = q.example;
           if (q.type === 'type') o.answers = q.answers;
           else {
             o.options = q.options;
