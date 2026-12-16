@@ -1,0 +1,447 @@
+{
+  "note": "notes/03-fayl-mazmuni-pipe-va-redirection.md",
+  "questions": [
+    {
+      "id": "03-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Pipe `|` aynan nimani uzatadi?",
+      "options": [
+        "Chapdagi buyruqning stdout va stderr'ini birga",
+        "Chapdagi buyruq natijasini oraliq fayl orqali",
+        "Chapdagi buyruqning stdout'ini o'ngdagining stdin'iga",
+        "O'ngdagi buyruqning stdout'ini chapdagiga"
+      ],
+      "answer": 2,
+      "why": "Pipe chapdagi buyruqning stdout'ini o'ngdagining stdin'iga RAM'dagi bufer orqali beradi. stderr pipe'dan o'tmaydi."
+    },
+    {
+      "id": "03-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`cmd 2> err.txt` dagi `2` qaysi oqimni bildiradi?",
+      "options": [
+        "stderr",
+        "stdin",
+        "stdout",
+        "/dev/null"
+      ],
+      "answer": 0,
+      "why": "Standart oqimlar: 0 = stdin, 1 = stdout, 2 = stderr. `2>` faqat stderr'ni faylga yuboradi."
+    },
+    {
+      "id": "03-03",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "access.log'da `xyz` so'zi yo'q. Ekranga qanday son chiqadi?",
+      "code": "grep xyz access.log\necho $?",
+      "options": [
+        "0",
+        "127",
+        "130",
+        "1"
+      ],
+      "answer": 3,
+      "why": "grep moslik topmasa 1 qaytaradi; `echo $?` oxirgi buyruqning exit code'ini ko'rsatadi."
+    },
+    {
+      "id": "03-04",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`fooo` degan buyruq tizimda yo'q. `echo $?` nima chiqaradi?",
+      "code": "fooo\necho $?",
+      "options": [
+        "1",
+        "127",
+        "126",
+        "130"
+      ],
+      "answer": 1,
+      "why": "Exit code 127 — command not found."
+    },
+    {
+      "id": "03-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Exit code 126 nimani bildiradi?",
+      "options": [
+        "Buyruq topilmadi (command not found)",
+        "Buyruq topildi, lekin bajarib bo'lmaydi (x ruxsat yo'q)",
+        "Buyruq Ctrl+C bilan uzildi",
+        "grep hech narsa topmadi"
+      ],
+      "answer": 1,
+      "why": "126 — buyruq topildi, lekin bajarib bo'lmaydi, chunki x ruxsat yo'q."
+    },
+    {
+      "id": "03-06",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Ctrl+C bilan uzilgan buyruqning exit code'i 130. Bu son qanday hosil bo'ladi?",
+      "options": [
+        "127 + 3",
+        "126 + 4",
+        "255 − 125",
+        "128 + SIGINT (2)"
+      ],
+      "answer": 3,
+      "why": "130 = 128 + SIGINT 2, ya'ni Ctrl+C bilan uzilish."
+    },
+    {
+      "id": "03-07",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`sudo apt update && sudo apt upgrade` da `apt update` xato bilan tugasa nima bo'ladi?",
+      "options": [
+        "`apt upgrade` bajarilmaydi",
+        "`apt upgrade` baribir bajariladi",
+        "Faqat `apt upgrade` qayta ishga tushadi",
+        "Ikkalasi ham qaytadan bajariladi"
+      ],
+      "answer": 0,
+      "why": "`a && b` — b faqat a muvaffaqiyatli (0) tugasa ishlaydi."
+    },
+    {
+      "id": "03-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`a || b` zanjirida b qachon ishlaydi?",
+      "options": [
+        "Faqat a 0 bilan tugasa",
+        "a qanday tugashidan qat'i nazar",
+        "Faqat a xato bilan tugasa",
+        "Hech qachon, faqat a ishlaydi"
+      ],
+      "answer": 2,
+      "why": "`a || b` — b faqat a xato bersa ishlaydi. Har doim ishlashi uchun `;` kerak."
+    },
+    {
+      "id": "03-09",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`/dev/null` nima?",
+      "options": [
+        "Developer fayllari saqlanadigan katalog",
+        "Bo'sh fayl yaratadigan buyruq",
+        "stderr'ni ekranga chiqaradigan qurilma",
+        "Unga yozilgan hamma narsa yo'qoladigan maxsus fayl"
+      ],
+      "answer": 3,
+      "why": "`/dev/null` — \"qora tuynuk\" maxsus fayl, unga yozilgan narsa yo'qoladi. `/dev` = device, developer emas."
+    },
+    {
+      "id": "03-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`grep 42` stdin'dan o'qib turibdi. Bo'sh qatorda Ctrl+D bosilsa nima bo'ladi?",
+      "options": [
+        "Dastur uziladi va exit code 130 bo'ladi",
+        "Faylga maxsus EOF belgisi yoziladi",
+        "EOF yuboriladi — \"ma'lumot tugadi\", grep toza tugaydi",
+        "Oxirgi kiritilgan qator o'chiriladi"
+      ],
+      "answer": 2,
+      "why": "Ctrl+D EOF yuboradi. Faylda maxsus EOF belgisi saqlanmaydi; 130 esa Ctrl+C bilan uzilganda bo'ladi."
+    },
+    {
+      "id": "03-11",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "grep namunaga mos kelganda nimani chiqaradi?",
+      "options": [
+        "Faqat mos kelgan so'zni",
+        "Mos kelgan butun qatorni",
+        "Faqat mos qatorlar sonini",
+        "Faqat mos qator raqamini"
+      ],
+      "answer": 1,
+      "why": "grep (g/re/p) namunaga mos butun qatorni chiqaradi. Sonini `-c` beradi, `-n` esa qatorni raqami bilan chiqaradi."
+    },
+    {
+      "id": "03-12",
+      "type": "output",
+      "section": "mashq",
+      "q": "access.log 500 qatordan iborat. Natija qanday son?",
+      "code": "head access.log | wc -l",
+      "options": [
+        "10",
+        "5",
+        "500",
+        "1"
+      ],
+      "answer": 0,
+      "why": "`head` default 10 qator chiqaradi, `wc -l` ularni sanaydi."
+    },
+    {
+      "id": "03-13",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Uchinchi buyruq nima chiqaradi?",
+      "code": "echo bir > f.txt\necho ikki > f.txt\ncat f.txt",
+      "options": [
+        "bir",
+        "bir va ikki (ikki qatorda)",
+        "ikki",
+        "Hech narsa, fayl bo'sh"
+      ],
+      "answer": 2,
+      "why": "`>` faylni tozalab ustidan yozadi, shuning uchun faqat oxirgi yozilgan `ikki` qoladi."
+    },
+    {
+      "id": "03-14",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Uchinchi buyruq nima chiqaradi?",
+      "code": "echo bir > f.txt\necho ikki >> f.txt\ncat f.txt",
+      "options": [
+        "bir va ikki (ikki qatorda)",
+        "ikki",
+        "bir",
+        "ikki va bir (ikki qatorda)"
+      ],
+      "answer": 0,
+      "why": "`>>` oxiriga qo'shadi (append), shuning uchun avval `bir`, keyin `ikki` chiqadi."
+    },
+    {
+      "id": "03-15",
+      "type": "output",
+      "section": "mashq",
+      "q": "`/etc/hostname` mavjud, `/mavjud-emas` yo'q. `output.txt` ga nima tushadi?",
+      "code": "ls /etc/hostname /mavjud-emas > output.txt 2> error.txt",
+      "options": [
+        "Faqat xato xabari",
+        "Ikkala qator ham",
+        "Hech narsa, hammasi ekranga chiqadi",
+        "Faqat `/etc/hostname` qatori (stdout)"
+      ],
+      "answer": 3,
+      "why": "`>` stdout'ni output.txt ga, `2>` stderr'ni error.txt ga yuboradi."
+    },
+    {
+      "id": "03-16",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Maqsad — xatolarni yashirish. Nega `Permission denied` baribir ekranga chiqyapti?",
+      "code": "find / -name \"*.conf\" 2 > /dev/null",
+      "options": [
+        "`/dev/null` ga stderr yozib bo'lmaydi",
+        "`2` va `>` orasida bo'sh joy bor: `2` argumentga aylanib, `>` stdout'ni yo'naltiradi",
+        "find xatolarni stderr'ga emas, stdout'ga yozadi",
+        "`2>` o'rniga `1>` yozish kerak edi"
+      ],
+      "answer": 1,
+      "why": "`2>` birga yoziladi. `2 > f` da `2` oddiy argument bo'lib qoladi. To'g'ri: `2>/dev/null`."
+    },
+    {
+      "id": "03-17",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Maqsad — ikkala oqimni deploy.log ga yozish. Lekin xatolar ekranda qolyapti. Sabab?",
+      "code": "./deploy.sh 2>&1 > deploy.log",
+      "options": [
+        "`2>&1` faqat pipe bilan ishlaydi",
+        "Tartib noto'g'ri: stderr hali ekranga ulangan paytda nusxalanadi; to'g'ri `> deploy.log 2>&1`",
+        "deploy.log oldindan mavjud bo'lishi kerak",
+        "`>` o'rniga `>>` yozish kerak"
+      ],
+      "answer": 1,
+      "why": "`cmd 2>&1 > f` da faylga faqat stdout tushadi. To'g'ri tartib: `cmd > f 2>&1`."
+    },
+    {
+      "id": "03-18",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Nega shu xato chiqdi?",
+      "code": "$ grep access.log GET\ngrep: GET: No such file or directory",
+      "options": [
+        "access.log fayli mavjud emas",
+        "GET katta harf bilan yozilgani uchun",
+        "grep'ga `-r` flag kerak",
+        "Tartib teskari: avval pattern, keyin fayl bo'lishi kerak"
+      ],
+      "answer": 3,
+      "why": "grep birinchi argumentni pattern, keyingisini fayl deb oladi, shuning uchun `GET` ni fayl deb qidirdi. To'g'ri: `grep GET access.log`."
+    },
+    {
+      "id": "03-19",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Maqsad — date.txt qatorlarini oxiridan boshiga ag'darib chiqarish. Nima noto'g'ri?",
+      "code": "sort -r date.txt",
+      "options": [
+        "`sort -r` saralaydi, faqat ag'darmaydi; `tac date.txt` kerak",
+        "`sort` faqat raqamlarni saralaydi",
+        "`-r` flag fayldan oldin yozilmaydi",
+        "Avval `grep -v` bilan filtrlash kerak"
+      ],
+      "answer": 0,
+      "why": "`sort -r` saralash, `grep -v` invert-filtr. Qatorlarni saralamasdan teskari tartibda `tac` chiqaradi."
+    },
+    {
+      "id": "03-20",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Shundan keyin terminal g'alati belgilar chiqarib, buzilib qoldi. Nima noto'g'ri qilindi va qanday tiklanadi?",
+      "code": "cat /usr/bin/ls",
+      "options": [
+        "Fayl juda kichik; `tail -f` bilan ochish kerak edi",
+        "`cat` ga `-A` flag kerak edi; `history` tiklaydi",
+        "Binar fayl `cat` qilindi; `reset` tiklaydi, avval `file` bilan tekshirish kerak edi",
+        "Root ruxsati kerak edi; `sudo less` tiklaydi"
+      ],
+      "answer": 2,
+      "why": "Binar faylni `cat` qilish terminalni buzadi, `reset` tiklaydi. Fayl turini `file` aniqlaydi."
+    },
+    {
+      "id": "03-21",
+      "type": "error",
+      "section": "mashq",
+      "q": "Natija soni chiqdi, lekin ekran `Permission denied` qatorlariga to'ldi. Sabab?",
+      "code": "find /etc -name \"*.conf\" | wc -l",
+      "options": [
+        "wc stderr'ni ham sanaydi",
+        "Pipe stdout'ni ekranga ham chiqaradi",
+        "`-name` o'rniga `grep` ishlatish kerak",
+        "stderr pipe'dan o'tmaydi va ekranga chiqaveradi; `2>/dev/null` kerak"
+      ],
+      "answer": 3,
+      "why": "Pipe faqat stdout'ni uzatadi. To'g'ri: `find /etc -name \"*.conf\" 2>/dev/null | wc -l`."
+    },
+    {
+      "id": "03-22",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Log rotatsiyadan keyin ham yangi faylni kuzataverish uchun qaysi buyruq?",
+      "options": [
+        "`tail -f`",
+        "`tail -n 10`",
+        "`tail -F`",
+        "`head -n 10`"
+      ],
+      "answer": 2,
+      "why": "`tail -F` fayl nomini kuzatadi va rotatsiyadan keyin yangi faylga o'tadi."
+    },
+    {
+      "id": "03-23",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`grep -v healthz access.log` nima chiqaradi?",
+      "options": [
+        "Faqat `healthz` bor qatorlarni",
+        "`healthz` bo'lmagan qatorlarni",
+        "`healthz` qatorlar sonini",
+        "Qatorlarni teskari tartibda"
+      ],
+      "answer": 1,
+      "why": "`grep -v` — mos kelmaydigan qatorlar (invert)."
+    },
+    {
+      "id": "03-24",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "skript.sh da yashirin CRLF qator oxirlari borligini qaysi buyruq ko'rsatadi?",
+      "options": [
+        "`cat -A skript.sh`",
+        "`tac skript.sh`",
+        "`wc -c skript.sh`",
+        "`head -n 1 skript.sh`"
+      ],
+      "answer": 0,
+      "why": "`cat -A` yashirin belgilarni ko'rsatadi, CRLF `^M$` bo'lib chiqadi."
+    },
+    {
+      "id": "03-25",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Siqilgan `access.log.2.gz` ni ochmasdan qidirish uchun qaysi vosita?",
+      "options": [
+        "`grep -r`",
+        "`tac`",
+        "`zgrep`",
+        "`cat -A`"
+      ],
+      "answer": 2,
+      "why": "Siqilgan loglar uchun `zcat`, `zless`, `zgrep` — ochmasdan o'qiydi."
+    },
+    {
+      "id": "03-26",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Gigabaytlik logni ko'rish uchun qaysi tanlov noto'g'ri?",
+      "options": [
+        "`cat` bilan terminalga chiqarish",
+        "`tail` bilan oxirini ko'rish",
+        "`less` bilan varaqlash",
+        "`grep` bilan filtrlash"
+      ],
+      "answer": 0,
+      "why": "head, tail, less, grep faylni oqim sifatida o'qiydi; `cat` katta faylni terminalga to'kib yuboradi."
+    },
+    {
+      "id": "03-27",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Root'ga tegishli logni o'qishning tavsiya qilingan usuli?",
+      "options": [
+        "Butun shell'ni root qilib, keyin `cat`",
+        "Logni `>` bilan uy katalogiga ko'chirish",
+        "stderr'ni `2>/dev/null` ga yuborish",
+        "`sudo less /var/log/...`"
+      ],
+      "answer": 3,
+      "why": "Butun shell'ni root qilmang: `sudo less /var/log/...`."
+    },
+    {
+      "id": "03-28",
+      "type": "type",
+      "section": "mashq",
+      "q": "access.log'ning faqat 100–110-qatorlarini `sed` bilan chiqaring.",
+      "answers": [
+        "sed -n '100,110p' access.log",
+        "sed -n \"100,110p\" access.log"
+      ],
+      "why": "`sed -n 'A,Bp' f` — A–B qatorlar oralig'i, ikkala chegara ham kiradi."
+    },
+    {
+      "id": "03-29",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "access.log'dagi qatorlar sonini `wc` bilan chiqaring.",
+      "answers": [
+        "wc -l access.log"
+      ],
+      "why": "`wc -l` qatorlarni sanaydi."
+    },
+    {
+      "id": "03-30",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "Oxirgi buyruqning exit code'ini ekranga chiqaring.",
+      "answers": [
+        "echo $?"
+      ],
+      "why": "`echo $?` oxirgi buyruqning exit code'ini ko'rsatadi."
+    },
+    {
+      "id": "03-31",
+      "type": "type",
+      "section": "best-practices",
+      "q": "`/var/log/nginx/error.log` ni rotatsiyadan keyin ham kuzataveradigan qilib jonli kuzating.",
+      "answers": [
+        "tail -F /var/log/nginx/error.log"
+      ],
+      "why": "`tail -F` rotatsiyadan keyin yangi faylga o'tadi."
+    },
+    {
+      "id": "03-32",
+      "type": "type",
+      "section": "mashq",
+      "q": "`ls /etc/hostname /mavjud-emas` ning natijasini ham, xatosini ham bitta `all.txt` ga yozing.",
+      "answers": [
+        "ls /etc/hostname /mavjud-emas > all.txt 2>&1",
+        "ls /etc/hostname /mavjud-emas &> all.txt"
+      ],
+      "why": "`> f 2>&1` ikkala oqimni bitta faylga yuboradi; bash'da `&> f` ham."
+    }
+  ]
+}

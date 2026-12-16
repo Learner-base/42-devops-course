@@ -1,0 +1,432 @@
+{
+  "note": "notes/04-permissions-va-chmod.md",
+  "questions": [
+    {
+      "id": "04-01",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Fayl ruxsati quyidagicha. Octal qiymati qanday?",
+      "code": "-rw-r-----  1 ali devops 512 app.conf",
+      "options": [
+        "644",
+        "604",
+        "640",
+        "460"
+      ],
+      "answer": 2,
+      "why": "rw- = 4+2 = 6, r-- = 4, --- = 0. Natija: 640."
+    },
+    {
+      "id": "04-02",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "`chmod 754 f` dan keyin `ls -l` qanday bitlarni ko'rsatadi?",
+      "options": [
+        "rwxr-xr--",
+        "rwxr--r-x",
+        "rwxrw-r--",
+        "rw-r-xr--"
+      ],
+      "answer": 0,
+      "why": "7 = rwx (4+2+1), 5 = r-x (4+1), 4 = r--. Tartib: user, group, others."
+    },
+    {
+      "id": "04-03",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "umask 027. Yangi oddiy fayl qanday ruxsat bilan yaratiladi?",
+      "options": [
+        "750",
+        "600",
+        "644",
+        "640"
+      ],
+      "answer": 3,
+      "why": "Dastur fayl uchun 666 so'raydi; 027 bitlari olinib, 640 (rw-r-----) qoladi."
+    },
+    {
+      "id": "04-04",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "umask 002. Yangi katalog qanday ruxsat bilan yaratiladi?",
+      "options": [
+        "664",
+        "775",
+        "755",
+        "770"
+      ],
+      "answer": 1,
+      "why": "Katalog uchun 777 so'raladi; umask 002 bilan 775 bo'ladi (fayl uchun 664)."
+    },
+    {
+      "id": "04-05",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "SSH private key uchun 600 rejim. Bu qanday bitlar?",
+      "options": [
+        "rwx------",
+        "rw-------",
+        "r--------",
+        "rw-r--r--"
+      ],
+      "answer": 1,
+      "why": "6 = rw- (4+2), group va others 0 = ---. Sirlar uchun 600."
+    },
+    {
+      "id": "04-06",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Faqat egasi o'qiydigan, hech kim (egasi ham) yoza olmaydigan fayl uchun octal qiymat?",
+      "options": [
+        "600",
+        "444",
+        "700",
+        "400"
+      ],
+      "answer": 3,
+      "why": "r-------- = 400: faqat egasi o'qiydi, hech kim yozmaydi."
+    },
+    {
+      "id": "04-07",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "ali fayl egasi va `devops` guruhi a'zosi. `cat f.txt` qilsa nima bo'ladi?",
+      "code": "----rwx---  1 ali devops 120 f.txt",
+      "options": [
+        "Permission denied",
+        "Fayl mazmuni chiqadi",
+        "No such file or directory",
+        "command not found"
+      ],
+      "answer": 0,
+      "why": "Kernel birinchi mos toifada to'xtaydi: ali egasi, demak faqat user bitlari (---) tekshiriladi, guruh bitlari unga ishlamaydi."
+    },
+    {
+      "id": "04-08",
+      "type": "output",
+      "section": "mashq",
+      "q": "Oxirgi buyruq bilan nima bo'ladi?",
+      "code": "mkdir sir && touch sir/a\nchmod 600 sir\ncd sir",
+      "options": [
+        "Katalog ichiga kiradi",
+        "No such file or directory",
+        "Permission denied — katalogda x yo'q",
+        "Katalog bo'sh deb chiqadi"
+      ],
+      "answer": 2,
+      "why": "600 = rw-: `r` bor, `x` yo'q. Katalog uchun `x` ichiga kirish degani, shuning uchun `cd` ishlamaydi."
+    },
+    {
+      "id": "04-09",
+      "type": "output",
+      "section": "mashq",
+      "q": "skript.sh ruxsati `-rw-r--r--`. Buyruq nima chiqaradi?",
+      "code": "stat -c '%a %n' skript.sh",
+      "options": [
+        "rw-r--r-- skript.sh",
+        "664 skript.sh",
+        "755 skript.sh",
+        "644 skript.sh"
+      ],
+      "answer": 3,
+      "why": "`stat -c '%a %n'` ruxsatni octal'da va fayl nomini chiqaradi: rw- = 6, r-- = 4, r-- = 4."
+    },
+    {
+      "id": "04-10",
+      "type": "output",
+      "section": "mashq",
+      "q": "skript.sh avval `-rw-r--r--` edi. `ls -l` qanday bitlarni ko'rsatadi?",
+      "code": "chmod u+x skript.sh && ls -l skript.sh",
+      "options": [
+        "-rwxr-xr-x",
+        "-rwx------",
+        "-rwxr--r--",
+        "-rw-r--r-x"
+      ],
+      "answer": 2,
+      "why": "`u+x` faqat egasiga bitta bitni qo'shadi, qolganiga tegmaydi."
+    },
+    {
+      "id": "04-11",
+      "type": "output",
+      "section": "mashq",
+      "q": "Oxirgi buyruq qanday ruxsatlarni chiqaradi?",
+      "code": "( umask 027; touch f2 && mkdir d2 )\nstat -c '%a %n' f2 d2",
+      "options": [
+        "644 f2 va 755 d2",
+        "640 f2 va 750 d2",
+        "750 f2 va 640 d2",
+        "600 f2 va 700 d2"
+      ],
+      "answer": 1,
+      "why": "umask 027 bilan fayl 666 dan 640, katalog 777 dan 750 bo'ladi."
+    },
+    {
+      "id": "04-12",
+      "type": "does",
+      "section": "mashq",
+      "q": "`( umask 027; touch f2 )` dan keyin joriy shell'ning umask'i nima bo'ladi?",
+      "options": [
+        "O'zgarmaydi — qavslar subshell ochadi",
+        "027 ga o'zgaradi",
+        "000 ga tushadi",
+        "Faqat root uchun 027 bo'ladi"
+      ],
+      "answer": 0,
+      "why": "Qavslar subshell ochadi, umask faqat o'sha ichida o'zgaradi. umask process xossasi."
+    },
+    {
+      "id": "04-13",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Katalogda `w` biti nimaga ruxsat beradi?",
+      "options": [
+        "Ichidagi nomlar ro'yxatini ko'rish",
+        "Ichiga `cd` bilan kirish",
+        "Ichida yaratish, o'chirish, qayta nomlash",
+        "Ichidagi fayllar mazmunini o'zgartirish"
+      ],
+      "answer": 2,
+      "why": "Katalogda w — ichida yaratish, o'chirish, qayta nomlash. r — nomlar ro'yxati, x — ichiga kirish."
+    },
+    {
+      "id": "04-14",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Fayl `rw-rw-rw-`, lekin u turgan katalogda sizda `w` yo'q. Faylni o'chira olasizmi?",
+      "options": [
+        "Yo'q — o'chirish katalogning w bitiga bog'liq",
+        "Ha — faylda w bor",
+        "Ha — fayl egasi bo'lsangiz bas",
+        "Yo'q — faylda x bo'lishi kerak"
+      ],
+      "answer": 0,
+      "why": "Faylni o'chirish faylning emas, katalogning w bitiga bog'liq."
+    },
+    {
+      "id": "04-15",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "site/index.html oldin `rw-r--r--` edi. `chmod -R u=rwX,go=rX site/` dan keyin u bajariladigan bo'ladimi?",
+      "options": [
+        "Ha — `-R` hamma fayllarga x beradi",
+        "Ha, lekin faqat egasi uchun",
+        "Yo'q — `-R` fayllarga umuman tegmaydi",
+        "Yo'q — `X` faqat kataloglarga va allaqachon bajariladigan fayllarga x beradi"
+      ],
+      "answer": 3,
+      "why": "Katta `X` faqat kataloglarga va allaqachon bajariladigan fayllarga `x` beradi."
+    },
+    {
+      "id": "04-16",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`chmod go= secret.env` nima qiladi?",
+      "options": [
+        "Group va others'ga hamma bitlarni beradi",
+        "Group va others'dan hamma bitlarni oladi",
+        "Group'ni others bilan tenglashtiradi",
+        "Egasidan hamma bitlarni oladi"
+      ],
+      "answer": 1,
+      "why": "`chmod go=` — group va others'dan hammasini olish."
+    },
+    {
+      "id": "04-17",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`chmod g+w,o-r config.yml` qanday ishlaydi?",
+      "options": [
+        "Hamma 9 bitni qaytadan o'rnatadi",
+        "Guruhga w qo'shadi, others'dan r oladi, qolgan bitlarga tegmaydi",
+        "Faqat guruhga w qo'shadi, vergul xato",
+        "Guruh va others'ga w va r beradi"
+      ],
+      "answer": 1,
+      "why": "Simvolik rejim faqat aytilganini o'zgartiradi; bir nechta o'zgarish vergul bilan yoziladi."
+    },
+    {
+      "id": "04-18",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Faylda hech bir `x` bit yo'q. root uni dastur sifatida ishga tushira oladimi?",
+      "options": [
+        "Ha — root hamma tekshiruvni chetlab o'tadi",
+        "Ha, faqat `sudo` bilan",
+        "Faqat fayl root'ga tegishli bo'lsa",
+        "Yo'q — bu root uchun istisno"
+      ],
+      "answer": 3,
+      "why": "root tekshiruvlarni chetlab o'tadi, istisno: hech bir x bit bo'lmasa, root ham faylni dastur sifatida ishga tushira olmaydi."
+    },
+    {
+      "id": "04-19",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Oddiy user `chgrp` bilan faylni qaysi guruhga o'tkaza oladi?",
+      "options": [
+        "Faqat o'zi a'zo bo'lgan guruhga",
+        "Istalgan guruhga",
+        "Faqat `root` guruhiga",
+        "Hech qaysi — chgrp faqat root uchun"
+      ],
+      "answer": 0,
+      "why": "chgrp faqat guruhni o'zgartiradi; oddiy user faqat o'zi a'zo bo'lgan guruhga o'tkaza oladi."
+    },
+    {
+      "id": "04-20",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Veb server va sayt kodi ruxsatlari qanday bo'lishi kerak?",
+      "options": [
+        "Kod `www-data` ga tegishli, server yoza oladi",
+        "Kod 777, hamma o'qiy va yoza oladi",
+        "Kod root yoki deploy user'iga tegishli, server faqat o'qiydi",
+        "Server root bo'lib ishlaydi, kod 600"
+      ],
+      "answer": 2,
+      "why": "Veb server kodini yoza olmasligi kerak: kod root yoki deploy user'iga tegishli, server faqat o'qiydi."
+    },
+    {
+      "id": "04-21",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Maqsad — sayt katalogidagi papkalarga kirishni ochish. Nima noto'g'ri?",
+      "code": "chmod -R 755 site/",
+      "options": [
+        "`-R` faqat fayllarga ishlaydi",
+        "755 da guruh o'qiy olmaydi",
+        "Katalog uchun 644 yetarli",
+        "Hamma oddiy fayllar ham bajariladigan bo'lib qoladi; `chmod -R u=rwX,go=rX` kerak"
+      ],
+      "answer": 3,
+      "why": "`chmod -R 755` hamma fayllarga x beradi. `u=rwX,go=rX` fayllarni bajariladigan qilmaydi."
+    },
+    {
+      "id": "04-22",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "nginx faylni o'qiy olmayotgan edi, kimdir shunday \"tuzatdi\". Nima noto'g'ri?",
+      "code": "chmod 777 /var/www/site/index.html",
+      "options": [
+        "777 da nginx baribir o'qiy olmaydi",
+        "777 faqat kataloglarga ishlaydi",
+        "Muammo yashirindi: endi istalgan user faylni o'zgartira oladi",
+        "Faqat `sudo` yetishmayapti"
+      ],
+      "answer": 2,
+      "why": "777 muammoni yashiradi, hal qilmaydi. Kimga kirish kerakligini aniqlab, aynan unga huquq bering (least privilege)."
+    },
+    {
+      "id": "04-23",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "devops guruhi a'zosi `ls shared` qila oladi, lekin `cd shared` da Permission denied oladi. Sabab?",
+      "code": "drwxr--r--  2 ali devops 4096 shared",
+      "options": [
+        "Guruhda `w` yo'q",
+        "Guruhda `r` bor, lekin `x` yo'q — ichiga kirib bo'lmaydi",
+        "Katalog egasi root emas",
+        "`ls` va `cd` uchun bir xil bit kerak"
+      ],
+      "answer": 1,
+      "why": "Katalogga r berib x ni unutish — ichiga kirib bo'lmaydi. Katalogda x — `cd` va fayllarga murojaat."
+    },
+    {
+      "id": "04-24",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "/etc dagi config sudo'siz `vim` da tahrirlandi. Saqlashda xato chiqdi. To'g'ri yo'l?",
+      "code": "vim /etc/nginx/nginx.conf\n:w\nE212: Can't open file for writing",
+      "options": [
+        "`:q!` bilan chiqib, `sudo !!` qilish",
+        "Faylga `chmod 777` berish",
+        "`:w` ni qayta-qayta bosish",
+        "Faylni uy katalogiga ko'chirib saqlash"
+      ],
+      "answer": 0,
+      "why": "Sudo'siz ochilgan /etc faylini saqlashda E212 chiqadi: `:q!` bilan chiqib, `sudo !!` qiling."
+    },
+    {
+      "id": "04-25",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Talaba shunday hisobladi. Xato qayerda?",
+      "code": "# r=1, w=2, x=3\n# rw- = 1 + 2 = 3",
+      "options": [
+        "Qo'shish emas, ko'paytirish kerak",
+        "rw- uchun x ham qo'shiladi",
+        "Qiymatlar noto'g'ri: r=4, w=2, x=1, demak rw- = 6",
+        "Hisob to'g'ri, xato yo'q"
+      ],
+      "answer": 2,
+      "why": "\"1-read, 2-write, 3-execute\" — eski xato. To'g'risi r=4, w=2, x=1; rw- = 4+2 = 6."
+    },
+    {
+      "id": "04-26",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Skript ishga tushmadi. Sabab nima?",
+      "code": "$ ./skript.sh\nbash: ./skript.sh: Permission denied\n$ echo $?\n126",
+      "options": [
+        "Faylda `x` ruxsat yo'q; `chmod u+x skript.sh` kerak",
+        "Fayl mavjud emas",
+        "Skript Ctrl+C bilan uzildi",
+        "Katalogda `w` yo'q"
+      ],
+      "answer": 0,
+      "why": "x ruxsatsiz skriptni `./skript.sh` qilsangiz — Permission denied, exit code 126."
+    },
+    {
+      "id": "04-27",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "deploy.sh ga faqat egasi uchun bajarish huquqini qo'shing (qolgan bitlarga tegmasdan).",
+      "answers": [
+        "chmod u+x deploy.sh"
+      ],
+      "why": "`chmod u+x` — egasiga bajarishni qo'shadi, qolganiga tegmaydi."
+    },
+    {
+      "id": "04-28",
+      "type": "type",
+      "section": "best-practices",
+      "q": "secret.env ni octal'da shunday qiling: faqat egasi o'qiy va yoza olsin.",
+      "answers": [
+        "chmod 600 secret.env"
+      ],
+      "why": "Sirlar uchun 600 (rw-------)."
+    },
+    {
+      "id": "04-29",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Oldingi buyruqni qayta yozmasdan root huquqi bilan takrorlang.",
+      "answers": [
+        "sudo !!"
+      ],
+      "why": "`!!` = oldingi buyruq; `sudo !!` uni sudo bilan qayta bajaradi."
+    },
+    {
+      "id": "04-30",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`ls` bilan `/tmp` katalogining ichini emas, o'z ruxsatini ko'ring.",
+      "answers": [
+        "ls -ld /tmp"
+      ],
+      "why": "`ls -ld dir` katalogning o'z ruxsatini ko'rsatadi."
+    },
+    {
+      "id": "04-31",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "skript.sh ruxsatini octal ko'rinishda nomi bilan birga `stat` orqali chiqaring.",
+      "answers": [
+        "stat -c '%a %n' skript.sh",
+        "stat -c \"%a %n\" skript.sh"
+      ],
+      "why": "`stat -c '%a %n'` ruxsatni octal ko'rinishda chiqaradi."
+    }
+  ]
+}

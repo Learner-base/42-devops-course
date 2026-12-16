@@ -1,0 +1,445 @@
+{
+  "note": "notes/02-navigatsiya-va-fayllar-bilan-ishlash.md",
+  "questions": [
+    {
+      "id": "02-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Quyidagilardan qaysi biri mutlaq yo'l?",
+      "options": [
+        "/home/talaba/hujjatlar",
+        "hujjatlar/reja.txt",
+        "../hujjatlar",
+        "./reja.txt"
+      ],
+      "answer": 0,
+      "why": "Mutlaq yo'l `/` dan boshlanadi; nisbiy yo'l joriy katalogdan hisoblanadi."
+    },
+    {
+      "id": "02-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Yo'ldagi `..` nimani bildiradi?",
+      "options": [
+        "Joriy katalog",
+        "Home katalog",
+        "Ota katalog",
+        "Oldingi katalog"
+      ],
+      "answer": 2,
+      "why": "Maxsus nomlar: `.` joriy, `..` ota katalog, `~` home, `cd -` oldingi katalog."
+    },
+    {
+      "id": "02-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Nomi `.` bilan boshlangan fayl (`.bashrc`) haqida qaysi gap to'g'ri?",
+      "options": [
+        "Uni faqat root o'qiy oladi",
+        "Yashirin, lekin bu faqat tartib uchun konvensiya",
+        "U shifrlangan va himoyalangan",
+        "U kernel'ning virtual fayli"
+      ],
+      "answer": 1,
+      "why": "Nomi `.` bilan boshlangan fayl yashirin. Bu xavfsizlik emas, tartib uchun konvensiya."
+    },
+    {
+      "id": "02-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Boshqa diskka `mv` qilinganda nima bo'ladi?",
+      "options": [
+        "Faqat katalog yozuvi qayta nomlanadi",
+        "Asl faylga hardlink yaratiladi",
+        "Eski joyda symlink qoldiriladi",
+        "Nusxalanadi, keyin asli o'chiriladi"
+      ],
+      "answer": 3,
+      "why": "Boshqa diskka `mv` nusxalaydi, keyin aslini o'chiradi — sekin, hajmga bog'liq."
+    },
+    {
+      "id": "02-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`cp a b` dan keyin `a` va `b` qanday bog'langan?",
+      "options": [
+        "Bitta inode'ga ikki nom",
+        "`b` — `a` ga symlink",
+        "`b` — `a` ning katalog yozuvi",
+        "Yangi inode, ikki mustaqil fayl"
+      ],
+      "answer": 3,
+      "why": "`cp` yangi inode yaratadi va ma'lumotni nusxalaydi: ikki mustaqil fayl."
+    },
+    {
+      "id": "02-06",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`touch` dan keyin `stat` dagi qaysi vaqt o'zgarmaydi?",
+      "options": [
+        "Access",
+        "Birth",
+        "Modify",
+        "Change"
+      ],
+      "answer": 1,
+      "why": "`touch` Access va Modify'ni yangilaydi, ular bilan Change ham yangilanadi; Birth o'zgarmaydi."
+    },
+    {
+      "id": "02-07",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`stat` dagi Change vaqti nimani bildiradi?",
+      "options": [
+        "Mazmun o'zgargan vaqt",
+        "Fayl o'qilgan vaqt",
+        "Metadata o'zgargan vaqt",
+        "Fayl yaratilgan vaqt"
+      ],
+      "answer": 2,
+      "why": "Access — o'qilgan, Modify — mazmun o'zgargan, Change — metadata o'zgargan, Birth — yaratilgan."
+    },
+    {
+      "id": "02-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Nega skriptda va rekursiv qidiruvda `ls` emas, `find` ishlatiladi?",
+      "options": [
+        "`ls` odamlar uchun va bitta darajani ko'rsatadi",
+        "`ls` yashirin fayllarni o'chirib yuboradi",
+        "`find` faqat root uchun ishlaydi",
+        "`ls` skript ichida umuman ishlamaydi"
+      ],
+      "answer": 0,
+      "why": "`ls` odamlar uchun, bitta darajani ko'rsatadi; skriptda va rekursiv qidiruvda `find` ishlating."
+    },
+    {
+      "id": "02-09",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`cp -n a.txt b.txt` nima qiladi?",
+      "options": [
+        "`b.txt` mavjud bo'lsa ustiga yozmaydi",
+        "Har fayl uchun so'raydi",
+        "Katalogni rekursiv nusxalaydi",
+        "Ruxsat va vaqtlarni saqlaydi"
+      ],
+      "answer": 0,
+      "why": "`-n` — ustiga yozmaydi, `-i` — so'raydi."
+    },
+    {
+      "id": "02-10",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`rm -rf` dagi flag'lar nimani bildiradi?",
+      "options": [
+        "Faqat bo'sh kataloglarni o'chirish",
+        "Har faylda tasdiq so'rash",
+        "Rekursiv + so'ramasdan, xatosiz",
+        "Savatga (Trash) ko'chirish"
+      ],
+      "answer": 2,
+      "why": "`-r` — rekursiv, `-rf` — rekursiv + so'ramasdan, xatosiz."
+    },
+    {
+      "id": "02-11",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`ls -lhS /var/log` nima ko'rsatadi?",
+      "options": [
+        "Vaqt bo'yicha tartiblangan yashirin fayllar",
+        "Hajm bo'yicha tartiblangan, hajmlar K/M/G da",
+        "Faqat `.log` kengaytmali fayllar",
+        "Barcha ichki papkalar daraxti"
+      ],
+      "answer": 1,
+      "why": "`-l` uzun ro'yxat, `-h` hajmni K/M/G da, `-S` hajm bo'yicha tartiblaydi."
+    },
+    {
+      "id": "02-12",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Katta va masofaviy nusxalar uchun qaysi vosita tavsiya qilinadi va nega?",
+      "options": [
+        "`mv` — ma'lumotni ko'chirmaydi",
+        "`cp -r` — vaqtlarni yangilaydi",
+        "`ln` — nusxa o'rniga link qiladi",
+        "`rsync` — faqat o'zgarganini ko'chiradi"
+      ],
+      "answer": 3,
+      "why": "Zaxira uchun `cp -a`; katta va masofaviy nusxalar uchun `rsync` (faqat o'zgarganini ko'chiradi)."
+    },
+    {
+      "id": "02-13",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Muhim faylni darhol o'chirmaslik uchun qaysi usul tavsiya qilinadi?",
+      "options": [
+        "`rm -i fayl` va Ctrl+Z bilan qaytarish",
+        "`rm fayl`, keyin Trash'dan tiklash",
+        "`rmdir fayl` bilan xavfsiz o'chirish",
+        "`mkdir -p ~/.trash && mv fayl ~/.trash/`"
+      ],
+      "answer": 3,
+      "why": "`rm` da Trash va Ctrl+Z yo'q; o'rniga `~/.trash` ga `mv` qiling."
+    },
+    {
+      "id": "02-14",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu buyruqdan keyin nechta fayl paydo bo'ladi?",
+      "code": "$ touch Reja.txt reja.txt",
+      "options": [
+        "Bitta fayl",
+        "Ikki fayl",
+        "Hech qaysi, xato beradi",
+        "Bitta fayl va bitta katalog"
+      ],
+      "answer": 1,
+      "why": "Linux katta-kichik harfni farqlaydi: `Reja.txt` va `reja.txt` — ikki fayl."
+    },
+    {
+      "id": "02-15",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu qator haqida qaysi gap to'g'ri?",
+      "code": "drwxr-xr-x 2 talaba talaba 4096 Oct 9 10:10 hujjatlar",
+      "options": [
+        "Symlink, hajmi 4096 bayt",
+        "Oddiy fayl, link soni 2",
+        "Katalog, egasi talaba, link soni 2",
+        "Qurilma, guruhi talaba"
+      ],
+      "answer": 2,
+      "why": "Birinchi belgi tur: `d` — katalog. Keyin ruxsatlar, link soni, egasi, guruh, hajm, vaqt."
+    },
+    {
+      "id": "02-16",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`havola` qanday turdagi fayl?",
+      "code": "lrwxrwxrwx 1 talaba talaba 11 Oct 9 10:11 havola -> reja.txt",
+      "options": [
+        "Symlink",
+        "Katalog",
+        "Oddiy fayl",
+        "Character qurilma"
+      ],
+      "answer": 0,
+      "why": "Tur: `-` oddiy fayl, `d` katalog, `l` symlink, `c`/`b` qurilma."
+    },
+    {
+      "id": "02-17",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`echo *` nima chiqaradi?",
+      "code": "$ ls -A\n.env  app.log  reja.txt\n$ echo *",
+      "options": [
+        "app.log reja.txt",
+        ".env app.log reja.txt",
+        "*",
+        ".env"
+      ],
+      "answer": 0,
+      "why": "`*` istalgan belgilarga mos keladi, lekin `.` bilan boshlanmaganlarga."
+    },
+    {
+      "id": "02-18",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`echo a?.txt` nima chiqaradi?",
+      "code": "$ ls\na1.txt  a12.txt  b1.txt\n$ echo a?.txt",
+      "options": [
+        "a1.txt a12.txt",
+        "a1.txt b1.txt",
+        "a1.txt",
+        "a?.txt"
+      ],
+      "answer": 2,
+      "why": "`?` aynan bitta belgiga mos keladi, shuning uchun faqat `a1.txt`."
+    },
+    {
+      "id": "02-19",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`echo *.jpg` nima chiqaradi?",
+      "code": "$ ls\nfoto.jpg  rasm.JPG\n$ echo *.jpg",
+      "options": [
+        "foto.jpg rasm.JPG",
+        "foto.jpg",
+        "rasm.JPG",
+        "*.jpg"
+      ],
+      "answer": 1,
+      "why": "Glob katta-kichik harfga sezgir: `*.jpg` `.JPG` ni olmaydi; ikkalasi uchun `*.[jJ][pP][gG]`."
+    },
+    {
+      "id": "02-20",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "`ls loyiha` nima ko'rsatadi?",
+      "code": "$ mkdir -p loyiha/{src,tests,docs}\n$ ls loyiha",
+      "options": [
+        "{src,tests,docs}",
+        "src,tests,docs",
+        "Xato: loyiha mavjud emas",
+        "docs  src  tests"
+      ],
+      "answer": 3,
+      "why": "Brace expansion uchta yo'l hosil qiladi, `mkdir -p` esa oraliq `loyiha` katalogini ham yaratadi."
+    },
+    {
+      "id": "02-21",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Skriptdan keyin terminal nega hali ham `/home/talaba` da?",
+      "code": "$ cat bor.sh\ncd /var/log\n$ bash bor.sh\n$ pwd\n/home/talaba",
+      "options": [
+        "`cd` ni skriptda faqat root ishlata oladi",
+        "`/var/log` ga kirish uchun `cd -` kerak edi",
+        "Skript ichida `cd` ga mutlaq yo'l berib bo'lmaydi",
+        "Joriy katalog protsess xossasi; skriptdagi `cd` terminalga ta'sir qilmaydi"
+      ],
+      "answer": 3,
+      "why": "Joriy katalog protsessning xossasi; boshqa dastur shell'ning katalogini o'zgartira olmaydi."
+    },
+    {
+      "id": "02-22",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bitta fayl o'rniga nega ikkita fayl yaratildi?",
+      "code": "$ touch mening hisobotim.pdf\n$ ls\nhisobotim.pdf  mening",
+      "options": [
+        "`touch` `.pdf` fayllarni ikkiga bo'ladi",
+        "Bo'sh joyli nom qo'shtirnoqsiz: shell ikki argument ko'rdi",
+        "`touch` har doim zaxira nusxa yaratadi",
+        "Linux nomlarda bo'sh joyni qo'llamaydi"
+      ],
+      "answer": 1,
+      "why": "Bo'sh joyli nomni qo'shtirnoqda yoki `\\ ` bilan yozing: `touch \"mening hisobotim.pdf\"`."
+    },
+    {
+      "id": "02-23",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Fayl papkaga tushmadi. Nima bo'ldi?",
+      "code": "$ ls\nreja.txt\n$ mv reja.txt loyihalar\n$ ls\nloyihalar",
+      "options": [
+        "`mv` papkani avtomatik yaratdi",
+        "`reja.txt` o'chib ketdi, `loyihalar` bo'sh papka",
+        "Papka yo'q edi, fayl `loyihalar` deb qayta nomlandi",
+        "`mv` faylni yashirin qilib qo'ydi"
+      ],
+      "answer": 2,
+      "why": "`mv fayl papka` da papka yo'q bo'lsa, fayl qayta nomlanadi. `loyihalar/` deb yozilsa xato beradi."
+    },
+    {
+      "id": "02-24",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`DIR` bo'sh bo'lsa bu qator `rm -rf /*` ga aylanadi. Qaysi yozuv himoya qiladi?",
+      "code": "DIR=\"\"\nrm -rf \"$DIR\"/*",
+      "options": [
+        "rm -rf \"${DIR:?}\"/*",
+        "sudo rm -rf \"$DIR\"/*",
+        "rm -r \"$DIR\"/*",
+        "rm -rf $DIR/*"
+      ],
+      "answer": 0,
+      "why": "`\"${DIR:?}\"` — o'zgaruvchi bo'sh bo'lsa xato berib to'xtaydi. GNU `rm` faqat `/` ning o'zini himoya qiladi, `/*` ni emas."
+    },
+    {
+      "id": "02-25",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`muhim.txt` allaqachon bor edi. Nima bo'ldi va qanday oldini olish mumkin?",
+      "code": "$ cp yangi.txt muhim.txt",
+      "options": [
+        "So'ramasdan ustidan yozildi; `-n` yoki `-i` ishlating",
+        "`cp` xato berdi, fayl o'zgarmadi",
+        "`muhim.txt.1` nomli yangi fayl yaratildi",
+        "`cp` avtomatik zaxira nusxa oldi"
+      ],
+      "answer": 0,
+      "why": "`cp` va `mv` mavjud faylning ustiga so'ramasdan yozadi; `-n` yozmaydi, `-i` so'raydi."
+    },
+    {
+      "id": "02-26",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`~/hujjatlar` mavjud. Nega `ls` uni topmadi?",
+      "code": "$ pwd\n/home/talaba\n$ ls /hujjatlar\nls: cannot access '/hujjatlar': No such file or directory",
+      "options": [
+        "`ls` ga `-a` flag'i kerak edi",
+        "`hujjatlar` yashirin papka",
+        "`/hujjatlar` ildizdan qidiriladi, kerakligi `hujjatlar/`",
+        "`ls` faqat joriy katalogni ko'radi"
+      ],
+      "answer": 2,
+      "why": "Nisbiy va mutlaq yo'lni chalkashtirmang: `hujjatlar/` joriy katalogdan, `/hujjatlar` ildizdan."
+    },
+    {
+      "id": "02-27",
+      "type": "error",
+      "section": "mashq",
+      "q": "`rmdir` nega xato berdi?",
+      "code": "$ ls ~/yuklamalar\nqolgan.zip\n$ rmdir ~/yuklamalar",
+      "options": [
+        "`rmdir` ga `-rf` flag'i kerak",
+        "Katalog bo'sh emas; `rmdir` faqat bo'sh katalogni o'chiradi",
+        "`~` belgisini `rmdir` tushunmaydi",
+        "Katalogni faqat root o'chira oladi"
+      ],
+      "answer": 1,
+      "why": "`rmdir` faqat bo'sh katalogni o'chiradi — qolib ketgan fayl bo'lsa xato beradi (yaxshi himoya)."
+    },
+    {
+      "id": "02-28",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`/var/log` ichidagi (barcha darajadagi) `.log` fayllarni toping — faqat fayllar.",
+      "answers": [
+        "find /var/log -type f -name \"*.log\"",
+        "find /var/log -type f -name '*.log'",
+        "find /var/log -name \"*.log\" -type f",
+        "find /var/log -name '*.log' -type f"
+      ],
+      "why": "`find DIR -type f` barcha darajadagi fayllarni topadi, `-name` nom bo'yicha filtrlaydi."
+    },
+    {
+      "id": "02-29",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Bitta buyruq bilan `loyiha/src`, `loyiha/tests`, `loyiha/docs` kataloglarini yarating.",
+      "answers": [
+        "mkdir -p loyiha/{src,tests,docs}",
+        "mkdir -p loyiha/{src,docs,tests}",
+        "mkdir -p loyiha/{docs,src,tests}"
+      ],
+      "why": "`mkdir -p` oraliq kataloglarni yaratadi, `{a,b}` brace expansion esa bir nechta nom hosil qiladi."
+    },
+    {
+      "id": "02-30",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`hujjatlar/` katalogini ruxsat, egasi, vaqt va symlink'lari saqlangan holda `zaxira/` ga nusxalang.",
+      "answers": [
+        "cp -a hujjatlar/ zaxira/",
+        "cp -av hujjatlar/ zaxira/",
+        "cp -a hujjatlar zaxira",
+        "cp -av hujjatlar zaxira"
+      ],
+      "why": "`cp -a` (archive) ruxsat, egasi, vaqt va symlink'larni saqlaydi — zaxira uchun."
+    },
+    {
+      "id": "02-31",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "`rm *.log` aynan nimani o'chirishini, hech narsa o'chirmasdan, \"quruq yugurish\" bilan ko'ring.",
+      "answers": [
+        "echo rm *.log"
+      ],
+      "why": "`echo rm *.log` shell kengaytirgan nomlarni ko'rsatadi, lekin hech narsa o'chirmaydi."
+    }
+  ]
+}

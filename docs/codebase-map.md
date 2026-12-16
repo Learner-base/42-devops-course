@@ -17,7 +17,7 @@ One line per file. Keep it in sync: `npm run check` fails if a file is missing h
 
 ## Scripts
 
-- `scripts/build.mjs` — builds `dist/` from `publish.json`; exports `build`, `loadPublishList`, `validatePublishList`
+- `scripts/build.mjs` — builds `dist/` from `publish.json`; exports `build`, `loadPublishList`, `validatePublishList`, `validateQuiz`, `validatePractice`, `extractRecall`
 - `scripts/markdown.mjs` — Markdown → Notion-style HTML, frontmatter, TOC, tags, note links
 - `scripts/check.mjs` — `npm run check`: publish list, links, meta, search index, codebase map
 - `scripts/serve.mjs` — local server on 127.0.0.1:4321; `--watch` rebuilds on change
@@ -25,20 +25,25 @@ One line per file. Keep it in sync: `npm run check` fails if a file is missing h
 ## Source
 
 - `src/site.json` — site and owner metadata (name, description, links, devUrl)
+- `src/quiz/` — quiz questions, one JSON file per note (`<note-slug>.json`), written only from that note
+- `src/practice.json` — one-line practice task per note (from its Mashq), optional lab.42.uz link; shown as "Amaliyot"
 - `src/templates/layout.mjs` — page shell: head, SEO meta, JSON-LD, header, sidebar, footer
 - `src/templates/partials.mjs` — HTML escaping, icons, date formatting
 - `src/templates/home.mjs` — home page: hero, folders, latest notes, tags
 - `src/templates/note.mjs` — note page: content, On this page, tags, related, linked from, prev/next
 - `src/templates/tags.mjs` — tags index and single tag pages
+- `src/templates/quiz.mjs` — `/quiz` pages, Amaliyot and Test yourself blocks on notes
 - `src/templates/dev.mjs` — `/dev` page that frames `devUrl`
 - `src/templates/not-found.mjs` — 404 page
 - `src/assets/css/tokens.css` — colour, spacing and font variables; base styles
 - `src/assets/css/layout.css` — header, sidebar, page grids, home, responsive layout
 - `src/assets/css/note.css` — Notion-style note content
 - `src/assets/css/search.css` — search dialog
+- `src/assets/css/quiz.css` — quiz pages and the note blocks
 - `src/assets/js/nav.js` — sidebar drawer and shortcut labels
 - `src/assets/js/note.js` — code Copy, heading links, On this page highlight, toggles by hash
 - `src/assets/js/search.js` — search dialog over `search-index.json`
+- `src/assets/js/quiz.js` — runs quizzes from `quiz/data.json`; results last until the page is reloaded
 - `src/assets/img/favicon.svg` — site icon
 - `src/assets/img/og.html` — source page for the social image
 - `src/assets/img/og.png` — social image (Open Graph)
@@ -47,6 +52,7 @@ One line per file. Keep it in sync: `npm run check` fails if a file is missing h
 
 - `tests/build.test.mjs` — build output, publish list, hidden notes, codebase map check
 - `tests/markdown.test.mjs` — Markdown converter
+- `tests/quiz.test.mjs` — quiz validation, Recall cards, quiz pages and note blocks
 
 ## Docs
 

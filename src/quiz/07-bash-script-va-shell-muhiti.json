@@ -1,0 +1,415 @@
+{
+  "note": "notes/07-bash-script-va-shell-muhiti.md",
+  "questions": [
+    {
+      "id": "07-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Scriptning 1-qatoridagi `#!/usr/bin/env bash` nima qiladi?",
+      "options": [
+        "Faylni qaysi interpretator bajarishini aytadi, bash PATH'dan topiladi",
+        "Faylga bajarish (x) ruxsatini avtomatik beradi",
+        "Scriptni xato bo'lsa darhol to'xtaydigan qiladi",
+        "Bash'ni faqat /usr/bin papkasidan ishga tushirishni taqiqlaydi"
+      ],
+      "answer": 0,
+      "why": "Shebang — 1-qator, faylni qaysi interpretator bajarishini aytadi. `/usr/bin/env bash` da bash PATH'dan topiladi."
+    },
+    {
+      "id": "07-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`chmod +x` qilinmagan scriptni qaysi usulda baribir ishga tushirish mumkin?",
+      "options": [
+        "./script.sh",
+        "bash script.sh",
+        "script.sh",
+        "export script.sh"
+      ],
+      "answer": 1,
+      "why": "`bash script.sh` bilan ishga tushirganda `x` ruxsati shart emas. `./script.sh` uchun esa avval `chmod +x` kerak."
+    },
+    {
+      "id": "07-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`set -euo pipefail` dagi `-u` nima qiladi?",
+      "options": [
+        "Pipe'dagi istalgan buyruq xatosini butun pipe xatosi qiladi",
+        "Exit kodi 0 bo'lmagan buyruqdan keyin davom etadi",
+        "E'lon qilinmagan o'zgaruvchi ishlatilsa — xato va to'xtash",
+        "Script tugaganda vaqtinchalik fayllarni o'chiradi"
+      ],
+      "answer": 2,
+      "why": "`-u` — e'lon qilinmagan o'zgaruvchi ishlatilsa xato va to'xtash. Pipe uchun `-o pipefail`, xato buyruq uchun `-e`."
+    },
+    {
+      "id": "07-04",
+      "type": "output",
+      "section": "mashq",
+      "q": "Bu buyruq nima chiqaradi?",
+      "code": "bash -c 'set -o pipefail; false | true; echo $?'",
+      "options": [
+        "0",
+        "127",
+        "Hech narsa chiqarmaydi",
+        "1"
+      ],
+      "answer": 3,
+      "why": "pipefail bilan pipe ichidagi istalgan buyruq xatosi butun pipe xatosi. pipefail'siz faqat oxirgi `true` kodi olinib, 0 chiqardi."
+    },
+    {
+      "id": "07-05",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Script quyidagicha. Ekranga nima chiqadi?",
+      "code": "#!/usr/bin/env bash\nset -e\nfalse && echo x\necho davom",
+      "options": [
+        "davom",
+        "x\ndavom",
+        "x",
+        "Hech narsa: script 3-qatorda to'xtaydi"
+      ],
+      "answer": 0,
+      "why": "`&&` zanjirida faqat oxirgi buyruq xatosi scriptni to'xtatadi. `false && echo x` da `echo x` bajarilmaydi, script davom etadi."
+    },
+    {
+      "id": "07-06",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Script quyidagicha. Ekranga nima chiqadi?",
+      "code": "#!/usr/bin/env bash\nset -e\ntrue && false\necho davom",
+      "options": [
+        "davom",
+        "Hech narsa: script `true && false` da to'xtaydi",
+        "false\ndavom",
+        "true"
+      ],
+      "answer": 1,
+      "why": "Zanjirdagi oxirgi buyruq (`false`) xato berdi, shuning uchun `set -e` scriptni to'xtatadi: `true && false` — to'xtaydi."
+    },
+    {
+      "id": "07-07",
+      "type": "output",
+      "section": "mashq",
+      "q": "Bu buyruq nima chiqaradi?",
+      "code": "bash -c 'set -u; echo \"[$YOQ]\"; echo davom'",
+      "options": [
+        "[]\ndavom",
+        "[YOQ]\ndavom",
+        "YOQ: unbound variable xatosi, `davom` chiqmaydi",
+        "[]"
+      ],
+      "answer": 2,
+      "why": "`set -u` bilan e'lon qilinmagan o'zgaruvchi xato beradi va script to'xtaydi. `set -u` siz `[]` va `davom` chiqardi."
+    },
+    {
+      "id": "07-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Steam for Linux hodisasida `rm -rf \"$STEAMROOT/\"*` nega xavfli bo'ldi?",
+      "options": [
+        "Qo'shtirnoq bo'lgani uchun `*` ochilmadi va hech narsa o'chmadi",
+        "`rm` ga `-f` berilgani uchun faqat yashirin fayllar o'chdi",
+        "Script `bash script.sh` bilan ishga tushirilgani uchun root bo'lib qoldi",
+        "O'zgaruvchi bo'sh qolib, buyruq `rm -rf /*` ga aylandi; `set -u` to'xtatgan bo'lardi"
+      ],
+      "answer": 3,
+      "why": "O'zgaruvchi bo'sh qolgan va buyruq `rm -rf /*` ga aylangan. `set -u` bunday holatda to'xtatgan bo'lardi."
+    },
+    {
+      "id": "07-09",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu qator nega ishlamaydi?",
+      "code": "ism = \"Azimjon\"",
+      "options": [
+        "`=` atrofida bo'sh joy bor: bash `ism` degan buyruqni qidiradi",
+        "Qiymat bittalik qo'shtirnoqda bo'lishi kerak",
+        "O'zgaruvchi nomi katta harfda bo'lishi shart",
+        "Yozishda oldiga `$` qo'yish kerak: `$ism`"
+      ],
+      "answer": 0,
+      "why": "O'zgaruvchi yozishda `=` atrofida bo'sh joy bo'lmaydi va `$` ishlatilmaydi. `ism = x` da bash `ism` buyrug'ini qidiradi."
+    },
+    {
+      "id": "07-10",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu buyruqlar nima chiqaradi?",
+      "code": "ism=\"Azimjon\"\necho 'Salom, $ism'",
+      "options": [
+        "Salom, Azimjon",
+        "Salom, $ism",
+        "Salom,",
+        "bad substitution"
+      ],
+      "answer": 1,
+      "why": "`'...'` ichida hamma narsa literal, o'zgaruvchi ochilmaydi. `\"...\"` da esa `Azimjon` chiqardi."
+    },
+    {
+      "id": "07-11",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Muallif `n` ga fayldagi qatorlar sonini olmoqchi. Nima xato?",
+      "code": "n=${wc -l < \"$f\"}",
+      "options": [
+        "`wc -l` qatorlarni emas, so'zlarni sanaydi",
+        "`<` o'rniga `>` yozilishi kerak",
+        "`${...}` faqat o'zgaruvchi uchun; buyruq uchun `$(...)` kerak, aks holda `bad substitution`",
+        "`\"$f\"` qo'shtirnoqsiz yozilishi kerak"
+      ],
+      "answer": 2,
+      "why": "Buyruq natijasini olish: `n=$(wc -l < \"$f\")`. `${...}` ichiga buyruq yozilsa `bad substitution`."
+    },
+    {
+      "id": "07-12",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Fayl `mening hisobotim.pdf` o'chirilmadi. Sabab nima?",
+      "code": "file=\"mening hisobotim.pdf\"\nrm $file",
+      "options": [
+        "`rm` bo'sh joyli fayllarni umuman o'chira olmaydi",
+        "O'zgaruvchi `${file}` ko'rinishida o'qilishi shart",
+        "`file` — bash'ning band so'zi, uni o'zgaruvchi qilib bo'lmaydi",
+        "Qo'shtirnoqsiz `$file` ikki argumentga bo'linadi: `mening` va `hisobotim.pdf`"
+      ],
+      "answer": 3,
+      "why": "Qo'shtirnoqsiz o'zgaruvchi bo'sh joyda bo'linadi. To'g'ri: `rm \"$file\"`."
+    },
+    {
+      "id": "07-13",
+      "type": "output",
+      "section": "mashq",
+      "q": "`salom.sh` ichida `ism=\"${1:-dunyo}\"` va `echo \"Salom, $ism!\"` bor. Argumentsiz ishga tushirilsa nima chiqadi?",
+      "code": "./salom.sh",
+      "options": [
+        "Salom, dunyo!",
+        "Salom, !",
+        "Salom, $1!",
+        "unbound variable xatosi"
+      ],
+      "answer": 0,
+      "why": "`${1:-dunyo}` — 1-argument, berilmasa `dunyo`. Shuning uchun `Salom, dunyo!` chiqadi."
+    },
+    {
+      "id": "07-14",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Scriptda `\"$@\"` nimani beradi?",
+      "options": [
+        "Faqat 1-argumentni",
+        "Hamma argumentlarni, har birini alohida",
+        "Argumentlar sonini",
+        "Oxirgi buyruqning exit kodini"
+      ],
+      "answer": 1,
+      "why": "`\"$@\"` — hamma argumentlar, har biri alohida. `$1` — birinchisi, `$?` — exit kod."
+    },
+    {
+      "id": "07-15",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Terminalda quyidagi chiqdi. `echo $?` nima chiqaradi?",
+      "code": "$ foo\nbash: foo: command not found\n$ echo $?",
+      "options": [
+        "1",
+        "130",
+        "127",
+        "0"
+      ],
+      "answer": 2,
+      "why": "`$?` — oxirgi buyruqning exit kodi; 127 = command not found. 130 esa Ctrl+C."
+    },
+    {
+      "id": "07-16",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Muallif `$a` 5 dan katta ekanini tekshirmoqchi. Nima xato?",
+      "code": "if [ \"$a\" > 5 ]; then echo katta; fi",
+      "options": [
+        "`if` dan keyin `then` emas, `do` yozilishi kerak",
+        "`$a` qo'shtirnoqsiz yozilishi kerak",
+        "`fi` o'rniga `done` bo'lishi kerak",
+        "`[ ]` ichida `>` solishtirish emas, redirect; `-gt` kerak"
+      ],
+      "answer": 3,
+      "why": "Sonlar `[ \"$a\" -gt 5 ]` bilan solishtiriladi. `[ ]` ichida `>` — redirect."
+    },
+    {
+      "id": "07-17",
+      "type": "output",
+      "section": "mashq",
+      "q": "`/root/date.sh` ichida `date >> date.txt` bor, PATH'ga `/root` qo'shilgan. `date.txt` qayerda paydo bo'ladi?",
+      "code": "cd /tmp && date.sh",
+      "options": [
+        "/tmp/date.txt",
+        "/root/date.txt",
+        "~/.bashrc yonida",
+        "/usr/local/bin/date.txt"
+      ],
+      "answer": 0,
+      "why": "Scriptdagi nisbiy yo'l joriy papkaga (pwd) nisbatan, script turgan papkaga emas. Shuning uchun fayl /tmp da paydo bo'ladi."
+    },
+    {
+      "id": "07-18",
+      "type": "output",
+      "section": "mashq",
+      "q": "Script xato bilan tugaydi. `tozalandi: ...` qatori chiqadimi?",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\ntmp=\"$(mktemp -d)\"\ntrap 'rm -rf \"$tmp\"; echo \"tozalandi: $tmp\"' EXIT\nfalse",
+      "options": [
+        "Yo'q: `set -e` scriptni trap'dan oldin to'xtatadi",
+        "Ha: `trap ... EXIT` script qanday tugasa ham bajariladi",
+        "Yo'q: trap faqat exit kodi 0 bo'lganda ishlaydi",
+        "Faqat Ctrl+C bosilganda chiqadi"
+      ],
+      "answer": 1,
+      "why": "`trap 'buyruq' EXIT` — script qanday tugasa ham, xato bilan ham, oxirida bajariladi (`finally` ga o'xshash)."
+    },
+    {
+      "id": "07-19",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "PATH'da bir xil nomli dastur ikki papkada bo'lsa, qaysi biri ishga tushadi?",
+      "options": [
+        "PATH'da eng oxirgi topilgani",
+        "Eng yangi o'zgartirilgani",
+        "PATH'da chapdan birinchi topilgani",
+        "Ikkalasi ketma-ket ishga tushadi"
+      ],
+      "answer": 2,
+      "why": "Shell PATH papkalarini chapdan o'ngga tekshiradi, birinchi topilgan fayl ishlaydi."
+    },
+    {
+      "id": "07-20",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu buyruqlar nima chiqaradi?",
+      "code": "X=1\nexport Y=2\nbash -c 'echo \"[$X][$Y]\"'",
+      "options": [
+        "[1][2]",
+        "[1][]",
+        "[][]",
+        "[][2]"
+      ],
+      "answer": 3,
+      "why": "`export` o'zgaruvchini child process'larga o'tadigan qiladi. Exportsiz `X` faqat shu shell'da qoladi."
+    },
+    {
+      "id": "07-21",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Shu buyruqdan keyin `ls` va `date` ham `command not found` bermoqda. Sabab?",
+      "code": "export PATH=/root",
+      "options": [
+        "`$PATH:` unutilgan: eski papkalar o'chib, faqat /root qoldi",
+        "`/root` papkasida bajarish ruxsati yo'q",
+        "`export` o'rniga `source` yozilishi kerak edi",
+        "PATH faqat `~/.bashrc` ichida o'zgartiriladi"
+      ],
+      "answer": 0,
+      "why": "Eski qiymat saqlanmagan. To'g'ri: `export PATH=\"$PATH:/root\"`. Yangi terminal ochilsa tiklanadi."
+    },
+    {
+      "id": "07-22",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu buyruq `not a valid identifier` beradi. Nega?",
+      "code": "export date.sh",
+      "options": [
+        "`date.sh` ga avval `chmod +x` qilish kerak",
+        "`export` fayl bilan emas, o'zgaruvchi bilan ishlaydi",
+        "`export` faqat root uchun ishlaydi",
+        "Fayl nomi `./date.sh` ko'rinishida berilishi kerak"
+      ],
+      "answer": 1,
+      "why": "`export` o'zgaruvchini child'larga o'tkazadi; fayl nomi o'zgaruvchi emas, shuning uchun `not a valid identifier`."
+    },
+    {
+      "id": "07-23",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`~/.bashrc` ga yangi `alias` qo'shildi, keyin quyidagi bajarildi. Alias joriy terminalda ishlamayapti. Nega?",
+      "code": "bash ~/.bashrc",
+      "options": [
+        "`.bashrc` papka, uning ichidagi fayl o'qilishi kerak",
+        "Alias faqat reboot'dan keyin ishlaydi",
+        "`bash` faylni child shell'da bajaradi; joriy shell uchun `source ~/.bashrc` kerak",
+        "`.bashrc` ga avval `chmod +x` berish kerak"
+      ],
+      "answer": 2,
+      "why": "`bash ~/.bashrc` child shell'da ishlaydi, sizning shell'ga ta'sir qilmaydi. `source` yoki `.` joriy shell'da bajaradi."
+    },
+    {
+      "id": "07-24",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Faylga yozadigan sikl ichiga nega `sleep` qo'yish tavsiya qilinadi?",
+      "options": [
+        "`sleep` siz `>>` ustidan yozib yuboradi",
+        "`set -e` siklni `sleep` siz to'xtatadi",
+        "`sleep` siz Ctrl+C ishlamaydi",
+        "Kutishsiz sikl diskni va CPU'ni tez to'ldiradi"
+      ],
+      "answer": 3,
+      "why": "Best practice: sikl ichida faylga yozsang `sleep` qo'y, kutishsiz sikl diskni va CPU'ni tez to'ldiradi."
+    },
+    {
+      "id": "07-25",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`xargs -P 10 -n 1 ping -c 1 < servers.txt` dagi `-P 10` nima qiladi?",
+      "options": [
+        "10 tadan parallel bajaradi",
+        "Har serverga 10 ta ping yuboradi",
+        "10 soniya kutib keyin bajaradi",
+        "Faqat birinchi 10 qatorni o'qiydi"
+      ],
+      "answer": 0,
+      "why": "Cheat-sheet: `xargs -P N` — N tadan parallel bajarish."
+    },
+    {
+      "id": "07-26",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`salom.sh` faylini bajariladigan qiling.",
+      "answers": [
+        "chmod +x salom.sh",
+        "chmod +x ./salom.sh"
+      ],
+      "why": "`chmod +x` faylni bajariladigan qiladi, keyin `./salom.sh` bilan ishga tushadi."
+    },
+    {
+      "id": "07-27",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`~/.bashrc` ni joriy shell'da qayta o'qiting.",
+      "answers": [
+        "source ~/.bashrc",
+        ". ~/.bashrc"
+      ],
+      "why": "`source` yoki `.` faylni joriy shell'da bajaradi, o'zgarishlar shu terminalda kuchga kiradi."
+    },
+    {
+      "id": "07-28",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`ls` buyrug'i qaysi fayldan ishga tushishini ko'ring.",
+      "answers": [
+        "which ls"
+      ],
+      "why": "`which ls` qaysi fayl ishga tushishini ko'rsatadi, masalan `/usr/bin/ls`."
+    },
+    {
+      "id": "07-29",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Buyruqlar qidiriladigan papkalar ro'yxatini ekranga chiqaring.",
+      "answers": [
+        "echo $PATH",
+        "echo \"$PATH\""
+      ],
+      "why": "PATH — `:` bilan ajratilgan papkalar ro'yxati; `echo $PATH` uni ko'rsatadi."
+    }
+  ]
+}

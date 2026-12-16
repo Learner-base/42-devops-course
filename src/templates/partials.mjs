@@ -16,6 +16,13 @@ const ICONS = {
   chevron: '<path d="m9 6 6 6-6 6"/>',
   text: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M19 14v6H4V5h6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  cards: '<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/>',
+  retry: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
 };
 
@@ -38,7 +45,7 @@ export function siteHeader({ site, active }) {
 <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open notes menu">${icon('menu', 22)}</button>
 <a class="brand" href="/" aria-label="${esc(site.name)}, home"><span class="brand-mark" aria-hidden="true">42</span><span class="brand-name">${esc(site.name)}</span></a>
 <button class="search-trigger" type="button" data-search-open aria-label="Search notes">${icon('search')}<span class="search-trigger-text">Search notes…</span><kbd class="search-kbd">⌘K</kbd></button>
-<nav class="top-nav" aria-label="Main"><a href="/"${cur('notes')}>Notes</a><a href="/tags"${cur('tags')}>Tags</a><a href="/dev"${cur('dev')}>Dev</a></nav>
+<nav class="top-nav" aria-label="Main"><a href="/"${cur('notes')}>Notes</a><a href="/quiz"${cur('quiz')}>Quiz</a><a href="/tags"${cur('tags')}>Tags</a><a href="/dev"${cur('dev')}>Dev</a></nav>
 </div>
 </header>`;
 }
@@ -78,7 +85,7 @@ export function sidebar({ folders, currentSlug = null, drawerOnly = false }) {
   return `<nav id="sidebar" class="sidebar${drawerOnly ? ' sidebar-drawer-only' : ''}" aria-label="Notes">
 <div class="drawer-head"><span>Notes</span><button class="drawer-close" type="button" aria-label="Close notes menu">${icon('close', 20)}</button></div>
 ${groups}
-<div class="drawer-nav"><a href="/">Notes</a><a href="/tags">Tags</a><a href="/dev">Dev</a></div>
+<div class="drawer-nav"><a href="/">Notes</a><a href="/quiz">Quiz</a><a href="/tags">Tags</a><a href="/dev">Dev</a></div>
 </nav>`;
 }
 

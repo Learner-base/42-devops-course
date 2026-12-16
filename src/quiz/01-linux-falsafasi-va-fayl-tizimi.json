@@ -1,0 +1,450 @@
+{
+  "note": "notes/01-linux-falsafasi-va-fayl-tizimi.md",
+  "questions": [
+    {
+      "id": "01-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`ls`, `cp`, `grep` kabi buyruqlar qaysi loyihadan keladi?",
+      "options": [
+        "GNU loyihasi (coreutils)",
+        "Linux kernel",
+        "Unix",
+        "Debian distributivi"
+      ],
+      "answer": 0,
+      "why": "Bu buyruqlar GNU loyihasidan (coreutils, C'da yozilgan). Linux esa faqat kernel."
+    },
+    {
+      "id": "01-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Linux aslida nima?",
+      "options": [
+        "Kernel va GNU vositalari to'plami",
+        "Ubuntu'ning boshqa nomi",
+        "Faqat kernel (yadro)",
+        "Unix'ning yangi versiyasi"
+      ],
+      "answer": 2,
+      "why": "Linux — faqat kernel. Linux kernel + GNU vositalari birgalikda ishlatishga tayyor OS bo'ladi."
+    },
+    {
+      "id": "01-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Unix falsafasining 1-qoidasi qaysi?",
+      "options": [
+        "\"Everything is a file\"",
+        "\"Do one thing and do it well\"",
+        "\"GNU's Not Unix\"",
+        "\"Where there is a shell, there is a way\""
+      ],
+      "answer": 1,
+      "why": "1-qoida: har buyruq bitta ishni yaxshi qiladi, keyin ular pipe bilan ulanadi. \"Everything is a file\" — 2-qoida."
+    },
+    {
+      "id": "01-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "\"Everything is a file\" qoidasiga ko'ra qaysi gap to'g'ri?",
+      "options": [
+        "Hamma narsa diskda saqlanadi",
+        "`/proc` diskdagi oddiy papka",
+        "Faqat matn fayllar fayl hisoblanadi",
+        "TCP socket ham fayl kabi o'qiladi/yoziladi"
+      ],
+      "answer": 3,
+      "why": "Disk, terminal, qurilma, `/proc` va hatto TCP socket ham fayl kabi ishlaydi. Lekin bu \"hamma narsa diskda\" degani emas."
+    },
+    {
+      "id": "01-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Google'da DevOps yo'nalishi qanday ataladi?",
+      "options": [
+        "CI/CD Engineering",
+        "System Administration",
+        "Release Management",
+        "SRE (Site Reliability Engineering)"
+      ],
+      "answer": 3,
+      "why": "Google'da bu yo'nalish SRE (Site Reliability Engineering) deb ataladi."
+    },
+    {
+      "id": "01-06",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "DevOps'dagi tracing nimani ko'rsatadi?",
+      "options": [
+        "Diskdagi bo'sh joy qancha qolganini",
+        "So'rov qaysi funksiyalardan qancha vaqtda o'tganini",
+        "Qaysi user qachon login qilganini",
+        "Kod qaysi branch'dan deploy qilinganini"
+      ],
+      "answer": 1,
+      "why": "Tracing — so'rov qaysi funksiyalardan qancha vaqtda o'tganini ko'rsatadi."
+    },
+    {
+      "id": "01-07",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverda kernel paketi yangilandi. Yangi kernel qachon kuchga kiradi?",
+      "options": [
+        "Darhol, paket o'rnatilishi bilan",
+        "Keyingi login'dan keyin",
+        "Reboot'dan keyin",
+        "Hech qachon, kernel yangilanmaydi"
+      ],
+      "answer": 2,
+      "why": "Ko'p narsani o'chirmasdan yangilash mumkin, lekin yangi kernel reboot'dan keyin kuchga kiradi."
+    },
+    {
+      "id": "01-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Linux'da USB disk qanday ko'rinadi?",
+      "options": [
+        "`/` daraxtidagi biror papkaga mount qilinadi",
+        "`E:` kabi yangi harf oladi",
+        "Alohida ikkinchi root daraxt hosil qiladi",
+        "Faqat `/tmp` ichida paydo bo'ladi"
+      ],
+      "answer": 0,
+      "why": "Linux'da bitta daraxt bor, ildizi `/`. Disklar, USB, tarmoq papkalari daraxtning biror papkasiga mount qilinadi."
+    },
+    {
+      "id": "01-09",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "nginx'ning config va loglari odatda qayerda bo'ladi?",
+      "options": [
+        "`/etc/nginx` va `/var/log/nginx`",
+        "`/usr/bin/nginx` va `/tmp/nginx`",
+        "`/proc/nginx` va `/dev/nginx`",
+        "`/home/nginx` va `/srv/nginx`"
+      ],
+      "answer": 0,
+      "why": "Qoida: config — `/etc`, log — `/var/log`, dastur — `/usr/bin`."
+    },
+    {
+      "id": "01-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`/dev/null` ga yozilgan ma'lumot bilan nima bo'ladi?",
+      "options": [
+        "Diskka saqlanadi",
+        "Terminalga chiqadi",
+        "Yo'qoladi",
+        "`/var/log` ga yoziladi"
+      ],
+      "answer": 2,
+      "why": "`/dev/null` — \"qora tuynuk\": unga yozilgan hamma narsa yo'qoladi."
+    },
+    {
+      "id": "01-11",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Quyidagilardan qaysi biri inode'da saqlanmaydi?",
+      "options": [
+        "Link soni",
+        "Fayl nomi",
+        "Ruxsatlar",
+        "Data bloklar manzili"
+      ],
+      "answer": 1,
+      "why": "inode'da UID/GID, ruxsatlar, hajm, vaqtlar, link soni va bloklar manzili bor. Fayl nomi katalogdagi yozuvda."
+    },
+    {
+      "id": "01-12",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Katalog (papka) aslida nima?",
+      "options": [
+        "Fayllar ma'lumotining nusxasi",
+        "Kernel'ning virtual fayl tizimi",
+        "Alohida diskdagi bo'lim",
+        "\"Nom → inode raqami\" jadvali"
+      ],
+      "answer": 3,
+      "why": "Katalog — shunchaki \"nom → inode raqami\" jadvali. Papka ham faylning maxsus turi."
+    },
+    {
+      "id": "01-13",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Fayl ma'lumoti diskdan qachon haqiqatan o'chadi?",
+      "options": [
+        "Birinchi hardlink o'chirilganda",
+        "Symlink broken bo'lganda",
+        "Istalgan nomi `rm` bilan o'chirilganda",
+        "Link soni 0 bo'lib, uni hech bir protsess ochmaganda"
+      ],
+      "answer": 3,
+      "why": "Ma'lumot faqat link soni 0 bo'lib, hech bir protsess faylni ochib turmaganda o'chadi."
+    },
+    {
+      "id": "01-14",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`find / -inum 1048601 2>/dev/null` nima qiladi?",
+      "options": [
+        "1048601 baytdan katta fayllarni topadi",
+        "1048601 inode'ning barcha nomlarini topadi",
+        "PID 1048601 protsessning fayllarini topadi",
+        "1048601 raqamli user fayllarini topadi"
+      ],
+      "answer": 1,
+      "why": "`find -inum` bitta inode'ning barcha nomlarini (hardlink'larini) topadi."
+    },
+    {
+      "id": "01-15",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`sudo mount /dev/sdb1 /mnt/usb` nima qiladi?",
+      "options": [
+        "Diskni ext4 ga formatlaydi",
+        "`/mnt/usb` ni diskka nusxalaydi",
+        "Diskni daraxtdagi `/mnt/usb` papkasiga ulaydi",
+        "Disk uchun symlink yaratadi"
+      ],
+      "answer": 2,
+      "why": "`mount` diskni fayl tizimi daraxtiga ulaydi."
+    },
+    {
+      "id": "01-16",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Notanish serverda birinchi navbatda qaysi papkalarga qarash tavsiya qilinadi?",
+      "options": [
+        "`/etc` va `/var/log`",
+        "`/tmp` va `/dev`",
+        "`/proc` va `/sys`",
+        "`/srv` va `/opt`"
+      ],
+      "answer": 0,
+      "why": "Best practice: avval `/etc` (config) va `/var/log` (log) ga qarang."
+    },
+    {
+      "id": "01-17",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "Yangi Ubuntu'da bu buyruq nima chiqaradi?",
+      "code": "$ readlink -f /bin",
+      "options": [
+        "/usr/bin",
+        "/bin",
+        "/usr/local/bin",
+        "/sbin"
+      ],
+      "answer": 0,
+      "why": "Yangi Ubuntu'da `/bin` → `/usr/bin` symlink; `readlink -f` oxirgi nishonni ko'rsatadi."
+    },
+    {
+      "id": "01-18",
+      "type": "output",
+      "section": "mashq",
+      "q": "Oxirgi buyruq nima chiqaradi?",
+      "code": "$ echo \"salom\" > asl.txt\n$ ln asl.txt hard.txt\n$ rm asl.txt\n$ cat hard.txt",
+      "options": [
+        "No such file or directory",
+        "hard.txt -> asl.txt",
+        "salom",
+        "Hech narsa (bo'sh)"
+      ],
+      "answer": 2,
+      "why": "Hardlink inode'ga ishora qiladi: inode hali bor, link soni 1 ga tushdi, ma'lumot qoldi."
+    },
+    {
+      "id": "01-19",
+      "type": "output",
+      "section": "mashq",
+      "q": "Oxirgi buyruq nima chiqaradi?",
+      "code": "$ echo \"salom\" > asl.txt\n$ ln -s asl.txt soft.txt\n$ rm asl.txt\n$ cat soft.txt",
+      "options": [
+        "salom",
+        "No such file or directory",
+        "soft.txt -> asl.txt",
+        "Hech narsa (bo'sh)"
+      ],
+      "answer": 1,
+      "why": "Symlink nomga ishora qiladi; nishon nomi yo'q bo'lgani uchun link broken bo'ldi."
+    },
+    {
+      "id": "01-20",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`ls -li` natijasiga ko'ra `hard.txt` haqida qaysi gap to'g'ri?",
+      "code": "1048601 -rw-r--r-- 2 talaba talaba 6 asl.txt\n1048601 -rw-r--r-- 2 talaba talaba 6 hard.txt\n1048733 lrwxrwxrwx 1 talaba talaba 7 soft.txt -> asl.txt",
+      "options": [
+        "O'z inode'i bor, `l` turidagi fayl",
+        "`asl.txt` ning mustaqil nusxasi",
+        "Boshqa diskdagi faylga havola",
+        "`asl.txt` bilan bitta inode, link soni 2"
+      ],
+      "answer": 3,
+      "why": "Hardlink — bitta inode'ga ikkinchi nom: inode raqami bir xil, link soni 2."
+    },
+    {
+      "id": "01-21",
+      "type": "output",
+      "section": "mashq",
+      "q": "Natijadagi birinchi `c` belgisi nimani bildiradi?",
+      "code": "$ ls -l /dev/null\ncrw-rw-rw- ... /dev/null",
+      "options": [
+        "Katalog",
+        "Symlink",
+        "Oddiy fayl",
+        "Character device (qurilma)"
+      ],
+      "answer": 3,
+      "why": "`ls -l` da birinchi belgi turi: `c` = character device. `/dev` da qurilmalar turadi."
+    },
+    {
+      "id": "01-22",
+      "type": "output",
+      "section": "best-practices",
+      "q": "Natijaga ko'ra nega yangi fayl yaratib bo'lmayapti?",
+      "code": "$ df -h /\nFilesystem  Size  Used  Avail  Use%  Mounted on\n/dev/sda1    50G   20G    30G   40%  /\n$ df -i /\nFilesystem  Inodes  IUsed  IFree  IUse%  Mounted on\n/dev/sda1     3.2M   3.2M      0   100%  /",
+      "options": [
+        "Diskda bo'sh joy qolmagan",
+        "inode'lar tugagan (`IUse%` 100%)",
+        "Kernel eskirgan, reboot kerak",
+        "`/` symlink bo'lib qolgan"
+      ],
+      "answer": 1,
+      "why": "Joy bo'lsa ham inode tugasa fayl yaratib bo'lmaydi. Shuning uchun `df -h` va `df -i` ikkalasini tekshiring."
+    },
+    {
+      "id": "01-23",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu buyruq nega ishlamaydi?",
+      "code": "$ ln /etc/nginx nginx-link",
+      "options": [
+        "`ln` faqat root uchun ishlaydi",
+        "Ikkinchi argument mutlaq yo'l bo'lishi kerak",
+        "Hardlink'ni katalogga qilib bo'lmaydi, faqat symlink",
+        "Katalog avval bo'sh bo'lishi kerak"
+      ],
+      "answer": 2,
+      "why": "Hardlink'ni katalogga yoki boshqa diskka qilish mumkin emas — faqat symlink mumkin."
+    },
+    {
+      "id": "01-24",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`/mnt/usb` alohida disk. Bu buyruq nega xato beradi?",
+      "code": "$ ln /home/talaba/reja.txt /mnt/usb/reja.txt",
+      "options": [
+        "Hardlink boshqa disk/FS ga qilinmaydi",
+        "Fayl nomlari bir xil bo'lmasligi kerak",
+        "USB'ga faqat `cp` bilan yozish mumkin",
+        "`ln` ga `-f` flag'i kerak"
+      ],
+      "answer": 0,
+      "why": "inode raqami faqat bitta filesystem ichida ma'noga ega, boshqa disk uchun symlink kerak."
+    },
+    {
+      "id": "01-25",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`app.conf` home'da turibdi, lekin yaratilgan link broken. Sabab?",
+      "code": "$ cd ~\n$ ln -s app.conf /etc/nginx/sites-enabled/app.conf",
+      "options": [
+        "Nisbiy nishon link turgan katalogga nisbatan hisoblanadi",
+        "Symlink boshqa papkaga qilinmaydi",
+        "`ln -s` da tartib LINK_NOMI, keyin NISHON",
+        "Symlink faqat reboot'dan keyin ishlaydi"
+      ],
+      "answer": 0,
+      "why": "`ln -s` da nisbiy nishon joriy katalogga emas, link turgan katalogga nisbatan hisoblanadi; mutlaq yo'l bering."
+    },
+    {
+      "id": "01-26",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Izohdagi fikr nega noto'g'ri?",
+      "code": "$ ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app\n$ nano /etc/nginx/sites-enabled/app   # faqat nusxani o'zgartiryapman",
+      "options": [
+        "nano symlink'ni umuman ocha olmaydi",
+        "sites-enabled'da alohida inode'li nusxa bor",
+        "Symlink orqali tahrir asl faylni o'zgartiradi",
+        "Tahrir faqat reboot'dan keyin saqlanadi"
+      ],
+      "answer": 2,
+      "why": "Symlink nusxa emas: link orqali tahrirlasangiz asl fayl o'zgaradi."
+    },
+    {
+      "id": "01-27",
+      "type": "error",
+      "section": "best-practices",
+      "q": "Bu yondashuvdagi xato nima?",
+      "code": "$ cp backup.sql /tmp/backup.sql   # muhim zaxira shu yerda turadi",
+      "options": [
+        "`/tmp` ga faqat root yoza oladi",
+        "`/tmp` ko'pincha reboot'da tozalanadi",
+        "`/tmp` virtual, diskda umuman yo'q",
+        "`/tmp` ga `cp` bilan yozib bo'lmaydi"
+      ],
+      "answer": 1,
+      "why": "`/tmp` vaqtinchalik va ko'pincha reboot'da tozalanadi — muhim faylni u yerda saqlamang."
+    },
+    {
+      "id": "01-28",
+      "type": "error",
+      "section": "best-practices",
+      "q": "Dastur nega serverda ishlamaydi?",
+      "code": "$ uname -m\nx86_64\n$ ./app   # arm64 uchun build qilingan",
+      "options": [
+        "Dasturga `sudo` kerak",
+        "Kernel versiyasi juda eski",
+        "Fayl `/usr/bin` da bo'lishi shart",
+        "arm64 build `x86_64` serverda ishlamaydi"
+      ],
+      "answer": 3,
+      "why": "Arxitekturani bilib oling (`uname -m`): `arm64` uchun build qilingan dastur `x86_64` serverda ishlamaydi."
+    },
+    {
+      "id": "01-29",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`/` uchun inode zaxirasini (IUsed, IFree, IUse%) ko'rsatadigan buyruqni yozing.",
+      "answers": [
+        "df -i /",
+        "df -i"
+      ],
+      "why": "`df -i` inode bo'sh joyini ko'rsatadi."
+    },
+    {
+      "id": "01-30",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`asl.txt` ga `soft.txt` nomli symlink yarating.",
+      "answers": [
+        "ln -s asl.txt soft.txt"
+      ],
+      "why": "Symlink: `ln -s NISHON LINK_NOMI`."
+    },
+    {
+      "id": "01-31",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`asl.txt` ga `ikkinchi.txt` nomli hardlink yarating.",
+      "answers": [
+        "ln asl.txt ikkinchi.txt"
+      ],
+      "why": "Hardlink `-s` siz `ln` bilan yaratiladi: bitta inode'ga ikkinchi nom."
+    },
+    {
+      "id": "01-32",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Kernel nomi, versiyasi va arxitekturasini bitta buyruq bilan ko'ring.",
+      "answers": [
+        "uname -a"
+      ],
+      "why": "`uname -a` kernel nomi, versiyasi va arxitekturasini (`x86_64`/`arm64`) ko'rsatadi."
+    }
+  ]
+}

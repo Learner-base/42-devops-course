@@ -1,0 +1,382 @@
+{
+  "note": "notes/06-protsesslar-va-signallar.md",
+  "questions": [
+    {
+      "id": "06-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Bitta thread'li Node.js process 8 CPU'li VM'da ishlayapti. U nechta CPU'ni band qiladi?",
+      "options": [
+        "Faqat bittasini; qolganlari uchun bir nechta worker process kerak",
+        "Hammasini, OS yukni avtomatik taqsimlaydi",
+        "To'rttasini, yarmi zaxirada qoladi",
+        "Hech birini, Node.js CPU ishlatmaydi"
+      ],
+      "answer": 0,
+      "why": "Bitta thread bir vaqtda bitta CPU'da ishlaydi. Qolgan CPU'lar uchun bir nechta worker process kerak."
+    },
+    {
+      "id": "06-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Nega `kill`dan oldin PID'ni qayta tekshirish kerak?",
+      "options": [
+        "PID har soniyada o'zgaradi",
+        "Tugagan process raqami keyin boshqa process'ga berilishi mumkin",
+        "Bir vaqtda ikkita bir xil PID bo'lishi mumkin",
+        "`kill` faqat PPID bilan ishlaydi"
+      ],
+      "answer": 1,
+      "why": "Bir vaqtda ikkita bir xil PID bo'lmaydi, lekin tugagan process raqami keyin boshqasiga berilishi mumkin."
+    },
+    {
+      "id": "06-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`ps` natijasida TTY ustunida `?` turibdi. Bu nimani bildiradi?",
+      "options": [
+        "Process zombie bo'lib qolgan",
+        "Process root'ga tegishli",
+        "Process'ning boshqaruvchi terminali yo'q (masalan daemon)",
+        "Process to'xtatilgan (Ctrl+Z)"
+      ],
+      "answer": 2,
+      "why": "TTY — process ulangan terminal (masalan `pts/1`). `?` — boshqaruvchi terminali yo'q, bu daemon'larda bo'ladi."
+    },
+    {
+      "id": "06-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`ps e` (chiziqchasiz) nima qiladi?",
+      "options": [
+        "Hamma process'larni ko'rsatadi",
+        "Faqat xatoli process'larni ko'rsatadi",
+        "Process daraxtini chizadi",
+        "Buyruq yonida muhit o'zgaruvchilarini ko'rsatadi"
+      ],
+      "answer": 3,
+      "why": "ps'da `-e` = hamma process, `e` = buyruq yonida muhit o'zgaruvchilari. Chiziqchali va chiziqchasiz flag'lar farq qiladi."
+    },
+    {
+      "id": "06-05",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Foreground'dagi `sleep 60` Ctrl+Z bilan pauza qilindi. `ps` STAT ustunida u qaysi harf bilan chiqadi?",
+      "code": "sleep 60\n^Z\nps -o pid,stat,cmd -p PID",
+      "options": [
+        "T",
+        "R",
+        "Z",
+        "N"
+      ],
+      "answer": 0,
+      "why": "STAT: `R` ishlayapti, `S` uxlayapti, `T` to'xtatilgan (Ctrl+Z), `Z` zombie, `N` nice oshirilgan."
+    },
+    {
+      "id": "06-06",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "1-terminalda `sleep 500` ishlayapti, 2-terminaldan unga `kill -9` yuborildi. 1-terminalda `echo $?` nima chiqaradi?",
+      "code": "sleep 500\n# 2-terminaldan: kill -9 PID\necho $?",
+      "options": [
+        "9",
+        "137",
+        "130",
+        "0"
+      ],
+      "answer": 1,
+      "why": "Signal bilan tugagan process'ning exit kodi = 128 + signal raqami: 128 + 9 = 137."
+    },
+    {
+      "id": "06-07",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Process oddiy `kill PID` (default signal) bilan to'xtatildi va shu signal bilan tugadi. Uning exit kodi qancha?",
+      "options": [
+        "137",
+        "130",
+        "143",
+        "15"
+      ],
+      "answer": 2,
+      "why": "`kill` default'da SIGTERM (15) yuboradi. Exit kod = 128 + 15 = 143."
+    },
+    {
+      "id": "06-08",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Buyruq `&` bilan ishga tushirildi. Chiqqan `[1]` va `2916` nima?",
+      "code": "$ sleep 42 &\n[1] 2916",
+      "options": [
+        "`1` — PID, `2916` — job raqami",
+        "`1` — exit kod, `2916` — PID",
+        "`1` — PPID, `2916` — PID",
+        "`1` — job raqami, `2916` — PID"
+      ],
+      "answer": 3,
+      "why": "`cmd &` darhol background'da ishga tushadi va `[1] 2916` chiqaradi: job raqami va PID."
+    },
+    {
+      "id": "06-09",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Ctrl+C bosildi, lekin `sleep` to'xtamadi. Nega va qanday to'xtatiladi?",
+      "code": "$ sleep 300 &\n[1] 2916\n^C\n# sleep hali ishlayapti",
+      "options": [
+        "Background'dagi dasturga Ctrl+C yetmaydi; `fg` qilib Ctrl+C yoki `kill %1`",
+        "sleep SIGINT'ni e'tiborsiz qoldiradi; faqat reboot yordam beradi",
+        "Ctrl+C signal emas, EOF yuboradi; Ctrl+D kerak",
+        "Ctrl+C faqat root uchun ishlaydi; `sudo` kerak"
+      ],
+      "answer": 0,
+      "why": "Background'dagi dasturga Ctrl+C yetmaydi: `fg` qilib Ctrl+C bosiladi, yoki `kill %1` / `kill PID`."
+    },
+    {
+      "id": "06-10",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Maqsad: 3528 ning OTASINI topish. Buyruqdagi xato nimada?",
+      "code": "ps --ppid 3528",
+      "options": [
+        "`--ppid` bitta chiziqcha bilan yozilishi kerak: `-ppid`",
+        "`--ppid 3528` 3528 ning bolalarini ko'rsatadi; otasi uchun `ps -o ppid= -p 3528`",
+        "`--ppid` faqat `ps aux` bilan birga ishlaydi",
+        "Xato yo'q, bu buyruq aynan otani ko'rsatadi"
+      ],
+      "answer": 1,
+      "why": "`ps --ppid N` otasi N bo'lgan process'larni, ya'ni N'ning bolalarini ko'rsatadi. N'ning otasi: `ps -o ppid= -p N`. `-ppid` esa sintaksis xatosi."
+    },
+    {
+      "id": "06-11",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Oddiy user backup'ni yuqori ustuvorlik bilan ishga tushirmoqchi. Nega bu ishlamaydi?",
+      "code": "$ whoami\nali\n$ nice -n -5 ./backup.sh",
+      "options": [
+        "`nice` faqat background'da ishlaydi",
+        "nice qiymati faqat 0 dan 19 gacha bo'ladi",
+        "Manfiy nice (yuqori ustuvorlik) faqat root uchun",
+        "`-n` flag'i `renice`ga tegishli"
+      ],
+      "answer": 2,
+      "why": "nice qiymati −20 … 19. Manfiy qiymat (yuqori ustuvorlik) faqat root uchun."
+    },
+    {
+      "id": "06-12",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Zombie process'ni `kill -9` bilan o'chirishga urinildi, lekin u ro'yxatda qoldi. Nega?",
+      "code": "$ ps aux | grep defunct\nali  4120 ... Z  ... [worker] <defunct>\n$ kill -9 4120",
+      "options": [
+        "SIGKILL o'rniga SIGTERM yuborish kerak edi",
+        "Zombie'ni faqat root o'ldira oladi",
+        "Avval `fg` bilan oldinga chiqarish kerak",
+        "Zombie allaqachon o'lik; uni ota process exit kodini qabul qilganda yo'qoladi"
+      ],
+      "answer": 3,
+      "why": "Zombie — ishini tugatgan, ota hali exit kodini qabul qilmagan process. `kill -9` uni o'ldirmaydi; muammo ota process'da."
+    },
+    {
+      "id": "06-13",
+      "type": "error",
+      "section": "best-practices",
+      "q": "Ali bu natijadan \"2 ta nginx process ishlayapti\" degan xulosa qildi. Xato nimada?",
+      "code": "$ ps aux | grep nginx\nroot  812 ... nginx: master process\nali  2950 ... grep nginx",
+      "options": [
+        "Ikkinchi qator `grep nginx`ning o'zi, haqiqiy nginx process emas",
+        "Ikkinchi qator nginx'ning bola process'i",
+        "`ps aux` bir process'ni ikki marta ko'rsatadi",
+        "Birinchi qator nginx emas, root shell'i"
+      ],
+      "answer": 0,
+      "why": "`ps aux | grep X` natijasida `grep X` qatorining o'zi ham chiqadi — uni haqiqiy process deb o'ylamaslik kerak."
+    },
+    {
+      "id": "06-14",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "Disk to'lgan edi, katta log fayl o'chirildi, lekin joy bo'shamadi. Sabab?",
+      "code": "$ rm /var/log/app.log\n$ df -h\n# joy o'zgarmadi",
+      "options": [
+        "`rm` faqat `sudo` bilan joy bo'shatadi",
+        "Fayl hali process tomonidan ochiq; mazmuni u yopguncha diskda qoladi",
+        "Fayl `/proc` ichida edi, uni o'chirib bo'lmaydi",
+        "`df -h` faqat reboot'dan keyin yangilanadi"
+      ],
+      "answer": 1,
+      "why": "Ochiq faylni `rm` qilsang, faqat nomi o'chadi; mazmuni process faylni yopguncha diskda qoladi. Avval `lsof` bilan yozayotgan process'ni top."
+    },
+    {
+      "id": "06-15",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`lsof` natijasida FD ustunida `3w` turibdi. Bu nimani bildiradi?",
+      "options": [
+        "Process 3 marta yozgan",
+        "3-process faylni kutyapti",
+        "3-FD, fayl yozish uchun ochilgan",
+        "Fayl 3 ta process tomonidan ochilgan"
+      ],
+      "answer": 2,
+      "why": "`lsof` qaysi process qaysi faylni qaysi FD bilan ochganini ko'rsatadi: `3w` = 3-FD, yozish uchun."
+    },
+    {
+      "id": "06-16",
+      "type": "output",
+      "section": "mashq",
+      "q": "Quyidagidan keyin `/proc/$!/fd` ichida qaysi FD `/tmp/out.txt` ga ulangan bo'ladi?",
+      "code": "sleep 300 > /tmp/out.txt &\nls -l /proc/$!/fd",
+      "options": [
+        "0",
+        "2",
+        "255",
+        "1"
+      ],
+      "answer": 3,
+      "why": "1-FD — stdout. Mashq yechimida `ls -l /proc/$!/fd` natijasi: `1 -> /tmp/out.txt`."
+    },
+    {
+      "id": "06-17",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Ishlab turgan bash skriptning `/proc/PID/fd` ichida 255-FD bor. U nima?",
+      "options": [
+        "Bash skript faylining o'zi shu FD'da ushlab turiladi",
+        "stderr'ning zaxira nusxasi",
+        "Ochiq tarmoq porti",
+        "Yopilgan fayllar uchun belgi"
+      ],
+      "answer": 0,
+      "why": "Har process'da 0 stdin, 1 stdout, 2 stderr, keyingilari 3, 4, … Bash skript faylini odatda 255-FD'da ushlab turadi."
+    },
+    {
+      "id": "06-18",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`nohup python3 bot.py &` bilan ishga tushirilgan dasturning terminalga chiqishi kerak bo'lgan output'i qayerga ketadi?",
+      "options": [
+        "`/proc/PID/environ` ga",
+        "`nohup.out` fayliga",
+        "Yo'qoladi, hech qayerga yozilmaydi",
+        "`/var/log/nohup.log` ga"
+      ],
+      "answer": 1,
+      "why": "`nohup` dasturni SIGHUP'ga chidamli qiladi; terminalga chiqishi kerak bo'lgan output `nohup.out` fayliga yoziladi."
+    },
+    {
+      "id": "06-19",
+      "type": "output",
+      "section": "mashq",
+      "q": "`nohup sleep 600 &` ishga tushirildi va terminal yopildi. Yangi terminalda `sleep`ning PPID'i qanday bo'ladi?",
+      "code": "nohup sleep 600 &\nexit\n# yangi terminal:\nps -o pid,ppid,cmd -C sleep",
+      "options": [
+        "Eski shell'ning PID'i",
+        "0",
+        "1 (yoki shu vazifadagi boshqa asrab oluvchi process)",
+        "Natija bo'sh: sleep o'lgan"
+      ],
+      "answer": 2,
+      "why": "Ota tugagan, bola ishlayapti — bu orphan. Uni PID 1 (yoki shu vazifadagi boshqa process) asrab oladi."
+    },
+    {
+      "id": "06-20",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "SSH ulanish yopilganda shell qaysi signalni oladi va job'lariga uzatadi?",
+      "options": [
+        "SIGINT",
+        "SIGTSTP",
+        "SIGTERM",
+        "SIGHUP"
+      ],
+      "answer": 3,
+      "why": "Terminal yoki SSH yopilsa, shell SIGHUP (1) oladi va o'z job'lariga uzatadi — ichida ishlagan dastur o'chadi."
+    },
+    {
+      "id": "06-21",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Argumentsiz `grep 42` stdin'dan o'qiyapti. Bo'sh qatorda Ctrl+D bosilsa nima bo'ladi?",
+      "options": [
+        "Terminal EOF beradi, grep ma'lumot tugaganini ko'rib o'zi tugaydi",
+        "grep'ga SIGINT yuboriladi",
+        "grep pauza qilinadi va `jobs`da Stopped bo'ladi",
+        "grep fonga o'tadi"
+      ],
+      "answer": 0,
+      "why": "Ctrl+D signal emas: bo'sh qatorda terminal \"kirish tugadi\" (EOF) deydi, stdin'dan o'qiyotgan dastur o'zi tugaydi."
+    },
+    {
+      "id": "06-22",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Dasturni to'xtatish kerak. Qaysi tartib to'g'ri?",
+      "options": [
+        "Darhol `kill -9`, keyin kerak bo'lsa `kill`",
+        "Avval `kill` (SIGTERM), bir oz kutib, javob bermasa `kill -9`",
+        "Avval Ctrl+Z, keyin `rm /proc/PID`",
+        "PID 1'ga `kill` yuborish"
+      ],
+      "answer": 1,
+      "why": "Avval `kill` (SIGTERM) — dasturga toza yopilish imkoni. Javob bermasa `kill -9` oxirgi chora."
+    },
+    {
+      "id": "06-23",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Dastur terminal yopilganda kelgan SIGHUP signali bilan tugadi. Uning exit kodi qancha?",
+      "options": [
+        "128",
+        "1",
+        "129",
+        "130"
+      ],
+      "answer": 2,
+      "why": "SIGHUP raqami 1. Exit kod = 128 + 1 = 129."
+    },
+    {
+      "id": "06-24",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Shu shell'dagi 1-job'ga SIGTERM yuboring (job raqami orqali).",
+      "answers": [
+        "kill %1",
+        "kill -15 %1",
+        "kill -TERM %1"
+      ],
+      "why": "`kill %N` — N-job'ga signal; default signal SIGTERM."
+    },
+    {
+      "id": "06-25",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "PID 45 bo'lgan process'ga boshqa terminaldan \"Ctrl+C\" (SIGINT) yuboring.",
+      "answers": [
+        "kill -2 45",
+        "kill -INT 45",
+        "kill -s INT 45"
+      ],
+      "why": "SIGINT raqami 2: `kill -2 45`, `kill -INT 45` yoki `kill -s INT 45`."
+    },
+    {
+      "id": "06-26",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Barcha signallar ro'yxatini chiqaring.",
+      "answers": [
+        "kill -l"
+      ],
+      "why": "`kill -l` — signallar ro'yxati."
+    },
+    {
+      "id": "06-27",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Ishlab turgan PID 2916 process'ning nice qiymatini 10 ga o'zgartiring.",
+      "answers": [
+        "renice -n 10 -p 2916"
+      ],
+      "why": "`renice` ishlab turgan process'ning nice qiymatini o'zgartiradi: `renice -n 10 -p 2916`."
+    }
+  ]
+}
