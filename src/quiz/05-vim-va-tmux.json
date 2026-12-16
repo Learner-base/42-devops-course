@@ -13,7 +13,8 @@
         "Boshqa faylni ochish oynasini chiqaradi"
       ],
       "answer": 0,
-      "why": "Insert rejimiga `i` (kursor oldidan), `a` (kursordan keyin) va `o` (pastda yangi qator ochib) bilan o'tiladi."
+      "why": "`o` joriy qator ostida yangi bo'sh qator ochadi va kursorni o'sha yerga qo'yib Insert rejimiga o'tadi. Kursor oldidan yozish `i`, kursordan keyin `a`.",
+      "example": "server {            <- kursor shu qatorda (Normal)\no\nserver {\n|                   <- yangi qator, pastda -- INSERT --"
     },
     {
       "id": "05-02",
@@ -28,7 +29,8 @@
         "vim Insert rejimida ochiladi, lekin tez yozib bo'lmaydi"
       ],
       "answer": 1,
-      "why": "vim Normal rejimda ochiladi va u yerda har bir harf buyruq (`d`, `x` o'chiradi). Avval `i` bosish kerak."
+      "why": "vim Normal rejimda ochiladi va u yerda har bir harf buyruq: `d` o'chirishni boshlaydi, `x` belgini o'chiradi. Matn yozishdan oldin `i` bosib Insert rejimiga o'tish kerak.",
+      "example": "$ vim notes.txt\ni                   -> pastda -- INSERT -- chiqadi\ndeploy xato bo'ldi\nEsc                 -> Normal'ga qaytdi\n:wq"
     },
     {
       "id": "05-03",
@@ -43,7 +45,8 @@
         "Hech narsa demaydi, vim yopiladi"
       ],
       "answer": 2,
-      "why": "Saqlanmagan o'zgarish bo'lsa `:q` ishlamaydi va E37 chiqadi. Yechim: `:w` yoki `:q!`."
+      "why": "Saqlanmagan o'zgarish bo'lsa `:q` chiqishga ruxsat bermaydi va E37 beradi. Saqlab chiqish `:wq`, o'zgarishni tashlab chiqish `:q!`.",
+      "example": ":q\nE37: No write since last change (add ! to override)\n:wq\n\"config.txt\" 12L, 240B written"
     },
     {
       "id": "05-04",
@@ -58,7 +61,8 @@
         "Yozish ruxsati yo'q, faylni `sudo vim` bilan ochish kerak"
       ],
       "answer": 3,
-      "why": "E212 — faylga yozish ruxsati yo'q (masalan `/etc` ichida). Faylni `sudo vim` bilan qayta ochish kerak."
+      "why": "E212 — joriy user'da faylga yozish ruxsati yo'q; `/etc` ichidagi fayllar root'ga tegishli. `:q!` bilan chiqib, faylni `sudo vim` bilan qayta ochish kerak.",
+      "example": "$ ls -l /etc/nginx/nginx.conf\n-rw-r--r-- 1 root root 1447 Dec 16 10:00 /etc/nginx/nginx.conf\n$ sudo vim /etc/nginx/nginx.conf\n:w\n\"/etc/nginx/nginx.conf\" 52L, 1447B written"
     },
     {
       "id": "05-05",
@@ -73,7 +77,8 @@
         "Xato chiqmaydi, fayl saqlanadi"
       ],
       "answer": 0,
-      "why": "Fayl nomsiz ochilgan bo'lsa E32 chiqadi. `:w fayl.txt` bilan nom berib saqlanadi."
+      "why": "Argumentsiz `vim` buferni nomsiz ochadi, shuning uchun `:w` qayerga yozishni bilmaydi va E32 beradi. Nom berib saqlang: `:w fayl.txt`.",
+      "example": ":w\nE32: No file name\n:w salom.txt\n\"salom.txt\" [New] 1L, 6B written"
     },
     {
       "id": "05-06",
@@ -88,7 +93,8 @@
         "Fayl nomsiz ochilgani uchun"
       ],
       "answer": 1,
-      "why": "`:wq`ni Insert rejimida yozish uni matn qilib faylga tushiradi. `:` buyruqlari Normal rejimda yoziladi, shuning uchun avval `Esc`."
+      "why": "Insert rejimida har bir tugma matn bo'lib yoziladi, `:wq` ham. `:` buyruqlari Normal rejimda ishlaydi, shuning uchun avval `Esc`.",
+      "example": "-- INSERT --\nserver_name example.com;\nEsc                 -> -- INSERT -- yo'qoladi\n:wq\n\"nginx.conf\" 10L, 230B written"
     },
     {
       "id": "05-07",
@@ -102,7 +108,8 @@
         "ZZ"
       ],
       "answer": 2,
-      "why": "`:q!` — saqlamasdan majburan chiqish. `:wq`, `:x` va `ZZ` saqlab chiqadi."
+      "why": "`:q!`dagi `!` saqlanmagan o'zgarishlarni tashlab chiqishga majburlaydi. `:wq`, `:x` va `ZZ` esa avval saqlaydi, keyin chiqadi.",
+      "example": "(faylda saqlanmagan o'zgarish bor)\n:q     -> E37: No write since last change\n:q!    -> o'zgarish tashlandi, vim yopildi\n$ cat config.txt    # eski mazmun turibdi"
     },
     {
       "id": "05-08",
@@ -117,7 +124,8 @@
         "ikki, bir, uch"
       ],
       "answer": 3,
-      "why": "`dd` qatorni o'chirib xotiraga oladi, `p` uni kursordan keyin (pastga) joylaydi. `dd`, keyin `p` — qatorni ko'chirish."
+      "why": "`dd` 1-qatorni o'chirib xotiraga oladi, kursor yangi 1-qatorga (`ikki`) tushadi. `p` uni kursordan pastga qo'yadi, shuning uchun `bir` ikkinchi o'ringa o'tadi.",
+      "example": "listen 80;           <- kursor, dd\nserver_name a.uz;\np  ->  server_name a.uz;\n       listen 80;"
     },
     {
       "id": "05-09",
@@ -132,7 +140,8 @@
         "a, b"
       ],
       "answer": 0,
-      "why": "`yy` qatorni nusxalaydi, `p` kursordan keyin joylaydi. `yy` keyin `p` — qatorni dublikat qilish."
+      "why": "`yy` qatorni o'chirmasdan nusxalaydi, `p` nusxani joriy qator ostiga qo'yadi. Shuning uchun `a` ikki marta chiqadi; `dd` bo'lganda asl qator yo'qolardi.",
+      "example": "listen 80;           <- kursor, yy\np  ->  listen 80;\n       listen 80;\n       server_name a.uz;"
     },
     {
       "id": "05-10",
@@ -146,7 +155,8 @@
         "Butun qatorni nusxalaydi"
       ],
       "answer": 1,
-      "why": "`$` — qator oxiri, `a` — kursordan keyin Insert. Cheat-sheet: `$` keyin `a` — oxiriga yozish."
+      "why": "`$` kursorni qatorning oxirgi belgisiga olib boradi, `a` shu belgidan keyin Insert'ni ochadi. Natijada qator oxiriga yozasiz; yangi qator kerak bo'lsa `o`.",
+      "example": "listen 80           <- kursor qator boshida\n$                   -> kursor '0' ustida\na ;  Esc\nlisten 80;"
     },
     {
       "id": "05-11",
@@ -160,7 +170,8 @@
         "0"
       ],
       "answer": 2,
-      "why": "`gg` — fayl boshi, `G` — fayl oxiri. `$` va `0` faqat joriy qator ichida harakatlanadi."
+      "why": "`G` fayldagi oxirgi qatorga, `gg` birinchi qatorga o'tadi. `$` va `0` faqat joriy qator ichida (oxiri / boshi) yuradi.",
+      "example": "$ sudo vim /var/log/syslog\nG     -> oxirgi qator: Dec 16 10:42:01 web1 CRON[812]: ...\ngg    -> 1-qatorga qaytdi"
     },
     {
       "id": "05-12",
@@ -174,7 +185,8 @@
         "Ctrl+r"
       ],
       "answer": 3,
-      "why": "vim'da `u` — undo, `Ctrl+r` — redo."
+      "why": "vim'da `u` oxirgi o'zgarishni bekor qiladi, `Ctrl+r` esa bekor qilinganini qaytaradi. `p`/`P` faqat xotiradagi matnni joylaydi, redo qilmaydi.",
+      "example": "dd        -> qator o'chdi\nu         -> qator qaytdi (undo)\nCtrl+r    -> qator yana o'chdi (redo)"
     },
     {
       "id": "05-13",
@@ -188,7 +200,8 @@
         "Topilgan so'zni o'chiradi"
       ],
       "answer": 0,
-      "why": "`/so'z` — qidirish, `n` — keyingi moslik, `N` — oldingi moslik."
+      "why": "`/proxy_pass` birinchi moslikni topadi, `n` shu yo'nalishda keyingisiga o'tadi. `N` teskari yo'nalishda, ya'ni oldingi moslikka qaytadi.",
+      "example": "/proxy_pass   -> 12-qator: proxy_pass http://127.0.0.1:3000;\nn             -> 27-qator: proxy_pass http://127.0.0.1:4000;\nN             -> yana 12-qator"
     },
     {
       "id": "05-14",
@@ -203,7 +216,8 @@
         "1, 3, 4, 5, 2"
       ],
       "answer": 1,
-      "why": "`gg` `j` — 2-qatorga, `yy` uni nusxalaydi, `G` — oxirgi qatorga, `p` nusxani pastga joylaydi. 2-qator o'chirilmaydi."
+      "why": "`gg` `j` kursorni 2-qatorga qo'yadi, `yy` uni o'chirmasdan nusxalaydi. `G` oxirgi qatorga o'tadi va `p` nusxani uning ostiga qo'yadi.",
+      "example": "gg j   -> kursor: 2\nyy     -> xotirada: 2\nG      -> kursor: 5\np      -> 2 nusxasi 5 ning ostida"
     },
     {
       "id": "05-15",
@@ -217,7 +231,8 @@
         "$, p"
       ],
       "answer": 2,
-      "why": "`G` fayl oxiriga olib boradi, `o` pastda yangi qator ochib Insert rejimiga o'tadi."
+      "why": "`G` fayl oxiriga olib boradi, `o` oxirgi qator ostida yangi qator ochib Insert'ga o'tadi. `gg o` fayl boshiga yozardi, `x` esa belgi o'chiradi.",
+      "example": "$ vim ~/.bashrc\nG  o\nalias ll='ls -la'\nEsc  :wq\n$ source ~/.bashrc && ll"
     },
     {
       "id": "05-16",
@@ -231,7 +246,8 @@
         "Sessiya ichidagi \"tab\""
       ],
       "answer": 3,
-      "why": "Window — sessiya ichidagi \"tab\". Oynani bo'laklarga bo'lish esa pane deyiladi."
+      "why": "Window — sessiya ichidagi alohida \"tab\", har biri butun ekranni egallaydi. Bitta oynani bo'laklarga bo'lish esa pane deyiladi.",
+      "example": "$ tmux new -s deploy\nC-b c    -> pastda: [deploy] 0:bash- 1:bash*\nC-b n    -> keyingi window'ga o'tish\nC-b %    -> joriy window ichida 2 ta pane"
     },
     {
       "id": "05-17",
@@ -245,7 +261,8 @@
         "Yangi window ochadi"
       ],
       "answer": 0,
-      "why": "`C-b z` — joriy pane'ni to'liq ekran qilish / qaytarish (zoom)."
+      "why": "`z` — zoom: joriy pane vaqtincha butun window'ni egallaydi, yana `C-b z` uni eski o'lchamiga qaytaradi. Pane yopilmaydi, boshqa pane'lar ishlayveradi.",
+      "example": "C-b %    -> chap: ./app | o'ng: curl\nC-b z    -> faqat joriy pane, pastda 0:bash*Z\nC-b z    -> yana ikki pane"
     },
     {
       "id": "05-18",
@@ -259,7 +276,8 @@
         "`tmux attach` o'rniga `tmux ls` ishlatilishi kerak edi"
       ],
       "answer": 1,
-      "why": "tmux'dan `exit` bilan chiqish shell'ni yopadi va ichidagi dastur o'ladi. Dasturni qoldirish uchun `C-b d` (detach)."
+      "why": "`exit` shell'ni yopadi va u bilan birga ichidagi dastur ham o'ladi; oxirgi shell bo'lsa sessiya ham yopiladi. `C-b d` esa faqat ekrandan ajraladi, sessiya ishlayveradi.",
+      "example": "$ tmux new -s deploy\n$ ./migrate.sh\nC-b d\n[detached (from session deploy)]\n$ tmux ls\ndeploy: 1 windows (created Wed Dec 16 10:00:00 2026)"
     },
     {
       "id": "05-19",
@@ -273,7 +291,8 @@
         "Avval `Esc` bosish kerak"
       ],
       "answer": 2,
-      "why": "Hamma tmux tugmalari prefix'dan keyin: `Ctrl+b` bosib qo'yib yuboriladi, keyin tugma bosiladi."
+      "why": "Prefix ketma-ket bosiladi: avval `Ctrl+b`, uni qo'yib yuborib, keyin `d`. `Ctrl` bosilib tursa, tmux `C-b`dan keyin `Ctrl+d`ni oladi, u esa detach emas.",
+      "example": "to'g'ri:   Ctrl+b (qo'yib yubor), keyin d\n[detached (from session work)]\nnoto'g'ri: Ctrl+b+d birga bosib turish -> hech narsa bo'lmaydi"
     },
     {
       "id": "05-20",
@@ -288,7 +307,8 @@
         "Dastur ishlab turibdi; avval `Ctrl+C` bilan to'xtatish kerak"
       ],
       "answer": 3,
-      "why": "Dastur ishlab turgan paytda `Ctrl+R` ishlamaydi va faqat `^R` chiqadi. Avval `Ctrl+C`."
+      "why": "Terminalni `http.server` egallab turibdi, shuning uchun `Ctrl+R` shell'ga emas, dasturga boradi va `^R` bo'lib ko'rinadi. Avval `Ctrl+C` bilan to'xtating, prompt qaytgach `Ctrl+R` ishlaydi.",
+      "example": "^C\nKeyboard interrupt received, exiting.\n$ (Ctrl+R bosildi)\n(reverse-i-search)`http': python3 -m http.server 8000"
     },
     {
       "id": "05-21",
@@ -302,7 +322,8 @@
         "Server'ni reboot qilasiz"
       ],
       "answer": 0,
-      "why": "Session terminaldan alohida yashaydi, SSH uzilsa ham ichidagi dastur ishlayveradi. Ulanish uzilsa `tmux attach`."
+      "why": "tmux session SSH'dan alohida yashaydi, ulanish uzilsa ham ichidagi deploy davom etadi. Qayta ulanib `tmux attach` qilsangiz, o'sha ekranga qaytasiz; deploy'ni qayta boshlash shart emas.",
+      "example": "$ ssh ali@server\n$ tmux ls\ndeploy: 1 windows (created Wed Dec 16 10:00:00 2026)\n$ tmux attach -t deploy"
     },
     {
       "id": "05-22",
@@ -312,7 +333,8 @@
       "answers": [
         "tmux new -s deploy"
       ],
-      "why": "`tmux new -s nom` — nomli sessiya yaratadi."
+      "why": "`tmux new` yangi sessiya ochadi, `-s` unga nom beradi. Nom bo'lsa `tmux ls`da topish va `attach -t` bilan qaytish oson.",
+      "example": "$ tmux new -s deploy\n(pastda: [deploy] 0:bash*)\nC-b d\n$ tmux ls\ndeploy: 1 windows (created Wed Dec 16 10:00:00 2026)"
     },
     {
       "id": "05-23",
@@ -322,7 +344,8 @@
       "answers": [
         "tmux attach -t deploy"
       ],
-      "why": "`tmux attach -t nom` — nomli sessiyaga qaytish."
+      "why": "`tmux attach` sessiyaga qaytaradi, `-t deploy` qaysi sessiyaga ekanini aytadi. `-t`siz oxirgi ishlatilgan sessiyaga ulanadi.",
+      "example": "$ tmux ls\ndeploy: 1 windows (created Wed Dec 16 10:00:00 2026)\nwork: 2 windows (created Wed Dec 16 11:30:00 2026)\n$ tmux attach -t deploy"
     },
     {
       "id": "05-24",
@@ -332,7 +355,8 @@
       "answers": [
         "tmux ls"
       ],
-      "why": "`tmux ls` — sessiyalar ro'yxati."
+      "why": "`tmux ls` (`list-sessions`) server'dagi barcha sessiyalarni nomi, window soni va holati bilan chiqaradi.",
+      "example": "$ tmux ls\ndeploy: 1 windows (created Wed Dec 16 10:00:00 2026)\nwork: 2 windows (created Wed Dec 16 11:30:00 2026) (attached)"
     },
     {
       "id": "05-25",
@@ -342,7 +366,8 @@
       "answers": [
         "tmux kill-session -t work"
       ],
-      "why": "`tmux kill-session -t nom` — sessiyani yopish."
+      "why": "`kill-session` sessiyani ichidagi barcha window va dasturlar bilan birga yopadi, `-t work` qaysi sessiya ekanini aytadi. Detach'dan farqi: bu yerda dasturlar ham o'ladi.",
+      "example": "$ tmux ls\nwork: 2 windows (created Wed Dec 16 11:30:00 2026)\n$ tmux kill-session -t work\n$ tmux ls\nno server running on /tmp/tmux-1000/default"
     },
     {
       "id": "05-26",
@@ -352,7 +377,8 @@
       "answers": [
         "sudo cp nginx.conf nginx.conf.bak"
       ],
-      "why": "Config'ni o'zgartirishdan oldin nusxa olinadi: `sudo cp nginx.conf nginx.conf.bak`."
+      "why": "`/etc` ichidagi config root'ga tegishli, shuning uchun nusxa ham `sudo` bilan olinadi. `.bak` nusxa bo'lsa, xato o'zgarishdan keyin eski holatni bitta buyruq bilan qaytarasiz.",
+      "example": "$ cd /etc/nginx\n$ sudo cp nginx.conf nginx.conf.bak\n$ ls\nconf.d  nginx.conf  nginx.conf.bak  sites-enabled\n$ sudo cp nginx.conf.bak nginx.conf    # buzilsa qaytarish"
     },
     {
       "id": "05-27",
@@ -363,7 +389,49 @@
         "echo 'set -g mouse on' >> ~/.tmux.conf",
         "echo \"set -g mouse on\" >> ~/.tmux.conf"
       ],
-      "why": "Doimiy sozlama `~/.tmux.conf`da saqlanadi: `echo 'set -g mouse on' >> ~/.tmux.conf`."
+      "why": "`>>` qatorni `~/.tmux.conf` oxiriga qo'shadi, tmux har ishga tushganda shu faylni o'qiydi. `>` bo'lsa eski sozlamalar o'chib ketardi.",
+      "example": "$ echo 'set -g mouse on' >> ~/.tmux.conf\n$ cat ~/.tmux.conf\nset -g mouse on\nC-b :  source-file ~/.tmux.conf    # ochiq tmux'ga darhol qo'llash"
+    },
+    {
+      "id": "05-28",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "vim'ga kirdingiz. Klassik savol: undan qanday chiqasiz (o'zgarishlarni saqlab)?",
+      "options": [
+        "`Ctrl+C`",
+        "`Esc`, keyin `:wq`",
+        "`Ctrl+X`",
+        "`Esc`, keyin `:q!`"
+      ],
+      "answer": 1,
+      "why": "`:` buyruqlari faqat Normal rejimda ishlaydi, `Esc` sizni u yerga qaytaradi; `:wq` = write + quit. `Ctrl+X` nano'da chiqish, `:q!` esa saqlamasdan chiqadi.",
+      "example": "-- INSERT --\nEsc\n:wq\n\"salom.txt\" 1L, 16B written\n$ cat salom.txt\nsalom devops42!"
+    },
+    {
+      "id": "05-29",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "nano ekranining pastida `^X Exit` yozuvi bor. `^` belgisi nimani anglatadi?",
+      "options": [
+        "Shift",
+        "Ctrl",
+        "Alt",
+        "Esc"
+      ],
+      "answer": 1,
+      "why": "nano yordam qatorida `^` — `Ctrl` tugmasi: `^X` = `Ctrl+X` (chiqish), `^O` = `Ctrl+O` (saqlash). Alt uchun nano boshqa belgi (`M-`) ishlatadi.",
+      "example": "^G Help      ^O Write Out  ^W Where Is   ^K Cut\n^X Exit      ^R Read File  ^\\ Replace    ^U Paste\nCtrl+O -> File Name to Write: config.txt -> Enter\nCtrl+X -> nano yopiladi"
+    },
+    {
+      "id": "05-30",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "vim'da joriy qatorni o'chirish (kesish) uchun Normal rejimda qaysi ikki harfni bosasiz?",
+      "answers": [
+        "dd"
+      ],
+      "why": "`dd` joriy qatorni o'chiradi va xotiraga oladi, keyin `p` bilan boshqa joyga qo'yish mumkin. `yy` esa qatorni o'chirmasdan nusxalaydi.",
+      "example": "listen 80;\nlisten 8080;        <- kursor, dd\nserver_name a.uz;\nnatija: listen 80; / server_name a.uz;"
     }
   ]
 }

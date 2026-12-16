@@ -13,7 +13,8 @@
         "CPU bir nechta VM'ni boshqaradi"
       ],
       "answer": 0,
-      "why": "Shared CPU = CPU'ni qo'shnilar bilan bo'lishasiz, shuning uchun arzon."
+      "why": "Shared CPU — fizik CPU yadrolari bir nechta mijozning VM'lari orasida bo'lishiladi. Shuning uchun arzon, lekin qo'shni ko'p yuklasa sizning VM ham sekinlashishi mumkin.",
+      "example": "Tarif:  2 vCPU (Shared)   4 GB RAM   $6/oy\nTarif:  2 vCPU (Dedicated) 4 GB RAM  $42/oy"
     },
     {
       "id": "10-02",
@@ -27,7 +28,8 @@
         "Serverdagi birinchi user"
       ],
       "answer": 2,
-      "why": "User berilmasa ssh lokal username'ingizni oladi."
+      "why": "ssh'da user berilmasa, u lokal kompyuterdagi username'ingizni oladi. Yangi VM'da esa odatda faqat `root` bor, shuning uchun userni aniq yozing.",
+      "example": "$ whoami\nali\n$ ssh 1.2.3.4\nali@1.2.3.4: Permission denied (publickey).\n$ ssh root@1.2.3.4"
     },
     {
       "id": "10-03",
@@ -41,7 +43,8 @@
         "Cloud firewall sozlamasida"
       ],
       "answer": 1,
-      "why": "Public key serverda (`~/.ssh/authorized_keys`), private key faqat sizda."
+      "why": "Public key serverdagi `~/.ssh/authorized_keys` fayliga yoziladi — server shu ro'yxat bo'yicha kimni kiritishni biladi. Private key esa faqat sizning kompyuteringizda qoladi.",
+      "example": "$ cat ~/.ssh/authorized_keys      # serverda\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... ali@laptop"
     },
     {
       "id": "10-04",
@@ -55,7 +58,8 @@
         "Inbound DROP, outbound ACCEPT"
       ],
       "answer": 3,
-      "why": "Cloud firewall odatda inbound DROP, outbound ACCEPT. Port `ufw`'da ham, cloud'da ham ochilishi kerak."
+      "why": "Cloud firewall odatda kiruvchi (inbound) trafikni bloklaydi, chiquvchi (outbound) trafikni ruxsat beradi. Shuning uchun port `ufw`'da ochilgani yetmaydi — cloud firewall'da ham ochilishi kerak.",
+      "example": "Inbound:   22/tcp ACCEPT, 80/tcp ACCEPT, qolgani DROP\nOutbound:  hammasi ACCEPT"
     },
     {
       "id": "10-05",
@@ -70,7 +74,8 @@
         "Faqat outbound trafik bloklanadi"
       ],
       "answer": 1,
-      "why": "22-port ochilmagan. Firewall avval SSH'ni ochib, keyin yoqiladi; aks holda faqat cloud web konsol qutqaradi."
+      "why": "`ufw enable` ruxsat berilmagan barcha kiruvchi portlarni yopadi, 22 ham shunga kiradi. Joriy SSH ulanish uziladi va qayta kira olmaysiz — faqat cloud web konsol qutqaradi.",
+      "example": "$ sudo ufw allow 22,80,443/tcp\n$ sudo ufw enable\n$ sudo ufw status\n22,80,443/tcp   ALLOW   Anywhere"
     },
     {
       "id": "10-06",
@@ -85,7 +90,8 @@
         "ed25519 kalitni ko'chirib bo'lmaydi"
       ],
       "answer": 0,
-      "why": "`ssh-copy-id` parol bilan kiradi — shuning uchun parol login o'chirilishidan oldin bajariladi."
+      "why": "`ssh-copy-id` kalitni serverga qo'yish uchun avval parol bilan kiradi. Parol login o'chirilgan bo'lsa, u kira olmaydi — shuning uchun kalit parolni o'chirishdan oldin qo'yiladi.",
+      "example": "$ ssh-copy-id deploy@SERVER_IP\ndeploy@SERVER_IP: Permission denied (publickey)."
     },
     {
       "id": "10-07",
@@ -99,7 +105,8 @@
         "`ufw disable` qilish"
       ],
       "answer": 2,
-      "why": "sshd'ni reload qilgach joriy sessiyani yopmang: yangi terminalda `ssh deploy@SERVER_IP` ishlashini tekshiring."
+      "why": "sshd config'ida xato bo'lsa, yangi ulanishlar ishlamay qoladi, lekin ochiq sessiya yashashda davom etadi. Avval yangi terminalda kirib ko'ring, xato bo'lsa ochiq sessiyada tuzatasiz.",
+      "example": "# 1-terminal (ochiq qoladi)\n$ sudo systemctl reload ssh\n# 2-terminal\n$ ssh deploy@SERVER_IP\ndeploy@vm:~$"
     },
     {
       "id": "10-08",
@@ -113,7 +120,8 @@
         "Eski versiyani o'chiradi"
       ],
       "answer": 1,
-      "why": "`-y` \"ha\" deb javob beradi — setup skriptlar uchun qulay."
+      "why": "`-y` apt'ning \"Do you want to continue? [Y/n]\" savoliga avtomatik \"ha\" deydi. Shu tufayli setup skript to'xtab, javob kutib qolmaydi.",
+      "example": "$ sudo apt install nginx\nDo you want to continue? [Y/n]\n$ sudo apt install nginx -y\nSetting up nginx (1.24.0) ..."
     },
     {
       "id": "10-09",
@@ -128,7 +136,8 @@
         "`/etc/ssh/sshd_config.d/` dagi fayl qiymatni bekor qilgan"
       ],
       "answer": 3,
-      "why": "`sshd_config.d/` dagi fayl sozlamani bekor qilishi mumkin. Haqiqiy qiymat `sudo sshd -T` bilan tekshiriladi."
+      "why": "`/etc/ssh/sshd_config.d/` ichidagi fayllar asosiy config'dagi qiymatni bekor qilishi mumkin. `sshd -T` sshd haqiqatda ishlatayotgan qiymatni ko'rsatadi, shuning uchun xatoni u ochib beradi.",
+      "example": "$ grep -r PasswordAuthentication /etc/ssh/sshd_config.d/\n/etc/ssh/sshd_config.d/50-cloud-init.conf:PasswordAuthentication yes"
     },
     {
       "id": "10-10",
@@ -142,7 +151,8 @@
         "`MX`"
       ],
       "answer": 2,
-      "why": "`A` — IPv4, `AAAA` — IPv6. Ularni aralashtirmang."
+      "why": "`AAAA` domenni IPv6 manzilga, `A` esa IPv4 manzilga qaratadi. `CNAME` IP emas, boshqa domen nomini ko'rsatadi.",
+      "example": "$ dig +short AAAA cs50.uz\n2a01:4f8:c17:1234::1\n$ dig +short A cs50.uz\n1.2.3.4"
     },
     {
       "id": "10-11",
@@ -156,7 +166,8 @@
         "`MX`"
       ],
       "answer": 0,
-      "why": "`TTL` — rekord turi emas: javob necha soniya keshlanishini bildiruvchi maydon."
+      "why": "`TTL` har bir rekordda bo'ladigan maydon: javob necha soniya keshlanishini bildiradi. `TXT`, `CNAME`, `MX` esa rekord turlari.",
+      "example": "$ dig cs50.uz\ncs50.uz.   300   IN   A   1.2.3.4\n#          TTL       tur"
     },
     {
       "id": "10-12",
@@ -170,7 +181,8 @@
         "Boshqa domen nomiga alias beradi"
       ],
       "answer": 3,
-      "why": "`CNAME` — boshqa domen nomiga alias, redirect emas."
+      "why": "`CNAME` bir domen nomini boshqa nomga alias qiladi: DNS darajasida nom almashadi, brauzer manzili o'zgarmaydi. Redirect HTTP darajasidagi boshqa narsa.",
+      "example": "$ dig +short www.cs50.uz\ncs50.uz.\n1.2.3.4"
     },
     {
       "id": "10-13",
@@ -184,7 +196,8 @@
         "certbot xato bera boshlaydi"
       ],
       "answer": 1,
-      "why": "IP boshqaga o'tadi va sizning domeningizda uning sayti chiqadi."
+      "why": "O'chirilgan VM'ning IP'si cloud'da boshqa mijozga beriladi. DNS rekord qolsa, sizning domeningiz endi uning serveriga qaraydi va unda uning sayti chiqadi.",
+      "example": "cs50.uz  A  1.2.3.4   # VM o'chirilgan\n$ curl -s http://cs50.uz | head -1\n<title>Boshqa birovning sayti</title>"
     },
     {
       "id": "10-14",
@@ -198,7 +211,8 @@
         "DNS'ni o'zi boshqaradi"
       ],
       "answer": 2,
-      "why": "nginx 80/443'ning egasi; so'rov qaysi domenga kelganiga qarab `server` blokini tanlaydi va ichki portdagi ilovaga uzatadi."
+      "why": "80/443 portlarni faqat nginx tinglaydi. U so'rovdagi `Host` header'ga qarab mos `server` blokini tanlaydi va so'rovni ichki portdagi ilovaga uzatadi — shuning uchun bitta VM'da ko'p sayt ishlaydi.",
+      "example": "server { server_name cs50.uz;  location / { proxy_pass http://127.0.0.1:8080; } }\nserver { server_name api.uz;   location / { proxy_pass http://127.0.0.1:8081; } }"
     },
     {
       "id": "10-15",
@@ -212,7 +226,8 @@
         "ufw"
       ],
       "answer": 0,
-      "why": "nginx ilovani ishga tushirmaydi, faqat so'rovni uzatadi. Ilovani systemd yuritadi."
+      "why": "nginx faqat so'rovni uzatadi, ilovani ishga tushirmaydi. Ilovani systemd service sifatida ishga tushiradi, yiqilsa qayta ko'taradi.",
+      "example": "$ systemctl status quiz50\n● quiz50.service - Quiz50 app\n     Active: active (running)\n   Main PID: 812 (quiz50)"
     },
     {
       "id": "10-16",
@@ -226,7 +241,8 @@
         "Asinxron, non-blocking: har ulanishga thread ochmaydi"
       ],
       "answer": 3,
-      "why": "nginx asinxron, non-blocking — 10 000 ulanishga 10 000 thread ochmaydi. Apache klassik rejimda har ulanishga protsess/thread ajratadi."
+      "why": "nginx asinxron, non-blocking: bir nechta worker ko'p ulanishni navbat bilan xizmat qiladi. Apache klassik rejimda har ulanishga alohida protsess/thread ajratadi, shuning uchun ko'p ulanishda xotira tez tugaydi.",
+      "example": "$ ps -C nginx -o pid,cmd\n  PID CMD\n  701 nginx: master process\n  702 nginx: worker process\n  703 nginx: worker process"
     },
     {
       "id": "10-17",
@@ -240,7 +256,8 @@
         "Faqat statik fayllarga"
       ],
       "answer": 1,
-      "why": "`server` darajasidagi sozlama butun saytga, `location` ichidagisi faqat o'sha yo'lga ta'sir qiladi."
+      "why": "`location` ichidagi sozlama faqat o'sha yo'lga mos so'rovlarga ta'sir qiladi. Butun saytga ta'sir qilishi uchun u `server` darajasida yozilishi kerak.",
+      "example": "server {\n    client_max_body_size 1m;       # butun sayt\n    location /api {\n        client_max_body_size 20m;  # faqat /api\n    }\n}"
     },
     {
       "id": "10-18",
@@ -255,7 +272,8 @@
         "Config `.conf` bilan tugamagan"
       ],
       "answer": 2,
-      "why": "`/var/www/SAYT/` — statik fayllar; `root` ichidagi hamma narsa internetga ochiq."
+      "why": "nginx `root` papkasidagi har qanday faylni so'rov bo'yicha beradi, `.env` ham bundan mustasno emas. Sirlarni `root` ichida saqlamang.",
+      "example": "$ curl http://cs50.uz/.env\nDB_PASSWORD=supersecret"
     },
     {
       "id": "10-19",
@@ -269,7 +287,8 @@
         "DNS rekord kerak bo'lmaydi"
       ],
       "answer": 0,
-      "why": "Bitta domenda `/` va `/api` bo'lsa, CORS muammosi bo'lmaydi."
+      "why": "Frontend va API bitta domenda bo'lsa, brauzer uchun ular bir xil origin. Shuning uchun boshqa domenga so'rov yuborishdagi CORS cheklovlari ishga tushmaydi.",
+      "example": "location /     { proxy_pass http://127.0.0.1:3000; }  # frontend\nlocation /api  { proxy_pass http://127.0.0.1:8080; }  # backend"
     },
     {
       "id": "10-20",
@@ -284,7 +303,8 @@
         "certbot sertifikat bermagan"
       ],
       "answer": 1,
-      "why": "So'rov sizning server blokingizga tushmayapti, shuning uchun nginx default saytni beradi."
+      "why": "nginx so'rovni hech bir yoqilgan `server` blokiga moslay olmasa, default saytni beradi. Odatda sabab: `sites-enabled`'da symlink yo'q yoki `server_name` noto'g'ri yozilgan.",
+      "example": "$ ls /etc/nginx/sites-enabled/\ndefault\n$ sudo ln -s /etc/nginx/sites-available/cs50 /etc/nginx/sites-enabled/"
     },
     {
       "id": "10-21",
@@ -299,7 +319,8 @@
         "502 Bad Gateway"
       ],
       "answer": 3,
-      "why": "502 — nginx ilovaga ulana olmadi: ilova o'chiq yoki port noto'g'ri."
+      "why": "Backend to'xtatilgach, nginx 8080-portga ulana olmaydi va 502 Bad Gateway qaytaradi. 504 esa ilova ishlab, lekin juda sekin javob berganda chiqadi.",
+      "example": "$ curl -I -H \"Host: mysite.local\" http://127.0.0.1\nHTTP/1.1 502 Bad Gateway\nServer: nginx"
     },
     {
       "id": "10-22",
@@ -314,7 +335,8 @@
         "413"
       ],
       "answer": 0,
-      "why": "Mashq 3: backend to'xtatilganda nginx ilovaga ulana olmaydi, error.log'da shu qator chiqadi va javob 502 Bad Gateway bo'ladi."
+      "why": "`Connection refused` — portni hech kim tinglamayapti, ya'ni nginx ilovaga umuman ulana olmadi. Bu 502 Bad Gateway holati.",
+      "example": "$ sudo tail -n 1 /var/log/nginx/error.log\n... connect() failed (111: Connection refused) while connecting to upstream,\n    upstream: \"http://127.0.0.1:8080/\""
     },
     {
       "id": "10-23",
@@ -329,7 +351,8 @@
         "Cloud firewall 80-portni yopgan"
       ],
       "answer": 1,
-      "why": "Darsdagi holat: nginx 8080'ga, Django 8000'da. `nginx -t` port xatosini ushlamaydi."
+      "why": "`nginx -t` faqat sintaksisni tekshiradi, port to'g'riligini emas. `ss` ilova 8000'da tinglayotganini ko'rsatyapti, `proxy_pass` esa 8080'ga yuboryapti — port bir xil bo'lishi kerak.",
+      "example": "- proxy_pass http://127.0.0.1:8080;\n+ proxy_pass http://127.0.0.1:8000;\n$ sudo nginx -t && sudo systemctl reload nginx"
     },
     {
       "id": "10-24",
@@ -343,7 +366,8 @@
         "413"
       ],
       "answer": 2,
-      "why": "503 Service Unavailable — ilova bor, lekin hozir xizmat qila olmaydi (band, yuklama)."
+      "why": "503 — ilova bor, lekin hozir xizmat qila olmayapti (band yoki yuklama katta). 502 da nginx ilovaga umuman ulana olmaydi, 504 da ilova juda sekin javob beradi.",
+      "example": "$ curl -I http://cs50.uz\nHTTP/1.1 503 Service Unavailable"
     },
     {
       "id": "10-25",
@@ -357,7 +381,8 @@
         "`client_max_body_size` standart 1 MB"
       ],
       "answer": 3,
-      "why": "413 ni `client_max_body_size` hal qiladi; standart limit 1 MB."
+      "why": "`client_max_body_size` standart 1 MB, undan katta so'rov tanasi ilovaga yetmasdan nginx'ning o'zida 413 bilan qaytariladi. Limitni kerakli joyda oshirish kerak.",
+      "example": "location /upload {\n    client_max_body_size 20m;\n}"
     },
     {
       "id": "10-26",
@@ -372,7 +397,8 @@
         "`proxy_read_timeout 120s;`"
       ],
       "answer": 0,
-      "why": "`X-Forwarded-For` uzatilmasa ilova foydalanuvchi IP'sini ko'rmaydi — hamma so'rov 127.0.0.1 dan keladi."
+      "why": "Ilova so'rovni nginx'dan oladi, shuning uchun TCP manzili har doim 127.0.0.1. Foydalanuvchining haqiqiy IP'si ilovaga `X-Forwarded-For` header'ida yetkaziladi.",
+      "example": "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n# ilova logi:\n203.0.113.7 GET /login"
     },
     {
       "id": "10-27",
@@ -386,7 +412,8 @@
         "HTTPS o'chadi"
       ],
       "answer": 1,
-      "why": "gzip matnli javoblarni siqadi — kamroq trafik, lekin CPU sarfi."
+      "why": "gzip har bir javobni siqib yuboradi: trafik kamayadi, lekin siqish uchun server CPU vaqt sarflaydi.",
+      "example": "$ curl -sI -H \"Accept-Encoding: gzip\" http://cs50.uz/app.js | grep -i encoding\nContent-Encoding: gzip"
     },
     {
       "id": "10-28",
@@ -400,7 +427,8 @@
         "gzip o'chib qoladi"
       ],
       "answer": 2,
-      "why": "Katta limit/timeout Slowloris kabi hujumlarga yo'l ochadi; kerak bo'lsa faqat kerakli `location`'da oshiriladi."
+      "why": "Katta limit va uzoq timeout bo'lsa, hujumchi ma'lumotni juda sekin yuborib ulanishlarni uzoq band qiladi (Slowloris). Limitni past ushlab, faqat kerakli `location`'da oshirish xavfsizroq.",
+      "example": "server {\n    proxy_read_timeout 60s;\n    location /report { proxy_read_timeout 120s; }\n}"
     },
     {
       "id": "10-29",
@@ -414,7 +442,8 @@
         "`ufw allow 443`"
       ],
       "answer": 1,
-      "why": "certbot `listen 443 ssl`, sertifikat yo'llari va HTTP → HTTPS redirect'ni (\"managed by Certbot\") yozadi."
+      "why": "`certbot --nginx` sertifikatni olib, config'ga `listen 443 ssl`, sertifikat yo'llari va HTTP → HTTPS redirect'ni o'zi yozadi. `proxy_pass`, DNS va firewall'ga tegmaydi.",
+      "example": "listen 443 ssl; # managed by Certbot\nssl_certificate /etc/letsencrypt/live/cs50.uz/fullchain.pem; # managed by Certbot"
     },
     {
       "id": "10-30",
@@ -428,7 +457,8 @@
         "Bepul, 90 kunlik, certbot timer orqali yangilaydi"
       ],
       "answer": 3,
-      "why": "Let's Encrypt — bepul, faqat domen egaligini tekshiradi; 90 kunlik, certbot timer orqali o'zi yangilaydi."
+      "why": "Let's Encrypt bepul va faqat domen egaligini tekshiradi. Sertifikat 90 kunlik, certbot uni timer orqali o'zi yangilaydi — qo'lda ish kerak emas.",
+      "example": "$ systemctl list-timers | grep certbot\n... snap.certbot.renew.timer   snap.certbot.renew.service"
     },
     {
       "id": "10-31",
@@ -442,7 +472,8 @@
         "Faqat IPv6 bilan ishlaydi"
       ],
       "answer": 0,
-      "why": "Cloudflare proxy ham HTTPS beradi, lekin u o'rtakash — butun trafikni ko'radi."
+      "why": "Cloudflare proxy rejimida HTTPS brauzer va Cloudflare orasida tugaydi. Demak, Cloudflare butun trafikni ochiq holda ko'radi — u o'rtakash.",
+      "example": "brauzer ──HTTPS──► Cloudflare (trafikni ochadi) ──► nginx"
     },
     {
       "id": "10-32",
@@ -457,7 +488,8 @@
         "`listen 443 ssl;`"
       ],
       "answer": 2,
-      "why": "Sabab — nginx `Upgrade` header'ini uzatmayapti. `proxy_http_version 1.1` va uzoqroq timeout ham kerak."
+      "why": "WebSocket HTTP ulanishni `Upgrade` orqali almashtiradi. nginx bu header'larni o'zi uzatmaydi, shuning uchun `Upgrade` va `Connection \"upgrade\"` (hamda `proxy_http_version 1.1`) qo'lda qo'shiladi.",
+      "example": "proxy_http_version 1.1;\nproxy_set_header Upgrade $http_upgrade;\nproxy_set_header Connection \"upgrade\";\nproxy_read_timeout 3600s;"
     },
     {
       "id": "10-33",
@@ -472,7 +504,8 @@
         "Fayl `.conf` bilan tugamagan"
       ],
       "answer": 1,
-      "why": "GOOS'siz Mac'da build qilingan binar Linux'da `exec format error` beradi. Go binariga serverda Go shart emas."
+      "why": "Go binar qaysi OS va arxitektura uchun build qilingan bo'lsa, faqat o'shanda ishlaydi. Mac'da GOOS'siz build qilingan binar Linux'da `exec format error` beradi, Go o'rnatish esa kerak emas.",
+      "example": "$ GOOS=linux GOARCH=amd64 go build -o quiz50 .\n$ file quiz50\nquiz50: ELF 64-bit LSB executable, x86-64"
     },
     {
       "id": "10-34",
@@ -486,7 +519,8 @@
         "reload backend ishlayotganini ham tekshiradi"
       ],
       "answer": 3,
-      "why": "`nginx -t` faqat sintaksisni tekshiradi, backend ishlayotganini emas — buni `curl` bilan ko'rasiz. Qolgan uch gap note'da bor."
+      "why": "reload faqat config sintaksisini tekshirib qo'llaydi, backend ishlayotganini bilmaydi. Backend'ni `curl` bilan alohida tekshirasiz; qolgan uch gap to'g'ri.",
+      "example": "$ sudo nginx -t && sudo systemctl reload nginx\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n$ curl -I -H \"Host: cs50.uz\" http://127.0.0.1\nHTTP/1.1 502 Bad Gateway"
     },
     {
       "id": "10-35",
@@ -500,7 +534,8 @@
         "HTTPS bepul bo'ladi"
       ],
       "answer": 0,
-      "why": "Reserved IP reboot/rebuild'da o'zgarmaydi, DNS'ni qayta o'zgartirish shart bo'lmaydi."
+      "why": "Oddiy IP reboot yoki rebuild'da o'zgarishi mumkin, unda DNS eski IP'ga qarab qoladi. Reserved IP doim bir xil, shuning uchun DNS'ni qayta tahrirlash shart emas.",
+      "example": "cs50.uz  A  5.6.7.8   # reserved IP\n# VM rebuild qilindi, IP o'sha: 5.6.7.8"
     },
     {
       "id": "10-36",
@@ -515,7 +550,8 @@
         "`Could not resolve host`"
       ],
       "answer": 2,
-      "why": "`Host` header bilan VM ichidan aynan `mysite.local` server bloki sinaladi va u `index.html`ni qaytaradi."
+      "why": "`Host: mysite.local` header'i so'rovni aynan `mysite` server blokiga yo'naltiradi. U `/var/www/mysite/index.html`ni qaytaradi, ichida esa `salom`.",
+      "example": "$ curl -H \"Host: cs50.uz\" http://127.0.0.1\n<h1>CS50</h1>\n$ curl http://127.0.0.1\n<h1>Welcome to nginx!</h1>"
     },
     {
       "id": "10-37",
@@ -525,7 +561,8 @@
       "answers": [
         "ssh-keygen -t ed25519"
       ],
-      "why": "`ssh-keygen -t ed25519` private va `.pub` public kalitni yaratadi."
+      "why": "`ssh-keygen -t ed25519` ikki fayl yaratadi: private key (`id_ed25519`) va public key (`id_ed25519.pub`).",
+      "example": "$ ssh-keygen -t ed25519\nYour identification has been saved in /home/ali/.ssh/id_ed25519\nYour public key has been saved in /home/ali/.ssh/id_ed25519.pub"
     },
     {
       "id": "10-38",
@@ -536,7 +573,8 @@
         "sudo usermod -aG sudo deploy",
         "usermod -aG sudo deploy"
       ],
-      "why": "`usermod -aG sudo` userga sudo huquqini beradi."
+      "why": "`usermod -aG sudo deploy` userni `sudo` guruhiga qo'shadi. `-a` muhim: usiz user boshqa guruhlaridan chiqarib yuboriladi.",
+      "example": "$ sudo usermod -aG sudo deploy\n$ groups deploy\ndeploy : deploy sudo"
     },
     {
       "id": "10-39",
@@ -546,7 +584,8 @@
       "answers": [
         "sudo nginx -t && sudo systemctl reload nginx"
       ],
-      "why": "`&&` tufayli reload faqat `nginx -t` muvaffaqiyatli bo'lsa bajariladi."
+      "why": "`&&` o'ngdagi buyruqni faqat chapdagisi muvaffaqiyatli tugasa bajaradi. Config buzilgan bo'lsa `nginx -t` xato beradi va reload bajarilmaydi, sayt eski config bilan ishlayveradi.",
+      "example": "$ sudo nginx -t && sudo systemctl reload nginx\nnginx: [emerg] unexpected \"}\" in /etc/nginx/sites-enabled/cs50:9\nnginx: configuration file /etc/nginx/nginx.conf test failed"
     },
     {
       "id": "10-40",
@@ -556,7 +595,8 @@
       "answers": [
         "sudo tail -f /var/log/nginx/error.log"
       ],
-      "why": "`/var/log/nginx/error.log` — xatolar uchun birinchi qaraladigan joy, `tail -f` jonli kuzatadi."
+      "why": "nginx xatolari `/var/log/nginx/error.log`'ga yoziladi. `tail -f` faylni ochiq ushlab, yangi qatorlarni kelishi bilan ko'rsatadi.",
+      "example": "$ sudo tail -f /var/log/nginx/error.log\n2026/12/16 10:02:11 [error] 702#702: *5 connect() failed (111: Connection refused)"
     },
     {
       "id": "10-41",
@@ -566,7 +606,8 @@
       "answers": [
         "sudo certbot renew --dry-run"
       ],
-      "why": "`certbot renew --dry-run` haqiqiy yangilamasdan avtoyangilanishni sinaydi."
+      "why": "`--dry-run` yangilanishni sinov rejimida o'tkazadi: haqiqiy sertifikat o'zgarmaydi, lekin avtoyangilanish ishlashi tekshiriladi.",
+      "example": "$ sudo certbot renew --dry-run\nCongratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/cs50.uz/fullchain.pem (success)"
     },
     {
       "id": "10-42",
@@ -576,7 +617,8 @@
       "answers": [
         "sudo ufw deny 8080"
       ],
-      "why": "`ufw deny` portni rad etadi. Ikkinchi yo'l — ilovani `127.0.0.1:8080`'da ishga tushirish; eng yaxshisi ikkalasi."
+      "why": "`ufw deny 8080` tashqaridan 8080-portga kelgan so'rovlarni rad etadi. nginx ilovaga VM ichidan (127.0.0.1) ulanadi, shuning uchun sayt ishlashda davom etadi.",
+      "example": "$ sudo ufw deny 8080\nRule added\n$ curl -m 3 http://SERVER_IP:8080\ncurl: (28) Connection timed out"
     },
     {
       "id": "10-43",
@@ -591,7 +633,79 @@
         "Domen registrar nomi"
       ],
       "answer": 0,
-      "why": "Mashq 5: `dig +short cs50.uz` VM IP'sini ko'rsatishi kerak, shundan keyin certbot ishlatiladi."
+      "why": "certbot domen egaligini domen orqali serverga murojaat qilib tekshiradi. Shuning uchun avval `dig` domen VM IP'siga qarayotganini ko'rsatishi kerak.",
+      "example": "$ dig +short cs50.uz\n1.2.3.4\n$ curl -s ifconfig.me    # VM ichida\n1.2.3.4"
+    },
+    {
+      "id": "10-44",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Config'ni o'zgartirdingiz. Reload qilishdan oldin qaysi buyruq sintaksisni tekshiradi?",
+      "options": [
+        "`nginx --check`",
+        "`nginx -t`",
+        "`nginx -s test`",
+        "`nginx -s reload`"
+      ],
+      "answer": 1,
+      "why": "`nginx -t` config sintaksisini tekshiradi, lekin hech narsani qo'llamaydi. `nginx -s reload` esa tekshirmasdan qayta yuklaydi, `--check` va `-s test` esa mavjud emas.",
+      "example": "$ sudo nginx -t\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    {
+      "id": "10-45",
+      "type": "does",
+      "section": "nginx-reverse-proxy",
+      "q": "Saytni yoqish (enable) qanday amalga oshiriladi?",
+      "options": [
+        "`sites-available`'ga fayl nusxasini olish",
+        "`sites-enabled`'da `sites-available`'dagi faylga symlink yaratish",
+        "`nginx.conf`'ga butun saytni yozish",
+        "`systemctl enable SAYT`"
+      ],
+      "answer": 1,
+      "why": "nginx faqat `sites-enabled`'dagi config'larni o'qiydi. Saytni yoqish uchun `sites-available`'dagi faylga u yerda symlink yaratiladi; nusxa emas, chunki keyin ikki fayl farqlanib ketadi.",
+      "example": "$ sudo ln -s /etc/nginx/sites-available/cs50 /etc/nginx/sites-enabled/\n$ ls -l /etc/nginx/sites-enabled/\ncs50 -> /etc/nginx/sites-available/cs50"
+    },
+    {
+      "id": "10-46",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "`id_ed25519.pub` faylini hamkasbingizga yoki serverga berish xavfsiz.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 0,
+      "why": "`.pub` — public key, uni serverga yoki boshqalarga berish xavfsiz: u bilan faqat sizni tanish mumkin. Hech kimga berilmaydigani — `.pub`siz private key (`id_ed25519`).",
+      "example": "$ cat ~/.ssh/id_ed25519.pub\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... ali@laptop"
+    },
+    {
+      "id": "10-47",
+      "type": "does",
+      "section": "yangi-vm-birinchi-10-daqiqa",
+      "q": "Qaysi buyruq public key'ni serverdagi `authorized_keys` fayliga o'zi qo'shib qo'yadi?",
+      "options": [
+        "`scp ~/.ssh/id_ed25519 user@server:`",
+        "`ssh-copy-id user@server`",
+        "`ssh-keygen -t ed25519`",
+        "`ssh-add ~/.ssh/id_ed25519`"
+      ],
+      "answer": 1,
+      "why": "`ssh-copy-id` serverga parol bilan kirib, public key'ni `~/.ssh/authorized_keys`'ga o'zi qo'shadi. `scp` bilan private key'ni serverga yuborish esa xato va xavfli.",
+      "example": "$ ssh-copy-id deploy@1.2.3.4\nNumber of key(s) added: 1\n$ ssh deploy@1.2.3.4\ndeploy@vm:~$"
+    },
+    {
+      "id": "10-48",
+      "type": "does",
+      "section": "server-va-vm",
+      "q": "`apt update` o'rnatilgan paketlarni yangi versiyaga yangilaydi.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "`apt update` faqat paketlar indeksini (qaysi versiyalar borligini) yangilaydi. O'rnatilgan paketlarni yangi versiyaga `apt upgrade` o'tkazadi.",
+      "example": "$ sudo apt update\n12 packages can be upgraded.\n$ sudo apt upgrade -y\nUnpacking nginx (1.24.0-2ubuntu7.1) ..."
     }
   ]
 }

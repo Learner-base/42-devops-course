@@ -14,7 +14,8 @@
         "PID 1, COMMAND: kernel"
       ],
       "answer": 0,
-      "why": "Kernel yuklangach bitta bosh protsessni ishga tushiradi — Linux'da odatda systemd, PID = 1."
+      "why": "Kernel yuklangach birinchi bo'lib bitta bosh protsessni ochadi — zamonaviy Linux'da bu systemd, shuning uchun uning PID'i 1. `sshd` va `bash` keyinroq, systemd'ning avlodi sifatida ochiladi.",
+      "example": "$ ls -l /sbin/init\nlrwxrwxrwx 1 root root 20 Mar  1  2026 /sbin/init -> /lib/systemd/systemd\n$ ps -o pid,ppid,comm -C sshd\n    PID    PPID COMMAND\n    701       1 sshd"
     },
     {
       "id": "08-02",
@@ -28,7 +29,8 @@
         "Ular faqat macOS'da ishlaydi"
       ],
       "answer": 1,
-      "why": "`nohup`/`&` faqat terminal yopilishidan himoya qiladi. systemd esa crash, `kill` va reboot'dan keyin ham dasturni qayta yoqadi."
+      "why": "`nohup` va `&` faqat terminal yopilishidan himoya qiladi. Dastur crash bo'lsa yoki server reboot bo'lsa, uni qayta yoqadigan hech kim yo'q — systemd esa buni o'zi qiladi.",
+      "example": "$ nohup ./lab42 --addr=:8085 &\n[1] 4100\n$ kill -9 4100\n$ pgrep lab42 || echo \"ishlamayapti\"\nishlamayapti"
     },
     {
       "id": "08-03",
@@ -42,7 +44,8 @@
         "`systemctl restart systemd`"
       ],
       "answer": 2,
-      "why": "systemd to'xtasa butun tizim to'xtaydi, uni o'chirishga urinmang. Sozlamasini yangilash uchun `daemon-reload` yetarli."
+      "why": "systemd — PID 1, u to'xtasa butun tizim to'xtaydi, shuning uchun uni `kill` yoki restart qilish xavfli. `systemctl daemon-reload` systemd'ga fayllarni qayta o'qitadi, PID 1 esa joyida qoladi.",
+      "example": "$ ps -p 1 -o pid,comm\n    PID COMMAND\n      1 systemd\n$ sudo systemctl daemon-reload\n$ ps -p 1 -o pid= -o comm=\n      1 systemd"
     },
     {
       "id": "08-04",
@@ -56,7 +59,8 @@
         "/usr/lib/systemd/system/"
       ],
       "answer": 3,
-      "why": "Paket (apt) o'rnatgan servislar `/usr/lib/systemd/system/` da turadi, ularni qo'lda tahrirlamang."
+      "why": "Paket o'rnatgan servis fayllari `/usr/lib/systemd/system/` da turadi va paket yangilanganda ustidan yoziladi. O'z o'zgarishlaringiz uchun `/etc/systemd/system/` yoki `systemctl edit` ishlatiladi.",
+      "example": "$ systemctl status nginx | grep Loaded\n     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)\n$ ls /usr/lib/systemd/system/ | grep nginx\nnginx.service"
     },
     {
       "id": "08-05",
@@ -70,7 +74,8 @@
         "/home/developer/lab43.conf"
       ],
       "answer": 0,
-      "why": "`systemctl edit` override faylini `/etc/systemd/system/NOM.service.d/override.conf` ga yozadi."
+      "why": "`systemctl edit NOM` asl faylga tegmaydi: o'zgarishlarni `/etc/systemd/system/NOM.service.d/override.conf` ga yozadi. systemd ikkalasini birlashtiradi, override ustun turadi.",
+      "example": "$ systemctl cat lab43 | grep '^#'\n# /etc/systemd/system/lab43.service\n# /etc/systemd/system/lab43.service.d/override.conf"
     },
     {
       "id": "08-06",
@@ -84,7 +89,8 @@
         "Servisni tarmoq tushgandan keyin avtomatik o'chiradi"
       ],
       "answer": 1,
-      "why": "`After` — faqat tartib: shulardan keyin ishga tush. O'zi hech narsani yoqmaydi."
+      "why": "`After` faqat tartibni belgilaydi: ikkalasi yoqilsa, bizniki network-online.target'dan keyin ishga tushadi. Uni yoqish uchun `Wants` yoki `Requires` kerak — shuning uchun lab43'da `After` va `Wants` birga yozilgan.",
+      "example": "[Unit]\nAfter=network-online.target\nWants=network-online.target"
     },
     {
       "id": "08-07",
@@ -98,7 +104,8 @@
         "Servis root nomidan ishga tushadi"
       ],
       "answer": 2,
-      "why": "`Requires` — majburiy: u ishga tushmasa, bizniki ham tushmaydi. `Wants` esa bo'lmasa ham davom etadi."
+      "why": "`Requires` majburiy bog'liqlik: docker.socket ishga tushmasa, bizning servis ham ishga tushmaydi. `Wants` yumshoq — containerd bo'lmasa ham servis davom etadi.",
+      "example": "$ sudo systemctl start lab43\nA dependency job for lab43.service failed. See 'journalctl -xe' for details.\n$ systemctl is-active lab43\ninactive"
     },
     {
       "id": "08-08",
@@ -112,7 +119,8 @@
         "`ExecStart` ochgan protsessning o'zi servis"
       ],
       "answer": 3,
-      "why": "Jadvalda: `Type=simple` — `ExecStart` ochgan protsessning o'zi servis."
+      "why": "`Type=simple` da systemd `ExecStart` ochgan protsessni servisning o'zi deb hisoblaydi va uning PID'ini Main PID qiladi. Shu protsess tugasa, servis ham to'xtagan hisoblanadi.",
+      "example": "$ systemctl status lab43 | grep -E 'Active|Main PID'\n     Active: active (running) since Wed 2026-12-16 10:00:00 UTC; 5min ago\n   Main PID: 2950167 (lab42)"
     },
     {
       "id": "08-09",
@@ -126,7 +134,8 @@
         "Servisni disable qiladi"
       ],
       "answer": 0,
-      "why": "`on-failure` faqat xato bilan tugaganda qayta yoqadi: nol bo'lmagan exit code, signal bilan o'ldirilganda (SIGTERM/SIGINT/SIGHUP dan tashqari), timeout. Exit kodi 0 — xato emas."
+      "why": "`on-failure` faqat xato bilan tugaganda qayta yoqadi: nol bo'lmagan exit kod, signal yoki timeout. Exit kod 0 — muvaffaqiyatli tugash, shuning uchun servis to'xtagan holda qoladi.",
+      "example": "$ systemctl show tick -p Restart\nRestart=on-failure\n$ systemctl status tick | grep Active\n     Active: inactive (dead)"
     },
     {
       "id": "08-10",
@@ -140,7 +149,8 @@
         "Exit kodi 1 bilan tugaganda"
       ],
       "answer": 1,
-      "why": "`always` — har qanday to'xtashda qayta yoqadi, faqat `systemctl stop` bundan mustasno."
+      "why": "`Restart=always` har qanday to'xtashda (0 kod, xato, `kill -9`) qayta yoqadi. Faqat `systemctl stop` istisno — bu sizning ataylab bergan buyrug'ingiz.",
+      "example": "$ sudo systemctl stop lab43\n$ sleep 5; systemctl is-active lab43\ninactive"
     },
     {
       "id": "08-11",
@@ -154,7 +164,8 @@
         "Log papkasini o'zi yaratadi"
       ],
       "answer": 2,
-      "why": "`append:` — fayl oxiriga qo'shadi, eski loglar saqlanadi. `file:` — boshidan yozadi, eski yozuvlar ustidan yozilishi mumkin."
+      "why": "`append:` faylga oxiridan qo'shadi, restart'dan keyin eski log qatorlari joyida qoladi. `file:` faylni boshidan yozadi va eski yozuvlar ustidan yozilishi mumkin.",
+      "example": "$ wc -l /var/log/lab43/access.log\n120 /var/log/lab43/access.log\n$ sudo systemctl restart lab43; sleep 2\n$ wc -l /var/log/lab43/access.log\n123 /var/log/lab43/access.log"
     },
     {
       "id": "08-12",
@@ -168,7 +179,8 @@
         "journal'ga (`journalctl -u NOM` bilan o'qiladi)"
       ],
       "answer": 3,
-      "why": "Jadvalda: `StandardOutput`/`StandardError` yozilmasa — journal'ga. Mashq 2 da ham shuning uchun `journalctl -u tick -f`."
+      "why": "`StandardOutput` berilmasa systemd stdout va stderr'ni journal'ga yo'naltiradi. Servisda terminal yo'q, shuning uchun chiqishni `journalctl -u NOM` bilan o'qiysiz.",
+      "example": "$ sudo journalctl -u tick -n 2 --no-pager\nDec 16 10:00:01 srv tick.sh[4100]: Wed Dec 16 10:00:01 UTC 2026\nDec 16 10:00:02 srv tick.sh[4100]: Wed Dec 16 10:00:02 UTC 2026"
     },
     {
       "id": "08-13",
@@ -182,7 +194,8 @@
         "`Description`"
       ],
       "answer": 0,
-      "why": "`ExecReload` — `systemctl reload` bajaradigan buyruq. Yo'q bo'lsa reload xato beradi."
+      "why": "`systemctl reload` servis faylidagi `ExecReload` buyrug'ini bajaradi. U yozilmagan bo'lsa reload xato beradi; bunday servis uchun `restart` ishlatiladi.",
+      "example": "$ sudo systemctl reload lab43\nFailed to reload lab43.service: Job type reload is not applicable for unit lab43.service.\n$ systemctl cat nginx | grep ExecReload\nExecReload=/usr/sbin/nginx -g 'daemon on; master_process on;' -s reload"
     },
     {
       "id": "08-14",
@@ -197,7 +210,8 @@
         "Qiymatlar raqam emas, matn bo'lishi kerak"
       ],
       "answer": 1,
-      "why": "`Environment=A=1:B=2` xato — `:` ajratuvchi emas. Har biri alohida qatorda yoki `Environment=\"A=1\" \"B=2\"`."
+      "why": "systemd `:` ni ajratuvchi deb bilmaydi: `A` ga `1:B=2` degan bitta qiymat beriladi, `B` esa umuman bo'lmaydi. Har o'zgaruvchi alohida qatorda yoki bo'sh joy bilan ajratib yoziladi.",
+      "example": "[Service]\nEnvironment=A=1\nEnvironment=B=2\n$ systemctl show lab43 -p Environment\nEnvironment=A=1 B=2"
     },
     {
       "id": "08-15",
@@ -212,7 +226,8 @@
         "`daemon-reload` sintaksis xatosi bilan to'xtaydi"
       ],
       "answer": 2,
-      "why": "Kalitdagi typo servisni to'xtatmaydi: noma'lum kalit e'tiborsiz qoldiriladi, o'zgaruvchi dasturga bormaydi."
+      "why": "systemd noma'lum kalitni xato deb hisoblamaydi: logga ogohlantirish yozadi va qatorni tashlab ketadi. Servis ishlayveradi, lekin `NAME` dasturga yetib bormaydi.",
+      "example": "$ systemctl is-active tick\nactive\n$ systemctl show tick -p Environment\nEnvironment=\n$ sudo journalctl -b | grep Envrioment\nDec 16 10:00:05 srv systemd[1]: /etc/systemd/system/tick.service:6: Unknown key name 'Envrioment' in section 'Service', ignoring."
     },
     {
       "id": "08-16",
@@ -227,7 +242,8 @@
         "Unknown key name 'Enviroment'"
       ],
       "answer": 3,
-      "why": "`systemd-analyze verify` noma'lum kalit va xatolarni topadi; typo bo'lsa `Unknown key name 'Enviroment'`."
+      "why": "`systemd-analyze verify` servis faylini ishga tushirmasdan tekshiradi va noma'lum kalitni nomi bilan ko'rsatadi. Boshqa variantlar boshqa holatlar: `209/STDOUT` — log papkasi yo'q, `repeated too quickly` — servis ko'p yiqilgan.",
+      "example": "$ sudo sed -i 's/^Enviroment=/Environment=/' /etc/systemd/system/tick.service\n$ sudo systemd-analyze verify /etc/systemd/system/tick.service\n$ echo $?\n0"
     },
     {
       "id": "08-17",
@@ -242,7 +258,8 @@
         "`RestartSec` siz `Restart` ishlamaydi"
       ],
       "answer": 0,
-      "why": "`Restart=onError` — bunday qiymat yo'q. \"Faqat xatoda\" uchun `Restart=on-failure`."
+      "why": "`Restart` faqat belgilangan qiymatlarni qabul qiladi (`no`, `on-failure`, `always` va boshqalar), `onError` ular orasida yo'q. \"Faqat xatoda\" uchun `on-failure`; `always` esa har qanday to'xtashda yoqadi.",
+      "example": "[Service]\nRestart=on-failure\nRestartSec=5s\n$ systemctl show lab43 -p Restart\nRestart=on-failure"
     },
     {
       "id": "08-18",
@@ -257,7 +274,8 @@
         "`Restart=always` ni o'chirish"
       ],
       "answer": 1,
-      "why": "`status=209/STDOUT` — systemd stdout'ni ulay olmadi, ko'pincha log papkasi yo'q. Dastur yo'li emas! Papka bo'lsa, faylni systemd o'zi yaratadi."
+      "why": "`209/STDOUT` — systemd dasturni ishga tushirishdan oldin stdout'ni log fayliga ulay olmadi, chunki papka yo'q. Papka yaratilsa, faylni systemd o'zi yaratadi; dastur yo'lida muammo yo'q.",
+      "example": "$ ls /var/log/lab43\nls: cannot access '/var/log/lab43': No such file or directory\n$ sudo mkdir /var/log/lab43\n$ sudo systemctl restart lab43 && systemctl is-active lab43\nactive"
     },
     {
       "id": "08-19",
@@ -272,7 +290,8 @@
         "`reload` dan keyin servis nomi yozilishi shart"
       ],
       "answer": 2,
-      "why": "`systemctl deamon reload` — noto'g'ri. To'g'risi: `systemctl daemon-reload`."
+      "why": "Buyruq nomi bitta so'z: `daemon-reload` (\"daemon\", chiziqcha bilan). `deamon reload` ikki so'z va typo bo'lgani uchun systemctl uni noma'lum buyruq deb rad etadi.",
+      "example": "$ sudo systemctl daemon reload\nUnknown command verb 'daemon'.\n$ sudo systemctl daemon-reload\n$ echo $?\n0"
     },
     {
       "id": "08-20",
@@ -286,7 +305,8 @@
         "`sudo` muhit o'zgaruvchilarini o'tkazmaydi; `sudo SYSTEMD_EDITOR=vim systemctl edit lab43`"
       ],
       "answer": 3,
-      "why": "`sudo` sizning muhit o'zgaruvchilaringizni o'tkazmaydi. Yechim: `sudo SYSTEMD_EDITOR=vim systemctl edit NOM`."
+      "why": "`sudo` xavfsizlik uchun muhitni tozalaydi, shuning uchun sizning `EDITOR` root buyrug'iga yetib bormaydi. O'zgaruvchini sudo qatorining o'zida bering: `sudo SYSTEMD_EDITOR=vim systemctl edit NOM`.",
+      "example": "$ export EDITOR=vim\n$ echo \"[$EDITOR]\"; sudo sh -c 'echo \"[$EDITOR]\"'\n[vim]\n[]"
     },
     {
       "id": "08-21",
@@ -300,7 +320,8 @@
         "Yo'q, va reboot'dan keyin ham yoqilmaydi"
       ],
       "answer": 0,
-      "why": "`enable` — boot'da avtomatik ishga tushish ro'yxatiga qo'shadi (symlink), hozir yoqmaydi. Birdaniga uchun `enable --now`."
+      "why": "`enable` faqat `multi-user.target.wants/` da symlink yaratadi — servis keyingi boot'da yonadi, hozir esa to'xtab turaveradi. Darhol yoqish uchun `enable --now` yoki alohida `start`.",
+      "example": "$ sudo systemctl enable lab43\nCreated symlink /etc/systemd/system/multi-user.target.wants/lab43.service → /etc/systemd/system/lab43.service.\n$ systemctl is-active lab43\ninactive"
     },
     {
       "id": "08-22",
@@ -314,7 +335,8 @@
         "Servis fayli o'chib ketadi"
       ],
       "answer": 1,
-      "why": "`disable` — avtostartni o'chiradi, ishlab turganini to'xtatmaydi."
+      "why": "`disable` faqat avtostart symlink'ini o'chiradi, ishlab turgan protsessga tegmaydi. Servis hozir ishlayveradi, keyingi reboot'da esa yonmaydi; ikkalasi uchun `disable --now`.",
+      "example": "$ sudo systemctl disable lab43\nRemoved \"/etc/systemd/system/multi-user.target.wants/lab43.service\".\n$ systemctl is-active lab43; systemctl is-enabled lab43\nactive\ndisabled"
     },
     {
       "id": "08-23",
@@ -328,7 +350,8 @@
         "Yo'q, buning uchun reboot shart"
       ],
       "answer": 2,
-      "why": "`daemon-reload` faqat servis fayllarini qayta o'qiydi, ishlab turgan servisni qayta yoqmaydi — keyin `restart` kerak."
+      "why": "`daemon-reload` faqat systemd'ga yangi faylni o'qitadi, ishlab turgan protsess esa eski muhit bilan davom etadi. Yangi `Environment` dasturga `restart` dan keyin yetadi.",
+      "example": "$ sudo systemctl daemon-reload\n$ sudo tr '\\0' '\\n' < /proc/$(systemctl show lab43 -p MainPID --value)/environ | grep NAME\n$ sudo systemctl restart lab43\n$ sudo tr '\\0' '\\n' < /proc/$(systemctl show lab43 -p MainPID --value)/environ | grep NAME\nNAME=Ali"
     },
     {
       "id": "08-24",
@@ -342,7 +365,8 @@
         "`systemctl restart NOM`"
       ],
       "answer": 3,
-      "why": "Ishlab turgan dastur xotiraga yuklangan: binar almashsa ham eski versiya ishlayveradi — yangi versiya uchun `restart`."
+      "why": "Ishlab turgan protsess eski binarni xotiraga yuklab olgan, diskdagi fayl almashgani unga ta'sir qilmaydi. `restart` eski protsessni to'xtatib, yangi faylni ishga tushiradi; `daemon-reload` esa faqat servis fayllari uchun.",
+      "example": "$ sudo mv lab42-v2 /home/developer/lab42\n$ systemctl show lab43 -p MainPID\nMainPID=2950167\n$ sudo systemctl restart lab43\n$ systemctl show lab43 -p MainPID\nMainPID=2951004"
     },
     {
       "id": "08-25",
@@ -357,7 +381,8 @@
         "To'xtatilgan, lekin reboot'da o'zi yonadi"
       ],
       "answer": 0,
-      "why": "`Loaded:` dagi `disabled` — avtostart yo'q; `Active: inactive (dead)` — to'xtatilgan."
+      "why": "`Loaded:` qatoridagi `disabled` — boot'da avtostart yo'q. `Active: inactive (dead)` — servis hozir to'xtatilgan; yiqilgan bo'lsa `failed` deb yozilardi.",
+      "example": "$ sudo systemctl enable --now lab43\n$ systemctl status lab43 | grep -E 'Loaded|Active'\n     Loaded: loaded (/etc/systemd/system/lab43.service; enabled)\n     Active: active (running) since Wed 2026-12-16 10:00:00 UTC; 3s ago"
     },
     {
       "id": "08-26",
@@ -372,7 +397,8 @@
         "Log papkasi yo'q, xolos"
       ],
       "answer": 1,
-      "why": "Servis qisqa vaqtda ko'p yiqildi, systemd urinishni to'xtatdi. Sababni `journalctl` dan topish kerak; Mashq 5: `reset-failed`, keyin `restart`."
+      "why": "Servis qisqa vaqtda ko'p marta yiqilsa, systemd cheksiz siklga tushmaslik uchun urinishni to'xtatadi. Asl sabab yiqilishning o'zida — uni `journalctl -u NOM` dan qidiring, keyin `reset-failed` va `restart`.",
+      "example": "$ sudo journalctl -u lab43 -n 2 --no-pager\nDec 16 10:00:05 srv systemd[1]: lab43.service: Main process exited, code=exited, status=1/FAILURE\nDec 16 10:00:05 srv systemd[1]: lab43.service: Start request repeated too quickly.\n$ sudo systemctl reset-failed lab43"
     },
     {
       "id": "08-27",
@@ -387,7 +413,8 @@
         "MainPID=1"
       ],
       "answer": 2,
-      "why": "`Restart=always` (va `on-failure` ham) SIGKILL'dan keyin qayta yoqadi, shuning uchun PID boshqa bo'ladi."
+      "why": "`kill -9` protsessni o'ldiradi, `Restart=always` esa har qanday to'xtashda (`systemctl stop` dan tashqari) qayta yoqadi. Yangi protsess yangi PID oladi, shuning uchun MainPID o'zgaradi.",
+      "example": "$ systemctl status tick | grep -E 'Active|Main PID'\n     Active: active (running) since Wed 2026-12-16 10:05:12 UTC; 1s ago\n   Main PID: 4123 (tick.sh)"
     },
     {
       "id": "08-28",
@@ -401,7 +428,8 @@
         "`EnvironmentFile=` + faylga cheklangan ruxsat (`chmod 600`)"
       ],
       "answer": 3,
-      "why": "Parol va token'larni `Environment=` ichiga yozmang — boshqa userlar ko'rib qolishi mumkin. `EnvironmentFile=` + `chmod 600`."
+      "why": "`Environment=` qiymatlari servis faylida ochiq turadi va boshqa userlarga ko'rinib qolishi mumkin. Maxfiy qiymatlarni alohida faylga yozib, `chmod 600` bilan faqat egasiga o'qishga ruxsat bering.",
+      "example": "$ ls -l /etc/lab43.env\n-rw------- 1 root root 24 Dec 16 10:00 /etc/lab43.env\n$ grep EnvironmentFile /etc/systemd/system/lab43.service\nEnvironmentFile=/etc/lab43.env"
     },
     {
       "id": "08-29",
@@ -415,7 +443,8 @@
         "daemon-reload → fayl yozish → status → enable"
       ],
       "answer": 0,
-      "why": "Best practice: fayl yoz → `daemon-reload` → `enable --now` → `status` → `journalctl -u`."
+      "why": "Avval fayl bo'lishi kerak, keyin systemd uni `daemon-reload` bilan ko'radi; shundan keyingina `enable --now` ishlaydi. Oxirida `status` va `journalctl -u` bilan servis haqiqatan ishlayotganini tekshirasiz.",
+      "example": "$ sudo systemctl enable --now tick\nFailed to enable unit: Unit file tick.service does not exist.\n$ sudo vim /etc/systemd/system/tick.service\n$ sudo systemctl daemon-reload && sudo systemctl enable --now tick\nCreated symlink /etc/systemd/system/multi-user.target.wants/tick.service → /etc/systemd/system/tick.service."
     },
     {
       "id": "08-30",
@@ -429,7 +458,8 @@
         "Override faylini ochadi"
       ],
       "answer": 1,
-      "why": "Cheat-sheet: `systemctl is-active / is-enabled NOM` — bir so'zli javob (skriptlar uchun)."
+      "why": "`is-enabled` va `is-active` bitta so'z chiqaradi va mos exit kod qaytaradi, shuning uchun skriptda `if` bilan oson tekshiriladi. `status` esa odam o'qishi uchun uzun matn beradi.",
+      "example": "$ systemctl is-enabled nginx\nenabled\n$ if systemctl is-active --quiet nginx; then echo ishlayapti; fi\nishlayapti"
     },
     {
       "id": "08-31",
@@ -440,7 +470,8 @@
         "sudo systemctl daemon-reload",
         "systemctl daemon-reload"
       ],
-      "why": "`systemctl daemon-reload` — servis fayllarini qayta o'qitish."
+      "why": "Servis faylini yaratgan yoki o'zgartirgandan keyin systemd buni o'zi sezmaydi — `daemon-reload` fayllarni qayta o'qitadi. Ishlab turgan servisga yangi sozlama kerak bo'lsa, keyin `restart`.",
+      "example": "$ sudo systemctl restart lab43\nWarning: The unit file, source configuration file or drop-ins of lab43.service changed on disk. Run 'systemctl daemon-reload' to reload units.\n$ sudo systemctl daemon-reload\n$ sudo systemctl restart lab43"
     },
     {
       "id": "08-32",
@@ -451,7 +482,8 @@
         "sudo systemctl enable --now lab43",
         "systemctl enable --now lab43"
       ],
-      "why": "`systemctl enable --now NOM` — enable + start birdaniga."
+      "why": "`enable --now` ikki ishni birdan qiladi: avtostart symlink'ini yaratadi (`enable`) va servisni hozir yoqadi (`start`). Faqat `enable` hozir hech narsani yoqmaydi.",
+      "example": "$ sudo systemctl enable --now lab43\nCreated symlink /etc/systemd/system/multi-user.target.wants/lab43.service → /etc/systemd/system/lab43.service.\n$ systemctl is-enabled lab43; systemctl is-active lab43\nenabled\nactive"
     },
     {
       "id": "08-33",
@@ -462,7 +494,8 @@
         "sudo journalctl -u lab43 -f",
         "journalctl -u lab43 -f"
       ],
-      "why": "`journalctl -u NOM -f` — bitta servis logini jonli kuzatish (`tail -f` kabi)."
+      "why": "`-u` faqat bitta servisning yozuvlarini oladi, `-f` esa `tail -f` kabi yangi qatorlarni kelishi bilan ko'rsatib turadi. Chiqish — Ctrl+C.",
+      "example": "$ sudo journalctl -u tick -f\nDec 16 10:00:01 srv tick.sh[4100]: Wed Dec 16 10:00:01 UTC 2026\nDec 16 10:00:02 srv tick.sh[4100]: Wed Dec 16 10:00:02 UTC 2026\n^C"
     },
     {
       "id": "08-34",
@@ -472,7 +505,8 @@
       "answers": [
         "systemctl show lab43 -p Environment"
       ],
-      "why": "`systemctl show NOM -p KALIT` — systemd ko'rgan qiymat; typo yoki xatoni tekshirishga yordam beradi."
+      "why": "`systemctl show NOM -p KALIT` systemd haqiqatda qabul qilgan qiymatni chiqaradi. Kalitda typo bo'lsa yoki `:` bilan yozilgan bo'lsa, xato shu yerda darhol ko'rinadi.",
+      "example": "$ systemctl show lab43 -p Environment\nEnvironment=VAR1=salom VAR2=salom2\n$ systemctl show tick -p Environment\nEnvironment="
     },
     {
       "id": "08-35",
@@ -487,7 +521,21 @@
         "No such file or directory"
       ],
       "answer": 2,
-      "why": "`enable` `multi-user.target.wants/` da symlink yaratadi, `disable` uni o'chiradi — natija bo'sh."
+      "why": "`enable` avtostart uchun `multi-user.target.wants/` ichida symlink yaratadi, `disable` aynan shu symlink'ni o'chiradi. `--now` qo'shimcha ravishda servisni hozir to'xtatadi, shuning uchun `grep` hech narsa topmaydi.",
+      "example": "$ sudo systemctl disable --now tick\nRemoved \"/etc/systemd/system/multi-user.target.wants/tick.service\".\n$ systemctl is-active tick\ninactive"
+    },
+    {
+      "id": "08-36",
+      "type": "does",
+      "section": "buyruqlar-mantigi",
+      "q": "`systemctl start nginx` servisni server reboot bo'lgandan keyin ham avtomatik ishga tushiradi.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "Noto'g'ri. `start` servisni faqat hozir yoqadi; reboot'dan keyin o'zi yonishi uchun `enable` kerak (yoki ikkalasi birdan: `enable --now`).",
+      "example": "$ sudo systemctl start nginx\n$ systemctl is-active nginx; systemctl is-enabled nginx\nactive\ndisabled\n$ sudo systemctl enable nginx"
     }
   ]
 }

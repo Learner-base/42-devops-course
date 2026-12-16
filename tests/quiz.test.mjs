@@ -71,6 +71,8 @@ function fixture({ quiz, practice, extraQuiz } = {}) {
 test('validateQuiz accepts good data and reports each problem', () => {
   const opts = { file: 'f.json', notePath: 'notes/01-a.md', sectionIds: ['tushunchalar', 'mashq'] };
   assert.deepEqual(validateQuiz({ note: 'notes/01-a.md', questions: [choice('1'), typed('2')] }, opts), []);
+  const tf = choice('3', { options: ["To'g'ri", "Noto'g'ri"], answer: 1, example: '$ ls\nfile' });
+  assert.deepEqual(validateQuiz({ note: 'notes/01-a.md', questions: [tf] }, opts), []);
   const bad = (questions, note = 'notes/01-a.md') => validateQuiz({ note, questions }, opts);
   assert.ok(bad([choice('1')], 'notes/x.md').length);
   assert.ok(bad([]).length);
@@ -81,6 +83,8 @@ test('validateQuiz accepts good data and reports each problem', () => {
   assert.ok(bad([choice('1', { options: ['a', 'b', 'c'] })]).length);
   assert.ok(bad([choice('1', { options: ['a', 'a', 'c', 'd'] })]).length);
   assert.ok(bad([choice('1', { why: '' })]).length);
+  assert.ok(bad([choice('1', { example: '' })]).length);
+  assert.ok(bad([choice('1', { options: ['a', 'b'], answer: 2 })]).length);
   assert.ok(bad([{ ...typed('1'), answers: [] }]).length);
   assert.ok(bad([{ ...typed('1'), options: ['a', 'b', 'c', 'd'], answer: 0 }]).length);
   assert.ok(validateQuiz([], opts).length);
@@ -179,4 +183,6 @@ test('real repo: every published topic note with a quiz file gets a valid quiz p
   const files = listFiles(out);
   for (const f of quizFiles) assert.ok(files.includes(`quiz/${f.replace(/\.json$/, '.html')}`), f);
   assert.equal(r.quizzes, quizFiles.length);
+  const data = JSON.parse(fs.readFileSync(path.join(out, 'quiz/data.json'), 'utf8'));
+  assert.deepEqual(data.questions.filter((q) => !q.example).map((q) => q.id), []);
 });

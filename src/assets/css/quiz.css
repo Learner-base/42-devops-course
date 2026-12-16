@@ -152,3 +152,6 @@
 }
 .quiz-recall-list .toggle>summary{display:block;position:relative;padding-left:27px}
 .quiz-recall-list .toggle>summary::before{position:absolute;left:8px;top:calc(4px + .25em)}
+.quiz-example{margin-top:12px}
+.quiz-example-label{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.quiz-example .quiz-code{margin-top:6px;background:var(--surface)}

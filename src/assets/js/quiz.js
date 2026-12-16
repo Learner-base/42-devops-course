@@ -119,8 +119,8 @@
   };
 
   const prepare = (q) => {
-    if (q.type === 'type') return { ...q };
-    const order = shuffle([0, 1, 2, 3]);
+    if (q.type === 'type' || q.options.length === 2) return { ...q };
+    const order = shuffle(q.options.map((_, i) => i));
     return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
   };
 
@@ -167,7 +167,15 @@
     const right = q.type === 'type' ? q.answers[0] : q.options[q.answer];
     fb.append(el('p', 'quiz-feedback-head', ok ? "To'g'ri" : `Noto'g'ri — javob: ${right}`));
     if (!ok && chosenText) fb.append(rich('p', 'quiz-feedback-you', `Sizning javobingiz: ${chosenText}`));
-    fb.append(rich('p', 'quiz-why', q.why), sectionLink(q));
+    fb.append(rich('p', 'quiz-why', q.why));
+    if (q.example) {
+      const ex = el('div', 'quiz-example');
+      const pre = el('pre', 'quiz-code');
+      pre.append(el('code', '', q.example));
+      ex.append(el('p', 'quiz-example-label', 'Misol'), pre);
+      fb.append(ex);
+    }
+    fb.append(sectionLink(q));
     card.querySelector('.quiz-actions').before(fb);
     const next = card.querySelector('[data-quiz-next]');
     next.hidden = false;

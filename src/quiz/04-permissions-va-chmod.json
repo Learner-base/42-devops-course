@@ -14,7 +14,8 @@
         "460"
       ],
       "answer": 2,
-      "why": "rw- = 4+2 = 6, r-- = 4, --- = 0. Natija: 640."
+      "why": "Har uchlik alohida qo'shiladi: rw- = 4+2 = 6, r-- = 4, --- = 0. Tartib user, group, others, shuning uchun 640 (604 emas).",
+      "example": "$ stat -c '%a %A %n' app.conf\n640 -rw-r----- app.conf"
     },
     {
       "id": "04-02",
@@ -28,7 +29,8 @@
         "rw-r-xr--"
       ],
       "answer": 0,
-      "why": "7 = rwx (4+2+1), 5 = r-x (4+1), 4 = r--. Tartib: user, group, others."
+      "why": "Har raqamni 4-2-1 ga yoyamiz: 7 = rwx, 5 = r-x (4+1), 4 = r--. Raqamlar tartibi user, group, others.",
+      "example": "$ chmod 754 f && ls -l f\n-rwxr-xr-- 1 ali devops 0 Mar 12 10:00 f"
     },
     {
       "id": "04-03",
@@ -42,7 +44,8 @@
         "640"
       ],
       "answer": 3,
-      "why": "Dastur fayl uchun 666 so'raydi; 027 bitlari olinib, 640 (rw-r-----) qoladi."
+      "why": "Fayl uchun dastur 666 so'raydi, umask 027 group'dan w ni, others'dan hammasini olib tashlaydi: 640. 750 esa shu umask'da katalog ruxsati.",
+      "example": "$ umask 027\n$ touch yangi.txt && stat -c '%a %n' yangi.txt\n640 yangi.txt"
     },
     {
       "id": "04-04",
@@ -56,7 +59,8 @@
         "770"
       ],
       "answer": 1,
-      "why": "Katalog uchun 777 so'raladi; umask 002 bilan 775 bo'ladi (fayl uchun 664)."
+      "why": "Katalog uchun 777 so'raladi, umask 002 faqat others'dan w ni oladi: 775. 664 esa shu umask'dagi fayl ruxsati.",
+      "example": "$ umask 002\n$ mkdir loyiha && stat -c '%a %n' loyiha\n775 loyiha"
     },
     {
       "id": "04-05",
@@ -70,7 +74,8 @@
         "rw-r--r--"
       ],
       "answer": 1,
-      "why": "6 = rw- (4+2), group va others 0 = ---. Sirlar uchun 600."
+      "why": "6 = 4+2 = rw-, 0 = ---. Faqat egasi o'qiydi va yozadi, guruh va others hech narsa qila olmaydi. Kalitga x kerak emas, shuning uchun rwx------ (700) emas.",
+      "example": "$ chmod 600 ~/.ssh/id_ed25519\n$ ls -l ~/.ssh/id_ed25519\n-rw------- 1 ali ali 411 Mar 12 10:00 /home/ali/.ssh/id_ed25519"
     },
     {
       "id": "04-06",
@@ -84,7 +89,8 @@
         "400"
       ],
       "answer": 3,
-      "why": "r-------- = 400: faqat egasi o'qiydi, hech kim yozmaydi."
+      "why": "Faqat egasiga r = 4, guruh va others 0: 400. 600 egasiga yozishga ham ruxsat beradi, 444 esa hammaga o'qishni ochadi.",
+      "example": "$ chmod 400 maxfiy.txt && ls -l maxfiy.txt\n-r-------- 1 ali ali 64 Mar 12 10:00 maxfiy.txt\n$ echo x >> maxfiy.txt\nbash: maxfiy.txt: Permission denied"
     },
     {
       "id": "04-07",
@@ -99,7 +105,8 @@
         "command not found"
       ],
       "answer": 0,
-      "why": "Kernel birinchi mos toifada to'xtaydi: ali egasi, demak faqat user bitlari (---) tekshiriladi, guruh bitlari unga ishlamaydi."
+      "why": "Kernel birinchi mos toifada to'xtaydi: ali egasi, shuning uchun faqat user bitlari (---) qaraladi. Guruhdagi rwx unga umuman ishlamaydi.",
+      "example": "$ cat f.txt\ncat: f.txt: Permission denied\n$ chmod u+r f.txt && cat f.txt\nsalom"
     },
     {
       "id": "04-08",
@@ -114,7 +121,8 @@
         "Katalog bo'sh deb chiqadi"
       ],
       "answer": 2,
-      "why": "600 = rw-: `r` bor, `x` yo'q. Katalog uchun `x` ichiga kirish degani, shuning uchun `cd` ishlamaydi."
+      "why": "600 = rw-: `r` bor, `x` yo'q. Katalog uchun `x` — ichiga kirish, shuning uchun `cd` rad etiladi; `chmod 700 sir` tuzatadi.",
+      "example": "$ cd sir\nbash: cd: sir: Permission denied\n$ chmod 700 sir && cd sir && ls\na"
     },
     {
       "id": "04-09",
@@ -129,7 +137,8 @@
         "644 skript.sh"
       ],
       "answer": 3,
-      "why": "`stat -c '%a %n'` ruxsatni octal'da va fayl nomini chiqaradi: rw- = 6, r-- = 4, r-- = 4."
+      "why": "`%a` ruxsatni octal'da, `%n` fayl nomini beradi: rw- = 6, r-- = 4, r-- = 4 — 644. Harfli ko'rinish uchun `%A` kerak bo'lardi.",
+      "example": "$ stat -c '%A %a %n' /etc/passwd\n-rw-r--r-- 644 /etc/passwd"
     },
     {
       "id": "04-10",
@@ -144,7 +153,8 @@
         "-rw-r--r-x"
       ],
       "answer": 2,
-      "why": "`u+x` faqat egasiga bitta bitni qo'shadi, qolganiga tegmaydi."
+      "why": "`u+x` faqat egasiga x qo'shadi: rw- → rwx, group va others o'zgarmaydi. `-rwxr-xr-x` esa `chmod 755` natijasi bo'lardi.",
+      "example": "$ ls -l build.sh\n-rw-r----- 1 ali devops 210 Mar 12 10:00 build.sh\n$ chmod u+x build.sh && ls -l build.sh\n-rwxr----- 1 ali devops 210 Mar 12 10:00 build.sh"
     },
     {
       "id": "04-11",
@@ -159,7 +169,8 @@
         "600 f2 va 700 d2"
       ],
       "answer": 1,
-      "why": "umask 027 bilan fayl 666 dan 640, katalog 777 dan 750 bo'ladi."
+      "why": "umask 027 fayl uchun 666 dan 640, katalog uchun 777 dan 750 qoldiradi. Katalog 777 dan boshlangani uchun unda x bitlari saqlanadi.",
+      "example": "$ umask 027\n$ mkdir logs && touch logs/app.log\n$ stat -c '%a %n' logs logs/app.log\n750 logs\n640 logs/app.log"
     },
     {
       "id": "04-12",
@@ -173,7 +184,8 @@
         "Faqat root uchun 027 bo'ladi"
       ],
       "answer": 0,
-      "why": "Qavslar subshell ochadi, umask faqat o'sha ichida o'zgaradi. umask process xossasi."
+      "why": "Qavslar subshell (bola process) ochadi, umask esa process xossasi. Subshell tugashi bilan o'zgarish yo'qoladi, joriy shell eski umask bilan qoladi.",
+      "example": "$ umask\n0022\n$ ( umask 027; umask )\n0027\n$ umask\n0022"
     },
     {
       "id": "04-13",
@@ -187,7 +199,8 @@
         "Ichidagi fayllar mazmunini o'zgartirish"
       ],
       "answer": 2,
-      "why": "Katalogda w — ichida yaratish, o'chirish, qayta nomlash. r — nomlar ro'yxati, x — ichiga kirish."
+      "why": "Katalog — nomlar ro'yxati, `w` shu ro'yxatni o'zgartirish: yaratish, o'chirish, qayta nomlash. Ichidagi fayl mazmunini o'zgartirish faylning o'z `w` bitiga bog'liq.",
+      "example": "$ ls -ld arxiv\ndr-xr-xr-x 2 ali ali 4096 Mar 12 10:00 arxiv\n$ touch arxiv/yangi.txt\ntouch: cannot touch 'arxiv/yangi.txt': Permission denied"
     },
     {
       "id": "04-14",
@@ -201,7 +214,8 @@
         "Yo'q — faylda x bo'lishi kerak"
       ],
       "answer": 0,
-      "why": "Faylni o'chirish faylning emas, katalogning w bitiga bog'liq."
+      "why": "O'chirish katalogdagi nomlar ro'yxatini o'zgartiradi, shuning uchun katalogning `w` biti hal qiladi. Faylning o'z bitlari bu yerda ahamiyatsiz.",
+      "example": "$ ls -ld qulf\ndr-xr-xr-x 2 ali ali 4096 Mar 12 10:00 qulf\n$ rm qulf/f.txt\nrm: cannot remove 'qulf/f.txt': Permission denied"
     },
     {
       "id": "04-15",
@@ -215,7 +229,8 @@
         "Yo'q — `X` faqat kataloglarga va allaqachon bajariladigan fayllarga x beradi"
       ],
       "answer": 3,
-      "why": "Katta `X` faqat kataloglarga va allaqachon bajariladigan fayllarga `x` beradi."
+      "why": "Katta `X` x ni faqat kataloglarga va allaqachon bajariladigan fayllarga beradi. index.html'da x yo'q edi, shuning uchun u 644 bo'lib qoladi.",
+      "example": "$ chmod -R u=rwX,go=rX site/\n$ stat -c '%a %n' site site/index.html\n755 site\n644 site/index.html"
     },
     {
       "id": "04-16",
@@ -229,7 +244,8 @@
         "Egasidan hamma bitlarni oladi"
       ],
       "answer": 1,
-      "why": "`chmod go=` — group va others'dan hammasini olish."
+      "why": "`=` dan keyin hech narsa yozilmasa, o'sha toifaning hamma biti olinadi: group va others'da hech narsa qolmaydi. Egasining bitlari o'zgarmaydi.",
+      "example": "$ ls -l secret.env\n-rw-r--r-- 1 ali ali 88 Mar 12 10:00 secret.env\n$ chmod go= secret.env && ls -l secret.env\n-rw------- 1 ali ali 88 Mar 12 10:00 secret.env"
     },
     {
       "id": "04-17",
@@ -243,7 +259,8 @@
         "Guruh va others'ga w va r beradi"
       ],
       "answer": 1,
-      "why": "Simvolik rejim faqat aytilganini o'zgartiradi; bir nechta o'zgarish vergul bilan yoziladi."
+      "why": "Simvolik rejim faqat aytilgan bitlarni o'zgartiradi: group'ga w qo'shiladi, others'dan r olinadi. Bir nechta o'zgarish vergul bilan, bo'sh joysiz yoziladi.",
+      "example": "$ stat -c '%A %n' config.yml\n-rw-r--r-- config.yml\n$ chmod g+w,o-r config.yml && stat -c '%A %n' config.yml\n-rw-rw---- config.yml"
     },
     {
       "id": "04-18",
@@ -257,7 +274,8 @@
         "Yo'q — bu root uchun istisno"
       ],
       "answer": 3,
-      "why": "root tekshiruvlarni chetlab o'tadi, istisno: hech bir x bit bo'lmasa, root ham faylni dastur sifatida ishga tushira olmaydi."
+      "why": "root odatda ruxsat tekshiruvini chetlab o'tadi, lekin istisno bor: hech bir `x` bit bo'lmasa, fayl dastur sifatida ishga tushmaydi. Avval x bitini qo'yish kerak.",
+      "example": "$ sudo bash -c ./run.sh\nbash: line 1: ./run.sh: Permission denied\n$ sudo chmod u+x run.sh && sudo ./run.sh\nishladi"
     },
     {
       "id": "04-19",
@@ -271,7 +289,8 @@
         "Hech qaysi — chgrp faqat root uchun"
       ],
       "answer": 0,
-      "why": "chgrp faqat guruhni o'zgartiradi; oddiy user faqat o'zi a'zo bo'lgan guruhga o'tkaza oladi."
+      "why": "Fayl egasi guruhni o'zgartira oladi, lekin faqat o'zi a'zo bo'lgan guruhga. Boshqa guruhga o'tkazish yoki egasini almashtirish — root ishi.",
+      "example": "$ groups\nali devops\n$ chgrp devops deploy.sh\n$ chgrp www-data deploy.sh\nchgrp: changing group of 'deploy.sh': Operation not permitted"
     },
     {
       "id": "04-20",
@@ -285,7 +304,8 @@
         "Server root bo'lib ishlaydi, kod 600"
       ],
       "answer": 2,
-      "why": "Veb server kodini yoza olmasligi kerak: kod root yoki deploy user'iga tegishli, server faqat o'qiydi."
+      "why": "Veb server faqat o'qishi kerak: kod root yoki deploy user'iga tegishli. Server kodni yoza olsa, serverni buzgan odam saytni ham o'zgartira oladi.",
+      "example": "$ ls -l /var/www/site/index.html\n-rw-r--r-- 1 deploy deploy 1024 Mar 12 10:00 /var/www/site/index.html\n$ sudo -u www-data touch /var/www/site/index.html\ntouch: cannot touch '/var/www/site/index.html': Permission denied"
     },
     {
       "id": "04-21",
@@ -300,7 +320,8 @@
         "Hamma oddiy fayllar ham bajariladigan bo'lib qoladi; `chmod -R u=rwX,go=rX` kerak"
       ],
       "answer": 3,
-      "why": "`chmod -R 755` hamma fayllarga x beradi. `u=rwX,go=rX` fayllarni bajariladigan qilmaydi."
+      "why": "755 hamma narsaga, oddiy fayllarga ham x beradi. `u=rwX,go=rX` da katta `X` x ni faqat kataloglarga va allaqachon bajariladigan fayllarga beradi.",
+      "example": "$ chmod -R 755 site/\n$ ls -l site/index.html\n-rwxr-xr-x 1 ali ali 512 Mar 12 10:00 site/index.html"
     },
     {
       "id": "04-22",
@@ -315,7 +336,8 @@
         "Faqat `sudo` yetishmayapti"
       ],
       "answer": 2,
-      "why": "777 muammoni yashiradi, hal qilmaydi. Kimga kirish kerakligini aniqlab, aynan unga huquq bering (least privilege)."
+      "why": "777 nginx'ga o'qishni beradi, lekin istalgan user'ga yozishni ham ochadi. To'g'ri yo'l — kimga nima kerakligini aniqlash: o'qish uchun 644 yoki egasini to'g'rilash.",
+      "example": "$ sudo chmod 644 /var/www/site/index.html\n$ ls -l /var/www/site/index.html\n-rw-r--r-- 1 root root 1024 Mar 12 10:00 /var/www/site/index.html"
     },
     {
       "id": "04-23",
@@ -330,7 +352,8 @@
         "`ls` va `cd` uchun bir xil bit kerak"
       ],
       "answer": 1,
-      "why": "Katalogga r berib x ni unutish — ichiga kirib bo'lmaydi. Katalogda x — `cd` va fayllarga murojaat."
+      "why": "Katalogda `r` faqat nomlar ro'yxatini beradi, ichiga kirish uchun `x` kerak. Guruhda `r--`, shuning uchun `ls` ishlaydi, `cd` esa yo'q.",
+      "example": "$ chmod g+x shared && ls -ld shared\ndrwxr-xr-- 2 ali devops 4096 Mar 12 10:00 shared"
     },
     {
       "id": "04-24",
@@ -345,7 +368,8 @@
         "Faylni uy katalogiga ko'chirib saqlash"
       ],
       "answer": 0,
-      "why": "Sudo'siz ochilgan /etc faylini saqlashda E212 chiqadi: `:q!` bilan chiqib, `sudo !!` qiling."
+      "why": "/etc dagi fayl root'ga tegishli, oddiy user unga yoza olmaydi, shuning uchun vim saqlay olmaydi. `:q!` bilan chiqib `sudo !!` qilsangiz, o'sha buyruq root huquqi bilan qayta ochiladi; 777 esa xavfsizlik teshigi.",
+      "example": "$ vim /etc/nginx/nginx.conf\n$ sudo !!\nsudo vim /etc/nginx/nginx.conf"
     },
     {
       "id": "04-25",
@@ -360,7 +384,8 @@
         "Hisob to'g'ri, xato yo'q"
       ],
       "answer": 2,
-      "why": "\"1-read, 2-write, 3-execute\" — eski xato. To'g'risi r=4, w=2, x=1; rw- = 4+2 = 6."
+      "why": "Bitlar ikkining darajalari: r=4, w=2, x=1, shuning uchun har yig'indi yagona: rw- = 6. 1-2-3 bilan r+w = 3 va x = 3 ni ajratib bo'lmasdi.",
+      "example": "r-- = 4\nrw- = 4 + 2 = 6\nr-x = 4 + 1 = 5\nrwx = 4 + 2 + 1 = 7"
     },
     {
       "id": "04-26",
@@ -375,7 +400,8 @@
         "Katalogda `w` yo'q"
       ],
       "answer": 0,
-      "why": "x ruxsatsiz skriptni `./skript.sh` qilsangiz — Permission denied, exit code 126."
+      "why": "Fayl topildi, lekin unda `x` yo'q — exit code 126 aynan shuni bildiradi (topilmaganda 127 bo'lardi). `chmod u+x` dan keyin ishga tushadi.",
+      "example": "$ chmod u+x skript.sh\n$ ./skript.sh\nsalom"
     },
     {
       "id": "04-27",
@@ -385,7 +411,8 @@
       "answers": [
         "chmod u+x deploy.sh"
       ],
-      "why": "`chmod u+x` — egasiga bajarishni qo'shadi, qolganiga tegmaydi."
+      "why": "Simvolik `u+x` faqat egasining x bitini qo'shadi. Octal (masalan, 744) esa hamma 9 bitni qaytadan o'rnatib, group va others'ni ham o'zgartirib yuborishi mumkin.",
+      "example": "$ ls -l deploy.sh\n-rw-rw-r-- 1 ali devops 210 Mar 12 10:00 deploy.sh\n$ chmod u+x deploy.sh && ls -l deploy.sh\n-rwxrw-r-- 1 ali devops 210 Mar 12 10:00 deploy.sh"
     },
     {
       "id": "04-28",
@@ -395,7 +422,8 @@
       "answers": [
         "chmod 600 secret.env"
       ],
-      "why": "Sirlar uchun 600 (rw-------)."
+      "why": "6 = rw- egasiga, 0 guruh va others'ga: faqat egasi o'qiydi va yozadi. 644 bo'lsa, sirni mashinadagi hamma o'qiy olardi.",
+      "example": "$ chmod 600 secret.env\n$ stat -c '%a %A %n' secret.env\n600 -rw------- secret.env"
     },
     {
       "id": "04-29",
@@ -405,7 +433,8 @@
       "answers": [
         "sudo !!"
       ],
-      "why": "`!!` = oldingi buyruq; `sudo !!` uni sudo bilan qayta bajaradi."
+      "why": "Shell `!!` ni oldingi buyruq bilan almashtiradi, `sudo !!` uni root huquqi bilan qayta bajaradi. Ishlatishdan oldin oxirgi buyruq aynan qaysi ekanini tekshiring.",
+      "example": "$ cat /etc/shadow\ncat: /etc/shadow: Permission denied\n$ sudo !!\nsudo cat /etc/shadow\nroot:*:19800:0:99999:7:::"
     },
     {
       "id": "04-30",
@@ -415,7 +444,8 @@
       "answers": [
         "ls -ld /tmp"
       ],
-      "why": "`ls -ld dir` katalogning o'z ruxsatini ko'rsatadi."
+      "why": "`ls -l /tmp` katalog ichidagi fayllarni ko'rsatadi. `-d` katalogning o'zini bitta qator qilib chiqaradi.",
+      "example": "$ ls -ld /etc\ndrwxr-xr-x 120 root root 12288 Mar 12 10:00 /etc"
     },
     {
       "id": "04-31",
@@ -426,7 +456,34 @@
         "stat -c '%a %n' skript.sh",
         "stat -c \"%a %n\" skript.sh"
       ],
-      "why": "`stat -c '%a %n'` ruxsatni octal ko'rinishda chiqaradi."
+      "why": "`-c` chiqish formatini beradi: `%a` — octal ruxsat, `%n` — fayl nomi. `ls -l` esa faqat harfli ko'rinishni ko'rsatadi.",
+      "example": "$ stat -c '%a %n' /etc/passwd /etc/shadow\n644 /etc/passwd\n640 /etc/shadow"
+    },
+    {
+      "id": "04-32",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "skript.sh ruxsatlari `rwxr-xr-x`. Shuni chmod uchun octal raqamda yozing.",
+      "answers": [
+        "755"
+      ],
+      "why": "Har uchlik alohida qo'shiladi: rwx = 4+2+1 = 7, r-x = 4+1 = 5, r-x = 5. Tartib user, group, others — 755.",
+      "example": "$ stat -c '%a %A %n' /usr/bin/ls\n755 -rwxr-xr-x /usr/bin/ls"
+    },
+    {
+      "id": "04-33",
+      "type": "calc",
+      "section": "best-practices",
+      "q": "secret.key ruxsati `rw-rw-rw-` (666). Sir fayli uchun to'g'ri ruxsat qaysi?",
+      "options": [
+        "644",
+        "600",
+        "777",
+        "666"
+      ],
+      "answer": 1,
+      "why": "Sir faqat egasiga kerak: 600 = rw-------, guruh va others hech narsa ko'rmaydi. 644 da hamma o'qiy oladi, 666 va 777 da esa o'zgartira ham oladi.",
+      "example": "$ chmod 600 secret.key\n$ sudo -u www-data cat secret.key\ncat: secret.key: Permission denied"
     }
   ]
 }
