@@ -13,7 +13,8 @@
         "Bash'ni faqat /usr/bin papkasidan ishga tushirishni taqiqlaydi"
       ],
       "answer": 0,
-      "why": "Shebang — 1-qator, faylni qaysi interpretator bajarishini aytadi. `/usr/bin/env bash` da bash PATH'dan topiladi."
+      "why": "Shebang — scriptning 1-qatori: faylni shu qatorda ko'rsatilgan interpretator bajaradi. `/usr/bin/env bash` bash'ni PATH'dan qidiradi. `x` ruxsatini esa faqat `chmod +x` beradi.",
+      "example": "$ head -1 salom.sh\n#!/usr/bin/env bash\n$ which bash\n/usr/bin/bash\n$ ./salom.sh\nSalom, dunyo!"
     },
     {
       "id": "07-02",
@@ -27,7 +28,8 @@
         "export script.sh"
       ],
       "answer": 1,
-      "why": "`bash script.sh` bilan ishga tushirganda `x` ruxsati shart emas. `./script.sh` uchun esa avval `chmod +x` kerak."
+      "why": "`bash script.sh` da faylni bash o'zi o'qiydi, shuning uchun `x` ruxsati kerak emas. `./script.sh` faylni dastur sifatida ochadi va `x` ruxsatisiz `Permission denied` beradi.",
+      "example": "$ ./script.sh\nbash: ./script.sh: Permission denied\n$ bash script.sh\nSalom!"
     },
     {
       "id": "07-03",
@@ -41,7 +43,8 @@
         "Script tugaganda vaqtinchalik fayllarni o'chiradi"
       ],
       "answer": 2,
-      "why": "`-u` — e'lon qilinmagan o'zgaruvchi ishlatilsa xato va to'xtash. Pipe uchun `-o pipefail`, xato buyruq uchun `-e`."
+      "why": "`-u` — e'lon qilinmagan o'zgaruvchi ishlatilsa, bash xato beradi va scriptni to'xtatadi. Xato buyruq uchun `-e`, pipe uchun `-o pipefail` javob beradi.",
+      "example": "$ bash -c 'set -u; echo \"$YOQ\"; echo davom'\nbash: line 1: YOQ: unbound variable"
     },
     {
       "id": "07-04",
@@ -56,7 +59,8 @@
         "1"
       ],
       "answer": 3,
-      "why": "pipefail bilan pipe ichidagi istalgan buyruq xatosi butun pipe xatosi. pipefail'siz faqat oxirgi `true` kodi olinib, 0 chiqardi."
+      "why": "`pipefail` bilan pipe ichidagi istalgan buyruq xatosi butun pipe xatosi bo'ladi: `false` 1 qaytaradi. pipefail'siz faqat oxirgi `true` ning kodi olinib, 0 chiqardi.",
+      "example": "$ bash -c 'cat yoq.txt | wc -l; echo $?'\ncat: yoq.txt: No such file or directory\n0\n0\n$ bash -c 'set -o pipefail; cat yoq.txt | wc -l; echo $?' 2>/dev/null\n0\n1"
     },
     {
       "id": "07-05",
@@ -71,7 +75,8 @@
         "Hech narsa: script 3-qatorda to'xtaydi"
       ],
       "answer": 0,
-      "why": "`&&` zanjirida faqat oxirgi buyruq xatosi scriptni to'xtatadi. `false && echo x` da `echo x` bajarilmaydi, script davom etadi."
+      "why": "`set -e` `&&` zanjirida faqat oxirgi buyruq xatosida to'xtaydi. Bu yerda `false` birinchi turibdi: `echo x` bajarilmaydi, lekin script davom etib `davom` ni chiqaradi.",
+      "example": "$ bash -c 'set -e; ls /yoq && echo topildi; echo davom'\nls: cannot access '/yoq': No such file or directory\ndavom"
     },
     {
       "id": "07-06",
@@ -86,7 +91,8 @@
         "true"
       ],
       "answer": 1,
-      "why": "Zanjirdagi oxirgi buyruq (`false`) xato berdi, shuning uchun `set -e` scriptni to'xtatadi: `true && false` — to'xtaydi."
+      "why": "Zanjirdagi oxirgi buyruq — `false`, u xato qaytardi. `set -e` aynan shu holatda scriptni to'xtatadi, shuning uchun `echo davom` bajarilmaydi.",
+      "example": "$ bash -c 'set -e; cd /tmp && ls /yoq; echo davom'; echo \"kod: $?\"\nls: cannot access '/yoq': No such file or directory\nkod: 2"
     },
     {
       "id": "07-07",
@@ -101,7 +107,8 @@
         "[]"
       ],
       "answer": 2,
-      "why": "`set -u` bilan e'lon qilinmagan o'zgaruvchi xato beradi va script to'xtaydi. `set -u` siz `[]` va `davom` chiqardi."
+      "why": "`set -u` bilan e'lon qilinmagan `$YOQ` xato beradi va script shu joyda to'xtaydi, `davom` chiqmaydi. `set -u` siz bo'sh qiymat qo'yilib, `[]` va `davom` chiqardi.",
+      "example": "$ bash -c 'echo \"[$YOQ]\"; echo davom'\n[]\ndavom\n$ bash -c 'set -u; echo \"$YOQ\"'\nbash: line 1: YOQ: unbound variable"
     },
     {
       "id": "07-08",
@@ -115,7 +122,8 @@
         "O'zgaruvchi bo'sh qolib, buyruq `rm -rf /*` ga aylandi; `set -u` to'xtatgan bo'lardi"
       ],
       "answer": 3,
-      "why": "O'zgaruvchi bo'sh qolgan va buyruq `rm -rf /*` ga aylangan. `set -u` bunday holatda to'xtatgan bo'lardi."
+      "why": "`$STEAMROOT` qiymatsiz qolgani uchun `\"$STEAMROOT/\"*` `/*` ga aylandi va `rm -rf` foydalanuvchi fayllarini o'chirdi. `set -u` bunday o'zgaruvchida scriptni `rm` gacha to'xtatgan bo'lardi.",
+      "example": "$ unset STEAMROOT\n$ echo rm -rf \"$STEAMROOT/\"*\nrm -rf /bin /boot /dev /etc /home ...\n$ set -u; echo \"$STEAMROOT/\"\nbash: STEAMROOT: unbound variable"
     },
     {
       "id": "07-09",
@@ -130,7 +138,8 @@
         "Yozishda oldiga `$` qo'yish kerak: `$ism`"
       ],
       "answer": 0,
-      "why": "O'zgaruvchi yozishda `=` atrofida bo'sh joy bo'lmaydi va `$` ishlatilmaydi. `ism = x` da bash `ism` buyrug'ini qidiradi."
+      "why": "`=` atrofida bo'sh joy bo'lsa bash qatorni buyruq deb o'qiydi: `ism` nomli buyruqni `=` va `Azimjon` argumentlari bilan chaqiradi. To'g'ri yozuv: `ism=\"Azimjon\"`, `$` esa faqat o'qishda.",
+      "example": "$ ism = \"Azimjon\"\nism: command not found\n$ ism=\"Azimjon\"\n$ echo \"$ism\"\nAzimjon"
     },
     {
       "id": "07-10",
@@ -145,7 +154,8 @@
         "bad substitution"
       ],
       "answer": 1,
-      "why": "`'...'` ichida hamma narsa literal, o'zgaruvchi ochilmaydi. `\"...\"` da esa `Azimjon` chiqardi."
+      "why": "Bittalik qo'shtirnoq ichida hech narsa ochilmaydi, `$ism` oddiy matn bo'lib chiqadi. Qiymat kerak bo'lsa ikkitalik qo'shtirnoq: `\"Salom, $ism\"`.",
+      "example": "$ echo '$HOME' \"$HOME\"\n$HOME /root"
     },
     {
       "id": "07-11",
@@ -160,7 +170,8 @@
         "`\"$f\"` qo'shtirnoqsiz yozilishi kerak"
       ],
       "answer": 2,
-      "why": "Buyruq natijasini olish: `n=$(wc -l < \"$f\")`. `${...}` ichiga buyruq yozilsa `bad substitution`."
+      "why": "`${...}` faqat o'zgaruvchi nomi uchun; ichiga buyruq yozilsa bash `bad substitution` beradi. Buyruq natijasi uchun `$(...)`: `n=$(wc -l < \"$f\")`.",
+      "example": "$ f=/etc/passwd\n$ n=$(wc -l < \"$f\")\n$ echo \"$n\"\n32\n$ echo ${wc -l}\nbash: ${wc -l}: bad substitution"
     },
     {
       "id": "07-12",
@@ -175,7 +186,8 @@
         "Qo'shtirnoqsiz `$file` ikki argumentga bo'linadi: `mening` va `hisobotim.pdf`"
       ],
       "answer": 3,
-      "why": "Qo'shtirnoqsiz o'zgaruvchi bo'sh joyda bo'linadi. To'g'ri: `rm \"$file\"`."
+      "why": "Qo'shtirnoqsiz `$file` bo'sh joyda ikkiga bo'linadi va `rm` `mening` hamda `hisobotim.pdf` degan ikki faylni qidiradi. `rm \"$file\"` qiymatni bitta argument qilib beradi.",
+      "example": "$ f=\"mening hisobotim.pdf\"\n$ ls $f\nls: cannot access 'mening': No such file or directory\nls: cannot access 'hisobotim.pdf': No such file or directory\n$ cat \"$f\"\nhisobot matni"
     },
     {
       "id": "07-13",
@@ -190,7 +202,8 @@
         "unbound variable xatosi"
       ],
       "answer": 0,
-      "why": "`${1:-dunyo}` — 1-argument, berilmasa `dunyo`. Shuning uchun `Salom, dunyo!` chiqadi."
+      "why": "`${1:-dunyo}` 1-argumentni oladi, u berilmasa yoki bo'sh bo'lsa `dunyo` ni qo'yadi. Shuning uchun `set -u` ham xato bermaydi va `Salom, dunyo!` chiqadi.",
+      "example": "$ ./salom.sh Azimjon\nSalom, Azimjon!\n$ ./salom.sh \"\"\nSalom, dunyo!"
     },
     {
       "id": "07-14",
@@ -204,7 +217,8 @@
         "Oxirgi buyruqning exit kodini"
       ],
       "answer": 1,
-      "why": "`\"$@\"` — hamma argumentlar, har biri alohida. `$1` — birinchisi, `$?` — exit kod."
+      "why": "`\"$@\"` hamma argumentlarni beradi va har birini alohida saqlaydi, bo'sh joyli argument ham bo'linmaydi. `$1` — faqat birinchisi, `$?` — exit kod.",
+      "example": "$ cat args.sh\nfor a in \"$@\"; do echo \"[$a]\"; done\n$ bash args.sh \"a b\" c\n[a b]\n[c]"
     },
     {
       "id": "07-15",
@@ -219,7 +233,8 @@
         "0"
       ],
       "answer": 2,
-      "why": "`$?` — oxirgi buyruqning exit kodi; 127 = command not found. 130 esa Ctrl+C."
+      "why": "`$?` oxirgi buyruqning exit kodini saqlaydi. Shell buyruqni PATH'dan topa olmasa 127 qaytaradi; 1 — umumiy xato, 130 — Ctrl+C.",
+      "example": "$ ls /tmp > /dev/null; echo $?\n0\n$ tsxt; echo $?\nbash: tsxt: command not found\n127"
     },
     {
       "id": "07-16",
@@ -234,7 +249,8 @@
         "`[ ]` ichida `>` solishtirish emas, redirect; `-gt` kerak"
       ],
       "answer": 3,
-      "why": "Sonlar `[ \"$a\" -gt 5 ]` bilan solishtiriladi. `[ ]` ichida `>` — redirect."
+      "why": "`[ ]` ichida `>` redirect bo'lib qoladi: `5` degan fayl yaratiladi va shart deyarli doim to'g'ri chiqadi. Sonlar uchun `-gt`: `[ \"$a\" -gt 5 ]`.",
+      "example": "$ a=3\n$ [ \"$a\" > 5 ] && echo katta; ls 5\nkatta\n5\n$ [ \"$a\" -gt 5 ] && echo katta || echo kichik\nkichik"
     },
     {
       "id": "07-17",
@@ -249,7 +265,8 @@
         "/usr/local/bin/date.txt"
       ],
       "answer": 0,
-      "why": "Scriptdagi nisbiy yo'l joriy papkaga (pwd) nisbatan, script turgan papkaga emas. Shuning uchun fayl /tmp da paydo bo'ladi."
+      "why": "Nisbiy yo'l joriy papkaga (pwd) nisbatan ochiladi, script turgan papkaga emas. `cd /tmp` dan keyin pwd = `/tmp`, shuning uchun fayl `/tmp/date.txt` bo'ladi.",
+      "example": "$ cat /root/joy.sh\npwd > joy.txt\n$ cd /tmp && bash /root/joy.sh\n$ cat /tmp/joy.txt\n/tmp"
     },
     {
       "id": "07-18",
@@ -264,7 +281,8 @@
         "Faqat Ctrl+C bosilganda chiqadi"
       ],
       "answer": 1,
-      "why": "`trap 'buyruq' EXIT` — script qanday tugasa ham, xato bilan ham, oxirida bajariladi (`finally` ga o'xshash)."
+      "why": "`trap '...' EXIT` script qanday tugasa ham bajariladi: oddiy tugashda ham, `set -e` xato tufayli to'xtatganda ham. Shuning uchun `false` dan keyin ham `tozalandi: ...` chiqadi.",
+      "example": "$ bash -c 'set -e; trap \"echo tozalandi\" EXIT; false; echo davom'\ntozalandi\n$ echo $?\n1"
     },
     {
       "id": "07-19",
@@ -278,7 +296,8 @@
         "Ikkalasi ketma-ket ishga tushadi"
       ],
       "answer": 2,
-      "why": "Shell PATH papkalarini chapdan o'ngga tekshiradi, birinchi topilgan fayl ishlaydi."
+      "why": "Shell PATH papkalarini chapdan o'ngga tekshiradi va birinchi topilgan faylni ishga tushiradi, qolganlariga qaramaydi.",
+      "example": "$ echo $PATH\n/usr/local/bin:/usr/bin:/bin\n$ which -a python3\n/usr/local/bin/python3\n/usr/bin/python3"
     },
     {
       "id": "07-20",
@@ -293,7 +312,8 @@
         "[][2]"
       ],
       "answer": 3,
-      "why": "`export` o'zgaruvchini child process'larga o'tadigan qiladi. Exportsiz `X` faqat shu shell'da qoladi."
+      "why": "Child process (`bash -c`) faqat export qilingan o'zgaruvchilarni oladi. `Y` export qilingan — `2` ko'rinadi; `X` exportsiz, faqat joriy shell'da qolgan — bo'sh.",
+      "example": "$ X=1; export Y=2\n$ env | grep -E '^(X|Y)='\nY=2\n$ export X\n$ bash -c 'echo \"$X\"'\n1"
     },
     {
       "id": "07-21",
@@ -308,7 +328,8 @@
         "PATH faqat `~/.bashrc` ichida o'zgartiriladi"
       ],
       "answer": 0,
-      "why": "Eski qiymat saqlanmagan. To'g'ri: `export PATH=\"$PATH:/root\"`. Yangi terminal ochilsa tiklanadi."
+      "why": "`export PATH=/root` eski qiymatni butunlay almashtiradi: shell endi faqat `/root` ichidan qidiradi va `/usr/bin/ls` topilmaydi. Eski qiymatni saqlash kerak: `export PATH=\"$PATH:/root\"`.",
+      "example": "$ echo $PATH\n/usr/local/bin:/usr/bin:/bin\n$ export PATH=\"$PATH:/root\"\n$ echo $PATH\n/usr/local/bin:/usr/bin:/bin:/root"
     },
     {
       "id": "07-22",
@@ -323,7 +344,8 @@
         "Fayl nomi `./date.sh` ko'rinishida berilishi kerak"
       ],
       "answer": 1,
-      "why": "`export` o'zgaruvchini child'larga o'tkazadi; fayl nomi o'zgaruvchi emas, shuning uchun `not a valid identifier`."
+      "why": "`export` o'zgaruvchi nomini kutadi; nomda nuqta bo'lishi mumkin emas, shuning uchun `not a valid identifier`. Scriptni nomi bilan chaqirish uchun uning papkasini PATH'ga qo'shing.",
+      "example": "$ export my-var=1\nbash: export: `my-var=1': not a valid identifier\n$ export PATH=\"$PATH:/root\"\n$ which date.sh\n/root/date.sh"
     },
     {
       "id": "07-23",
@@ -338,7 +360,8 @@
         "`.bashrc` ga avval `chmod +x` berish kerak"
       ],
       "answer": 2,
-      "why": "`bash ~/.bashrc` child shell'da ishlaydi, sizning shell'ga ta'sir qilmaydi. `source` yoki `.` joriy shell'da bajaradi."
+      "why": "`bash ~/.bashrc` faylni yangi child shell'da bajaradi; alias o'sha child'da paydo bo'lib, u bilan birga yo'qoladi. `source ~/.bashrc` (yoki `. ~/.bashrc`) faylni joriy shell'da bajaradi.",
+      "example": "$ echo \"alias ll='ls -l'\" >> ~/.bashrc\n$ ll\nll: command not found\n$ source ~/.bashrc\n$ type ll\nll is aliased to `ls -l'"
     },
     {
       "id": "07-24",
@@ -352,7 +375,8 @@
         "Kutishsiz sikl diskni va CPU'ni tez to'ldiradi"
       ],
       "answer": 3,
-      "why": "Best practice: sikl ichida faylga yozsang `sleep` qo'y, kutishsiz sikl diskni va CPU'ni tez to'ldiradi."
+      "why": "Kutishsiz sikl soniyasiga minglab marta aylanadi: fayl tez kattalashib diskni to'ldiradi va CPU band bo'ladi. `sleep 1` har aylanishni sekinlashtiradi.",
+      "example": "$ for i in {1..3}; do date >> date.txt; sleep 1; done\n$ cat date.txt\nMon Dec 14 10:00:01 UTC 2026\nMon Dec 14 10:00:02 UTC 2026\nMon Dec 14 10:00:03 UTC 2026"
     },
     {
       "id": "07-25",
@@ -366,7 +390,8 @@
         "Faqat birinchi 10 qatorni o'qiydi"
       ],
       "answer": 0,
-      "why": "Cheat-sheet: `xargs -P N` — N tadan parallel bajarish."
+      "why": "`-P 10` xargs'ga bir vaqtda 10 tagacha buyruq ishga tushirishni aytadi, `-n 1` esa har buyruqqa bitta server beradi. Ketma-ket 100 soniya ketadigan ish taxminan 10 soniyada tugaydi.",
+      "example": "$ cat servers.txt\n10.0.0.1\n10.0.0.2\n$ xargs -P 2 -n 1 echo tekshir < servers.txt\ntekshir 10.0.0.1\ntekshir 10.0.0.2"
     },
     {
       "id": "07-26",
@@ -377,7 +402,8 @@
         "chmod +x salom.sh",
         "chmod +x ./salom.sh"
       ],
-      "why": "`chmod +x` faylni bajariladigan qiladi, keyin `./salom.sh` bilan ishga tushadi."
+      "why": "`chmod +x` faylga bajarish (`x`) ruxsatini beradi. Shundan keyin uni `./salom.sh` deb ishga tushirish mumkin.",
+      "example": "$ ls -l salom.sh\n-rw-r--r-- 1 ali ali 52 Dec 16 10:00 salom.sh\n$ chmod +x salom.sh\n$ ls -l salom.sh\n-rwxr-xr-x 1 ali ali 52 Dec 16 10:00 salom.sh"
     },
     {
       "id": "07-27",
@@ -388,7 +414,8 @@
         "source ~/.bashrc",
         ". ~/.bashrc"
       ],
-      "why": "`source` yoki `.` faylni joriy shell'da bajaradi, o'zgarishlar shu terminalda kuchga kiradi."
+      "why": "`source` (yoki `.`) faylni joriy shell'da bajaradi, shuning uchun yangi `export` va `alias` shu terminalda darhol ishlaydi. `bash ~/.bashrc` esa child shell'da ishlab, natijani yo'qotadi.",
+      "example": "$ echo 'export EDITOR=vim' >> ~/.bashrc\n$ echo \"[$EDITOR]\"\n[]\n$ source ~/.bashrc\n$ echo \"[$EDITOR]\"\n[vim]"
     },
     {
       "id": "07-28",
@@ -398,7 +425,8 @@
       "answers": [
         "which ls"
       ],
-      "why": "`which ls` qaysi fayl ishga tushishini ko'rsatadi, masalan `/usr/bin/ls`."
+      "why": "`which` PATH'ni chapdan o'ngga ko'rib, birinchi topilgan faylning to'liq yo'lini chiqaradi. Aynan shu fayl buyruq nomi yozilganda ishga tushadi.",
+      "example": "$ which ls bash\n/usr/bin/ls\n/usr/bin/bash"
     },
     {
       "id": "07-29",
@@ -409,7 +437,108 @@
         "echo $PATH",
         "echo \"$PATH\""
       ],
-      "why": "PATH — `:` bilan ajratilgan papkalar ro'yxati; `echo $PATH` uni ko'rsatadi."
+      "why": "PATH — buyruq qidiriladigan papkalar ro'yxati, `:` bilan ajratilgan. `echo $PATH` uni bir qatorda ko'rsatadi.",
+      "example": "$ echo \"$PATH\" | tr ':' '\\n'\n/usr/local/sbin\n/usr/local/bin\n/usr/sbin\n/usr/bin"
+    },
+    {
+      "id": "07-30",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Qaysi qator bash'da o'zgaruvchini to'g'ri e'lon qiladi?",
+      "options": [
+        "ISM = \"Ali\"",
+        "ISM=\"Ali\"",
+        "$ISM=\"Ali\"",
+        "set ISM=\"Ali\""
+      ],
+      "answer": 1,
+      "why": "Yozishda `$` qo'yilmaydi va `=` atrofida bo'sh joy bo'lmaydi: `ISM=\"Ali\"`. `ISM = \"Ali\"` da bash `ISM` buyrug'ini qidiradi, `$` esa faqat qiymatni o'qishda kerak.",
+      "example": "$ ISM=\"Ali\"\n$ echo \"Salom, $ISM\"\nSalom, Ali\n$ $ISM=\"Vali\"\nAli=Vali: command not found"
+    },
+    {
+      "id": "07-31",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "Oxirgi buyruqning exit kodi qaysi maxsus o'zgaruvchida saqlanadi?",
+      "answers": [
+        "$?"
+      ],
+      "why": "`$?` har buyruqdan keyin yangilanadi: 0 — muvaffaqiyat, 1–255 — xato. Shuning uchun uni kerakli buyruqdan darhol keyin o'qish kerak.",
+      "example": "$ grep -q root /etc/passwd; echo $?\n0\n$ grep -q yoq /etc/passwd; echo $?\n1"
+    },
+    {
+      "id": "07-32",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Script ichida buyruq natijasini o'zgaruvchiga olishning to'g'ri usuli qaysi?",
+      "options": [
+        "SANA=\"date +%F\"",
+        "SANA=$(date +%F)",
+        "SANA=${date +%F}",
+        "SANA=<date +%F>"
+      ],
+      "answer": 1,
+      "why": "`$(...)` ichidagi buyruq bajariladi va uning chiqishi o'zgaruvchiga yoziladi. `\"date +%F\"` faqat matnni saqlaydi, `${...}` esa faqat o'zgaruvchi uchun — buyruq yozilsa `bad substitution`.",
+      "example": "$ today=$(date +%F)\n$ echo \"backup-$today.tar.gz\"\nbackup-2026-12-16.tar.gz\n$ s=\"date +%F\"; echo \"$s\"\ndate +%F"
+    },
+    {
+      "id": "07-33",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Sonlarni solishtirish: `[ 7 ___ 5 ]` — \"katta\" uchun nima yoziladi?",
+      "options": [
+        ">",
+        "-gt",
+        "-lt",
+        "gt"
+      ],
+      "answer": 1,
+      "why": "`[ ]` ichida sonlar harfli operatorlar bilan solishtiriladi: `-gt` = greater than. `>` bu yerda redirect bo'lib, `5` nomli fayl yaratadi; `-lt` esa \"kichik\".",
+      "example": "$ [ 7 -gt 5 ]; echo $?\n0\n$ [ 3 -gt 5 ]; echo $?\n1"
+    },
+    {
+      "id": "07-34",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`set -e` scriptni har qanday xatoda, jumladan `if` shartidagi buyruq va pipe ichidagi xatoda ham to'xtatadi.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "Noto'g'ri. `set -e` `if`/`while` shartidagi buyruqlarda ishlamaydi, pipe'da esa default'da faqat oxirgi buyruq kodi hisoblanadi. Shuning uchun `set -e` yoniga `-o pipefail` qo'shiladi.",
+      "example": "$ bash -c 'set -e; if grep -q x /yoq; then :; fi; echo davom'\ngrep: /yoq: No such file or directory\ndavom\n$ bash -c 'set -e; false | true; echo davom'\ndavom"
+    },
+    {
+      "id": "07-35",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Mustahkam script boshi qatorlarga bo'lingan. Qaysi tartib to'g'ri?",
+      "code": "A) trap 'rm -rf \"$tmp\"' EXIT\nB) #!/usr/bin/env bash\nC) asosiy ish...\nD) set -euo pipefail\nE) tmp=\"$(mktemp -d)\"",
+      "options": [
+        "D, B, E, A, C",
+        "B, D, E, C, A",
+        "B, D, E, A, C",
+        "B, E, A, D, C"
+      ],
+      "answer": 2,
+      "why": "Shebang faqat 1-qatorda ishlaydi, `set -euo pipefail` keyingi har qatorni himoya qilishi uchun darhol undan keyin keladi. `trap` asosiy ishdan oldin qo'yiladi — aks holda ish o'rtasidagi xatoda vaqtinchalik papka tozalanmay qoladi.",
+      "example": "$ ./backup.sh\n./backup.sh: line 6: /yoq/a.txt: No such file or directory\n$ ls -d /tmp/tmp.*\nls: cannot access '/tmp/tmp.*': No such file or directory"
+    },
+    {
+      "id": "07-36",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Scriptga argumentlar berildi: `./s.sh \"a b\" c`. Qaysi sikl ularni buzmasdan (2 ta argument) aylanib chiqadi?",
+      "options": [
+        "for a in $*",
+        "for a in $@",
+        "for a in \"$@\"",
+        "for a in \"$*\""
+      ],
+      "answer": 2,
+      "why": "Faqat `\"$@\"` har argumentni alohida va o'zgarmagan holda beradi: `a b` va `c`. Qo'shtirnoqsiz `$@`/`$*` `a b` ni bo'sh joyda bo'lib 3 ta qiladi, `\"$*\"` esa hammasini bitta satrga yopishtiradi.",
+      "example": "$ cat s.sh\nfor a in $@; do echo \"[$a]\"; done\n$ ./s.sh \"a b\" c\n[a]\n[b]\n[c]"
     }
   ]
 }

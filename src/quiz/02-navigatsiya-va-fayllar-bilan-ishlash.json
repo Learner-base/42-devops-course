@@ -13,7 +13,8 @@
         "./reja.txt"
       ],
       "answer": 0,
-      "why": "Mutlaq yo'l `/` dan boshlanadi; nisbiy yo'l joriy katalogdan hisoblanadi."
+      "why": "Mutlaq yo'l `/` dan boshlanadi va qayerda turganingizdan qat'i nazar bitta joyni bildiradi. Qolganlari joriy katalogdan hisoblanadigan nisbiy yo'llar.",
+      "example": "$ cd /tmp\n$ ls /home/talaba/hujjatlar\nreja.txt\n$ ls hujjatlar\nls: cannot access 'hujjatlar': No such file or directory"
     },
     {
       "id": "02-02",
@@ -27,7 +28,8 @@
         "Oldingi katalog"
       ],
       "answer": 2,
-      "why": "Maxsus nomlar: `.` joriy, `..` ota katalog, `~` home, `cd -` oldingi katalog."
+      "why": "`..` — bir daraja yuqoridagi ota katalog. Joriy katalog `.`, home `~`, oldingi katalog esa `cd -` bilan.",
+      "example": "$ pwd\n/home/talaba/hujjatlar\n$ cd .. && pwd\n/home/talaba"
     },
     {
       "id": "02-03",
@@ -41,7 +43,8 @@
         "U kernel'ning virtual fayli"
       ],
       "answer": 1,
-      "why": "Nomi `.` bilan boshlangan fayl yashirin. Bu xavfsizlik emas, tartib uchun konvensiya."
+      "why": "Nomi `.` bilan boshlangan fayl oddiy `ls` da ko'rinmaydi, xolos. Bu himoya emas: `ls -A` bilan hamma ko'radi, ruxsatlar esa odatdagidek ishlaydi.",
+      "example": "$ ls\nhujjatlar\n$ ls -A\n.bashrc  .ssh  hujjatlar"
     },
     {
       "id": "02-04",
@@ -55,7 +58,8 @@
         "Nusxalanadi, keyin asli o'chiriladi"
       ],
       "answer": 3,
-      "why": "Boshqa diskka `mv` nusxalaydi, keyin aslini o'chiradi — sekin, hajmga bog'liq."
+      "why": "Boshqa diskka inode'ni ko'chirib bo'lmaydi, shuning uchun `mv` ma'lumotni nusxalaydi, keyin aslini o'chiradi. Bir FS ichida esa faqat nom o'zgaradi va bir zumda bo'ladi.",
+      "example": "$ time mv kino.mkv arxiv/\nreal    0m0.004s\n$ time mv arxiv/kino.mkv /mnt/usb/\nreal    0m41.870s"
     },
     {
       "id": "02-05",
@@ -69,7 +73,8 @@
         "Yangi inode, ikki mustaqil fayl"
       ],
       "answer": 3,
-      "why": "`cp` yangi inode yaratadi va ma'lumotni nusxalaydi: ikki mustaqil fayl."
+      "why": "`cp` yangi inode yaratib, ma'lumotni unga nusxalaydi. Natijada ikki mustaqil fayl: birini o'zgartirish ikkinchisiga ta'sir qilmaydi (hardlink'dan farqi shu).",
+      "example": "$ cp a b\n$ ls -i a b\n1048601 a  1048655 b\n$ echo \"o'zgardi\" >> b && cat a\nsalom"
     },
     {
       "id": "02-06",
@@ -83,7 +88,8 @@
         "Change"
       ],
       "answer": 1,
-      "why": "`touch` Access va Modify'ni yangilaydi, ular bilan Change ham yangilanadi; Birth o'zgarmaydi."
+      "why": "`touch` Access va Modify'ni hozirgi vaqtga qo'yadi, bu metadata o'zgarishi bo'lgani uchun Change ham yangilanadi. Birth — yaratilgan vaqt, fayl qayta yaratilmaydi.",
+      "example": "$ stat -c '%y | %w' reja.txt\n2026-10-09 10:12:00.000000000 +0500 | 2026-10-09 10:12:00.000000000 +0500\n$ touch reja.txt\n$ stat -c '%y | %w' reja.txt\n2026-10-09 11:30:00.000000000 +0500 | 2026-10-09 10:12:00.000000000 +0500"
     },
     {
       "id": "02-07",
@@ -97,7 +103,8 @@
         "Fayl yaratilgan vaqt"
       ],
       "answer": 2,
-      "why": "Access — o'qilgan, Modify — mazmun o'zgargan, Change — metadata o'zgargan, Birth — yaratilgan."
+      "why": "Change — metadata (ruxsat, egasi, link soni) o'zgargan vaqt. Mazmun o'zgarishi Modify'da ko'rinadi, shuning uchun ularni chalkashtirmang.",
+      "example": "$ chmod 600 reja.txt\n$ stat reja.txt | grep -E 'Modify|Change'\nModify: 2026-10-09 10:12:00.000000000 +0500\nChange: 2026-10-09 11:05:42.000000000 +0500"
     },
     {
       "id": "02-08",
@@ -111,7 +118,8 @@
         "`ls` skript ichida umuman ishlamaydi"
       ],
       "answer": 0,
-      "why": "`ls` odamlar uchun, bitta darajani ko'rsatadi; skriptda va rekursiv qidiruvda `find` ishlating."
+      "why": "`ls` odam o'qishi uchun bitta darajani chiqaradi. `find` barcha ichki papkalarga kiradi va har natijani alohida qatorda yo'li bilan beradi — skriptga qulay.",
+      "example": "$ ls hujjatlar\neski  reja.txt\n$ find hujjatlar -type f\nhujjatlar/reja.txt\nhujjatlar/eski/2025.txt"
     },
     {
       "id": "02-09",
@@ -125,7 +133,8 @@
         "Ruxsat va vaqtlarni saqlaydi"
       ],
       "answer": 0,
-      "why": "`-n` — ustiga yozmaydi, `-i` — so'raydi."
+      "why": "`-n` (no-clobber) — manzil fayl mavjud bo'lsa unga tegmaydi. So'rash `-i`, rekursiv `-r`, atributlarni saqlash `-a`.",
+      "example": "$ cat b.txt\neski mazmun\n$ cp -n a.txt b.txt\n$ cat b.txt\neski mazmun"
     },
     {
       "id": "02-10",
@@ -139,7 +148,8 @@
         "Savatga (Trash) ko'chirish"
       ],
       "answer": 2,
-      "why": "`-r` — rekursiv, `-rf` — rekursiv + so'ramasdan, xatosiz."
+      "why": "`-r` katalogni ichidagilari bilan rekursiv o'chiradi, `-f` hech narsa so'ramaydi va yo'q fayl uchun xato chiqarmaydi. Trash yo'q — qaytarib bo'lmaydi.",
+      "example": "$ rm -r eski/\nrm: remove write-protected regular file 'eski/x.txt'? n\n$ rm -rf eski/\n$ ls eski\nls: cannot access 'eski': No such file or directory"
     },
     {
       "id": "02-11",
@@ -153,7 +163,8 @@
         "Barcha ichki papkalar daraxti"
       ],
       "answer": 1,
-      "why": "`-l` uzun ro'yxat, `-h` hajmni K/M/G da, `-S` hajm bo'yicha tartiblaydi."
+      "why": "`-l` uzun ro'yxat, `-h` hajmni K/M/G da, `-S` kattadan kichikka tartiblaydi. Faqat bitta darajani ko'rsatadi va `.log` bo'yicha filtrlamaydi.",
+      "example": "$ ls -lhS /var/log | head -3\ntotal 5.2M\n-rw-r----- 1 syslog adm 3.1M Oct  9 10:12 syslog\n-rw-r----- 1 syslog adm 1.4M Oct  9 10:10 auth.log"
     },
     {
       "id": "02-12",
@@ -167,7 +178,8 @@
         "`rsync` — faqat o'zgarganini ko'chiradi"
       ],
       "answer": 3,
-      "why": "Zaxira uchun `cp -a`; katta va masofaviy nusxalar uchun `rsync` (faqat o'zgarganini ko'chiradi)."
+      "why": "`rsync` manba va manzilni solishtirib, faqat o'zgargan fayllarni yuboradi. Katta yoki tarmoq orqali nusxada bu vaqt va trafikni tejaydi.",
+      "example": "$ rsync -av hujjatlar/ backup:/srv/zaxira/\nsending incremental file list\nreja.txt\nsent 1,402 bytes  received 35 bytes  2,874.00 bytes/sec"
     },
     {
       "id": "02-13",
@@ -181,7 +193,8 @@
         "`mkdir -p ~/.trash && mv fayl ~/.trash/`"
       ],
       "answer": 3,
-      "why": "`rm` da Trash va Ctrl+Z yo'q; o'rniga `~/.trash` ga `mv` qiling."
+      "why": "`rm` da Trash ham, Ctrl+Z ham yo'q. O'zingizning `~/.trash` papkangizga `mv` qilsangiz, fikr o'zgarganda faylni qaytarib olasiz.",
+      "example": "$ mkdir -p ~/.trash && mv eski.txt ~/.trash/\n$ mv ~/.trash/eski.txt .\n$ ls eski.txt\neski.txt"
     },
     {
       "id": "02-14",
@@ -196,7 +209,8 @@
         "Bitta fayl va bitta katalog"
       ],
       "answer": 1,
-      "why": "Linux katta-kichik harfni farqlaydi: `Reja.txt` va `reja.txt` — ikki fayl."
+      "why": "Linux nomlarda katta-kichik harfni farqlaydi, shuning uchun `Reja.txt` va `reja.txt` — ikki alohida fayl.",
+      "example": "$ ls\nReja.txt  reja.txt\n$ cat REJA.txt\ncat: REJA.txt: No such file or directory"
     },
     {
       "id": "02-15",
@@ -211,7 +225,8 @@
         "Qurilma, guruhi talaba"
       ],
       "answer": 2,
-      "why": "Birinchi belgi tur: `d` — katalog. Keyin ruxsatlar, link soni, egasi, guruh, hajm, vaqt."
+      "why": "Birinchi belgi `d` — katalog. Keyin ruxsatlar, link soni (2), egasi (talaba), guruh (talaba), hajm va vaqt keladi. 4096 — katalog yozuvi hajmi, fayl hajmi emas.",
+      "example": "$ ls -ld /etc /etc/hostname\ndrwxr-xr-x 140 root root 12288 Oct  9 10:10 /etc\n-rw-r--r--   1 root root     5 Oct  9 10:10 /etc/hostname"
     },
     {
       "id": "02-16",
@@ -226,7 +241,8 @@
         "Character qurilma"
       ],
       "answer": 0,
-      "why": "Tur: `-` oddiy fayl, `d` katalog, `l` symlink, `c`/`b` qurilma."
+      "why": "Birinchi belgi `l` — symlink, `havola -> reja.txt` esa u qaysi nomga ishora qilishini ko'rsatadi.",
+      "example": "$ readlink havola\nreja.txt\n$ stat -c '%F' havola\nsymbolic link"
     },
     {
       "id": "02-17",
@@ -241,7 +257,8 @@
         ".env"
       ],
       "answer": 0,
-      "why": "`*` istalgan belgilarga mos keladi, lekin `.` bilan boshlanmaganlarga."
+      "why": "`*` nomi `.` bilan boshlanadigan fayllarni olmaydi, shuning uchun `.env` chiqmaydi. `echo` esa shell kengaytirgan nomlarni shunchaki chiqaradi.",
+      "example": "$ rm *\n$ ls -A\n.env"
     },
     {
       "id": "02-18",
@@ -256,7 +273,8 @@
         "a?.txt"
       ],
       "answer": 2,
-      "why": "`?` aynan bitta belgiga mos keladi, shuning uchun faqat `a1.txt`."
+      "why": "`?` aynan bitta belgiga mos keladi. `a12.txt` da `a` dan keyin ikki belgi, `b1.txt` esa `a` bilan boshlanmaydi — faqat `a1.txt` qoladi.",
+      "example": "$ echo a??.txt\na12.txt\n$ echo ?1.txt\na1.txt b1.txt"
     },
     {
       "id": "02-19",
@@ -271,7 +289,8 @@
         "*.jpg"
       ],
       "answer": 1,
-      "why": "Glob katta-kichik harfga sezgir: `*.jpg` `.JPG` ni olmaydi; ikkalasi uchun `*.[jJ][pP][gG]`."
+      "why": "Glob katta-kichik harfga sezgir: `*.jpg` faqat kichik `.jpg` ni oladi. Ikkalasini olish uchun har harfni `[jJ]` kabi yozing.",
+      "example": "$ echo *.[jJ][pP][gG]\nfoto.jpg rasm.JPG"
     },
     {
       "id": "02-20",
@@ -286,7 +305,8 @@
         "docs  src  tests"
       ],
       "answer": 3,
-      "why": "Brace expansion uchta yo'l hosil qiladi, `mkdir -p` esa oraliq `loyiha` katalogini ham yaratadi."
+      "why": "Shell `loyiha/{src,tests,docs}` ni uchta yo'lga aylantiradi, `-p` esa yo'q `loyiha` ni ham yaratadi. `ls` nomlarni alifbo tartibida chiqaradi.",
+      "example": "$ echo loyiha/{src,tests,docs}\nloyiha/src loyiha/tests loyiha/docs"
     },
     {
       "id": "02-21",
@@ -301,7 +321,8 @@
         "Joriy katalog protsess xossasi; skriptdagi `cd` terminalga ta'sir qilmaydi"
       ],
       "answer": 3,
-      "why": "Joriy katalog protsessning xossasi; boshqa dastur shell'ning katalogini o'zgartira olmaydi."
+      "why": "`bash bor.sh` alohida child protsess ochadi va `cd` o'sha protsessning katalogini o'zgartiradi. Skript tugagach u yo'qoladi, terminal (ota shell) joyida qoladi.",
+      "example": "$ bash -c 'cd /var/log; pwd'\n/var/log\n$ pwd\n/home/talaba"
     },
     {
       "id": "02-22",
@@ -316,7 +337,8 @@
         "Linux nomlarda bo'sh joyni qo'llamaydi"
       ],
       "answer": 1,
-      "why": "Bo'sh joyli nomni qo'shtirnoqda yoki `\\ ` bilan yozing: `touch \"mening hisobotim.pdf\"`."
+      "why": "Shell argumentlarni bo'sh joy bo'yicha ajratadi, shuning uchun `touch` ikki nom oldi. Nomni qo'shtirnoqqa oling yoki bo'sh joyni `\\ ` bilan yozing.",
+      "example": "$ touch \"mening hisobotim.pdf\"\n$ ls\n'mening hisobotim.pdf'"
     },
     {
       "id": "02-23",
@@ -331,7 +353,8 @@
         "`mv` faylni yashirin qilib qo'ydi"
       ],
       "answer": 2,
-      "why": "`mv fayl papka` da papka yo'q bo'lsa, fayl qayta nomlanadi. `loyihalar/` deb yozilsa xato beradi."
+      "why": "`loyihalar` papkasi yo'q edi, shuning uchun `mv` buni yangi nom deb tushunib, faylni qayta nomladi. Oxiriga `/` qo'ysangiz, papka yo'qligida xato beradi.",
+      "example": "$ mv reja.txt loyihalar/\nmv: cannot move 'reja.txt' to 'loyihalar/': Not a directory\n$ mkdir loyihalar && mv reja.txt loyihalar/\n$ ls loyihalar\nreja.txt"
     },
     {
       "id": "02-24",
@@ -346,7 +369,8 @@
         "rm -rf $DIR/*"
       ],
       "answer": 0,
-      "why": "`\"${DIR:?}\"` — o'zgaruvchi bo'sh bo'lsa xato berib to'xtaydi. GNU `rm` faqat `/` ning o'zini himoya qiladi, `/*` ni emas."
+      "why": "`${DIR:?}` o'zgaruvchi bo'sh yoki yo'q bo'lsa buyruqni bajarmasdan xato bilan to'xtatadi. `sudo` yoki `-f` ni olib tashlash bo'sh `DIR` muammosini hal qilmaydi.",
+      "example": "$ DIR=\"\"\n$ rm -rf \"${DIR:?}\"/*\nbash: DIR: parameter null or not set"
     },
     {
       "id": "02-25",
@@ -361,7 +385,8 @@
         "`cp` avtomatik zaxira nusxa oldi"
       ],
       "answer": 0,
-      "why": "`cp` va `mv` mavjud faylning ustiga so'ramasdan yozadi; `-n` yozmaydi, `-i` so'raydi."
+      "why": "`cp` mavjud faylning ustiga ogohlantirmasdan yozadi, eski mazmun yo'qoladi. `-i` oldin so'raydi, `-n` umuman ustiga yozmaydi.",
+      "example": "$ cp -i yangi.txt muhim.txt\ncp: overwrite 'muhim.txt'? n\n$ cat muhim.txt\neski muhim mazmun"
     },
     {
       "id": "02-26",
@@ -376,7 +401,8 @@
         "`ls` faqat joriy katalogni ko'radi"
       ],
       "answer": 2,
-      "why": "Nisbiy va mutlaq yo'lni chalkashtirmang: `hujjatlar/` joriy katalogdan, `/hujjatlar` ildizdan."
+      "why": "`/hujjatlar` `/` dan boshlangani uchun ildizdan qidiriladi, u yerda bunday papka yo'q. Joriy katalogdagi papka uchun nisbiy `hujjatlar/` yoki to'liq `/home/talaba/hujjatlar` kerak.",
+      "example": "$ ls hujjatlar/\nreja.txt\n$ ls /home/talaba/hujjatlar\nreja.txt"
     },
     {
       "id": "02-27",
@@ -391,7 +417,8 @@
         "Katalogni faqat root o'chira oladi"
       ],
       "answer": 1,
-      "why": "`rmdir` faqat bo'sh katalogni o'chiradi — qolib ketgan fayl bo'lsa xato beradi (yaxshi himoya)."
+      "why": "`rmdir` faqat bo'sh katalogni o'chiradi, ichida `qolgan.zip` bor. Bu himoya: avval qolgan faylni ko'chiring yoki o'chiring.",
+      "example": "$ rm ~/yuklamalar/qolgan.zip\n$ rmdir ~/yuklamalar\n$ ls ~/yuklamalar\nls: cannot access '/home/talaba/yuklamalar': No such file or directory"
     },
     {
       "id": "02-28",
@@ -404,7 +431,8 @@
         "find /var/log -name \"*.log\" -type f",
         "find /var/log -name '*.log' -type f"
       ],
-      "why": "`find DIR -type f` barcha darajadagi fayllarni topadi, `-name` nom bo'yicha filtrlaydi."
+      "why": "`find` barcha ichki papkalarni ko'radi: `-type f` faqat fayllarni qoldiradi, `-name \"*.log\"` nom bo'yicha filtrlaydi. Naqsh qo'shtirnoqda, aks holda shell uni oldindan kengaytiradi.",
+      "example": "$ find /var/log -type f -name \"*.log\"\n/var/log/nginx/access.log\n/var/log/nginx/error.log\n/var/log/dpkg.log"
     },
     {
       "id": "02-29",
@@ -416,7 +444,8 @@
         "mkdir -p loyiha/{src,docs,tests}",
         "mkdir -p loyiha/{docs,src,tests}"
       ],
-      "why": "`mkdir -p` oraliq kataloglarni yaratadi, `{a,b}` brace expansion esa bir nechta nom hosil qiladi."
+      "why": "Brace expansion `loyiha/{src,tests,docs}` ni uchta yo'lga aylantiradi, `-p` esa ota `loyiha` katalogini ham yaratadi.",
+      "example": "$ mkdir -p loyiha/{src,tests,docs}\n$ find loyiha -type d\nloyiha\nloyiha/src\nloyiha/tests\nloyiha/docs"
     },
     {
       "id": "02-30",
@@ -429,7 +458,8 @@
         "cp -a hujjatlar zaxira",
         "cp -av hujjatlar zaxira"
       ],
-      "why": "`cp -a` (archive) ruxsat, egasi, vaqt va symlink'larni saqlaydi — zaxira uchun."
+      "why": "`-a` (archive) rekursiv nusxalaydi va ruxsat, egasi, vaqt hamda symlink'larni saqlaydi. Oddiy `cp -r` da vaqt va egasi yangilanib ketadi.",
+      "example": "$ cp -a hujjatlar/ zaxira/\n$ ls -l hujjatlar/reja.txt zaxira/reja.txt\n-rw-r----- 1 talaba dev 1234 Oct  9 10:12 hujjatlar/reja.txt\n-rw-r----- 1 talaba dev 1234 Oct  9 10:12 zaxira/reja.txt"
     },
     {
       "id": "02-31",
@@ -439,7 +469,23 @@
       "answers": [
         "echo rm *.log"
       ],
-      "why": "`echo rm *.log` shell kengaytirgan nomlarni ko'rsatadi, lekin hech narsa o'chirmaydi."
+      "why": "`*.log` ni shell `rm` ishga tushishidan oldin kengaytiradi. `echo` bu kengaytirilgan buyruqni faqat chiqaradi, hech narsa o'chmaydi.",
+      "example": "$ echo rm *.log\nrm app.log error.log"
+    },
+    {
+      "id": "02-32",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverga kirdingiz va adashib qoldingiz. Qaysi buyruq \"Men qayerdaman?\" savoliga javob beradi?",
+      "options": [
+        "whoami",
+        "pwd",
+        "where",
+        "ls -la"
+      ],
+      "answer": 1,
+      "why": "`pwd` (print working directory) joriy katalogning mutlaq yo'lini chiqaradi. `whoami` qayerdaligingizni emas, qaysi user ekaningizni aytadi.",
+      "example": "$ pwd\n/var/log/nginx\n$ whoami\ntalaba"
     }
   ]
 }

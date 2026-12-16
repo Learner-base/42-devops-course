@@ -13,7 +13,8 @@
         "O'ngdagi buyruqning stdout'ini chapdagiga"
       ],
       "answer": 2,
-      "why": "Pipe chapdagi buyruqning stdout'ini o'ngdagining stdin'iga RAM'dagi bufer orqali beradi. stderr pipe'dan o'tmaydi."
+      "why": "Pipe chapdagi buyruqning faqat stdout'ini o'ngdagining stdin'iga RAM'dagi bufer orqali beradi. Oraliq fayl yaratilmaydi, stderr esa pipe'dan o'tmay ekranga chiqadi.",
+      "example": "$ grep GET access.log | wc -l\n199"
     },
     {
       "id": "03-02",
@@ -27,7 +28,8 @@
         "/dev/null"
       ],
       "answer": 0,
-      "why": "Standart oqimlar: 0 = stdin, 1 = stdout, 2 = stderr. `2>` faqat stderr'ni faylga yuboradi."
+      "why": "Oqim raqamlari: 0 = stdin, 1 = stdout, 2 = stderr. `2>` faqat xatolarni faylga yuboradi, oddiy natija ekranda qoladi.",
+      "example": "$ ls /etc/hostname /yoq 2> err.txt\n/etc/hostname\n$ cat err.txt\nls: cannot access '/yoq': No such file or directory"
     },
     {
       "id": "03-03",
@@ -42,7 +44,8 @@
         "1"
       ],
       "answer": 3,
-      "why": "grep moslik topmasa 1 qaytaradi; `echo $?` oxirgi buyruqning exit code'ini ko'rsatadi."
+      "why": "grep ishladi, lekin moslik topmadi — bu holda exit code 1. 127 (command not found) va 130 (Ctrl+C) bu yerga tegishli emas.",
+      "example": "$ grep xyz access.log\n$ echo $?\n1\n$ grep -q GET access.log; echo $?\n0"
     },
     {
       "id": "03-04",
@@ -57,7 +60,8 @@
         "130"
       ],
       "answer": 1,
-      "why": "Exit code 127 — command not found."
+      "why": "Shell buyruqni umuman topa olmasa 127 qaytaradi. 126 esa buyruq topilgan, lekin bajarib bo'lmagan holat.",
+      "example": "$ fooo\nbash: fooo: command not found\n$ echo $?\n127"
     },
     {
       "id": "03-05",
@@ -71,7 +75,8 @@
         "grep hech narsa topmadi"
       ],
       "answer": 1,
-      "why": "126 — buyruq topildi, lekin bajarib bo'lmaydi, chunki x ruxsat yo'q."
+      "why": "126 — fayl topildi, lekin uni bajarib bo'lmaydi, odatda `x` ruxsati yo'qligi sababli. Fayl topilmaganda 127 bo'lardi.",
+      "example": "$ ./deploy.sh\nbash: ./deploy.sh: Permission denied\n$ echo $?\n126"
     },
     {
       "id": "03-06",
@@ -85,7 +90,8 @@
         "128 + SIGINT (2)"
       ],
       "answer": 3,
-      "why": "130 = 128 + SIGINT 2, ya'ni Ctrl+C bilan uzilish."
+      "why": "Signal bilan uzilgan buyruq 128 + signal raqamini qaytaradi. Ctrl+C SIGINT (2) yuboradi: 128 + 2 = 130.",
+      "example": "$ grep 42\n^C\n$ echo $?\n130"
     },
     {
       "id": "03-07",
@@ -99,7 +105,8 @@
         "Ikkalasi ham qaytadan bajariladi"
       ],
       "answer": 0,
-      "why": "`a && b` — b faqat a muvaffaqiyatli (0) tugasa ishlaydi."
+      "why": "`&&` keyingi buyruqni faqat oldingisi 0 bilan tugasa ishga tushiradi. `apt update` xato bersa, `apt upgrade` umuman boshlanmaydi.",
+      "example": "$ false && echo \"ishladi\"\n$ true && echo \"ishladi\"\nishladi"
     },
     {
       "id": "03-08",
@@ -113,7 +120,8 @@
         "Hech qachon, faqat a ishlaydi"
       ],
       "answer": 2,
-      "why": "`a || b` — b faqat a xato bersa ishlaydi. Har doim ishlashi uchun `;` kerak."
+      "why": "`||` — \"aks holda\": b faqat a 0 dan farqli kod bilan tugasa ishlaydi. a natijasidan qat'i nazar ishlatish uchun `;` kerak.",
+      "example": "$ ls /yoq 2>/dev/null || echo \"topilmadi\"\ntopilmadi\n$ ls /etc/hostname || echo \"topilmadi\"\n/etc/hostname"
     },
     {
       "id": "03-09",
@@ -127,7 +135,8 @@
         "Unga yozilgan hamma narsa yo'qoladigan maxsus fayl"
       ],
       "answer": 3,
-      "why": "`/dev/null` — \"qora tuynuk\" maxsus fayl, unga yozilgan narsa yo'qoladi. `/dev` = device, developer emas."
+      "why": "`/dev/null` — device (qurilma) fayli, \"qora tuynuk\": unga yozilgan hamma narsa yo'qoladi. `/dev` developer emas, device degani.",
+      "example": "$ echo salom > /dev/null\n$ ls /yoq 2>/dev/null\n$ echo $?\n2"
     },
     {
       "id": "03-10",
@@ -141,7 +150,8 @@
         "Oxirgi kiritilgan qator o'chiriladi"
       ],
       "answer": 2,
-      "why": "Ctrl+D EOF yuboradi. Faylda maxsus EOF belgisi saqlanmaydi; 130 esa Ctrl+C bilan uzilganda bo'ladi."
+      "why": "Bo'sh qatorda Ctrl+D EOF yuboradi — grep \"ma'lumot tugadi\" deb toza tugaydi. Faylga hech qanday EOF belgisi yozilmaydi; 130 esa Ctrl+C bilan uzilganda chiqadi.",
+      "example": "$ grep 42\nsalom 42\nsalom 42\n(Ctrl+D)\n$ echo $?\n0"
     },
     {
       "id": "03-11",
@@ -155,7 +165,8 @@
         "Faqat mos qator raqamini"
       ],
       "answer": 1,
-      "why": "grep (g/re/p) namunaga mos butun qatorni chiqaradi. Sonini `-c` beradi, `-n` esa qatorni raqami bilan chiqaradi."
+      "why": "grep (g/re/p) namunaga mos kelgan butun qatorni chiqaradi, faqat so'zni emas. Sonini `-c`, qator raqamini `-n` qo'shadi.",
+      "example": "$ grep -n 404 access.log\n57:10.0.4.12 - - [12/Mar/2025:10:01:22] \"GET /old HTTP/1.1\" 404 153\n$ grep -c 404 access.log\n1"
     },
     {
       "id": "03-12",
@@ -170,7 +181,8 @@
         "1"
       ],
       "answer": 0,
-      "why": "`head` default 10 qator chiqaradi, `wc -l` ularni sanaydi."
+      "why": "`head` fayl hajmidan qat'i nazar default 10 qator chiqaradi, `wc -l` shu 10 tasini sanaydi. 500 ni olish uchun `wc -l access.log` kerak edi.",
+      "example": "$ wc -l access.log\n500 access.log\n$ head -n 3 access.log | wc -l\n3"
     },
     {
       "id": "03-13",
@@ -185,7 +197,8 @@
         "Hech narsa, fayl bo'sh"
       ],
       "answer": 2,
-      "why": "`>` faylni tozalab ustidan yozadi, shuning uchun faqat oxirgi yozilgan `ikki` qoladi."
+      "why": "`>` faylni avval bo'shatadi, keyin yozadi. Ikkinchi `echo` `bir` ni o'chirib, faqat `ikki` ni qoldiradi.",
+      "example": "$ date > log.txt\n$ date > log.txt\n$ wc -l log.txt\n1 log.txt"
     },
     {
       "id": "03-14",
@@ -200,7 +213,8 @@
         "ikki va bir (ikki qatorda)"
       ],
       "answer": 0,
-      "why": "`>>` oxiriga qo'shadi (append), shuning uchun avval `bir`, keyin `ikki` chiqadi."
+      "why": "`>>` faylni o'chirmaydi, oxiriga qo'shadi (append). Shuning uchun avval `bir`, uning ostida `ikki` turadi.",
+      "example": "$ rm -f log.txt\n$ date >> log.txt\n$ date >> log.txt\n$ wc -l log.txt\n2 log.txt"
     },
     {
       "id": "03-15",
@@ -215,7 +229,8 @@
         "Faqat `/etc/hostname` qatori (stdout)"
       ],
       "answer": 3,
-      "why": "`>` stdout'ni output.txt ga, `2>` stderr'ni error.txt ga yuboradi."
+      "why": "`>` faqat stdout'ni (1) output.txt ga, `2>` stderr'ni error.txt ga yuboradi. ls topgan fayl nomi stdout'ga, xato xabari stderr'ga ketadi.",
+      "example": "$ cat output.txt\n/etc/hostname\n$ cat error.txt\nls: cannot access '/mavjud-emas': No such file or directory"
     },
     {
       "id": "03-16",
@@ -230,7 +245,8 @@
         "`2>` o'rniga `1>` yozish kerak edi"
       ],
       "answer": 1,
-      "why": "`2>` birga yoziladi. `2 > f` da `2` oddiy argument bo'lib qoladi. To'g'ri: `2>/dev/null`."
+      "why": "`2>` bo'sh joysiz yoziladi. `2 >` da `2` find uchun oddiy argument bo'lib qoladi, `>` esa stdout'ni yo'naltiradi — stderr ekranda qolaveradi.",
+      "example": "$ find / -name \"*.conf\" 2>/dev/null | head -n 2\n/etc/ld.so.conf\n/etc/host.conf"
     },
     {
       "id": "03-17",
@@ -245,7 +261,8 @@
         "`>` o'rniga `>>` yozish kerak"
       ],
       "answer": 1,
-      "why": "`cmd 2>&1 > f` da faylga faqat stdout tushadi. To'g'ri tartib: `cmd > f 2>&1`."
+      "why": "Yo'naltirishlar chapdan o'ngga bajariladi. `2>&1` paytida stdout hali ekranga ulangan, shuning uchun stderr ekranga nusxalanadi; keyingi `>` faqat stdout'ni faylga buradi.",
+      "example": "$ ls /etc/hostname /yoq 2>&1 > out.txt\nls: cannot access '/yoq': No such file or directory\n$ cat out.txt\n/etc/hostname"
     },
     {
       "id": "03-18",
@@ -260,7 +277,8 @@
         "Tartib teskari: avval pattern, keyin fayl bo'lishi kerak"
       ],
       "answer": 3,
-      "why": "grep birinchi argumentni pattern, keyingisini fayl deb oladi, shuning uchun `GET` ni fayl deb qidirdi. To'g'ri: `grep GET access.log`."
+      "why": "grep birinchi argumentni pattern, qolganlarini fayl deb oladi. Bu yerda `access.log` pattern bo'lib, `GET` fayl nomi deb qidirildi.",
+      "example": "$ grep GET access.log | head -n 1\n10.0.4.12 - - [12/Mar/2025:10:00:01] \"GET / HTTP/1.1\" 200 612"
     },
     {
       "id": "03-19",
@@ -275,7 +293,8 @@
         "Avval `grep -v` bilan filtrlash kerak"
       ],
       "answer": 0,
-      "why": "`sort -r` saralash, `grep -v` invert-filtr. Qatorlarni saralamasdan teskari tartibda `tac` chiqaradi."
+      "why": "`sort -r` qatorlarni alifbo bo'yicha teskari saralaydi, asl tartib yo'qoladi. `tac` hech narsani saralamay, faqat oxiridan boshiga ag'daradi.",
+      "example": "$ printf 'mart\\nyanvar\\nfevral\\n' | tac\nfevral\nyanvar\nmart"
     },
     {
       "id": "03-20",
@@ -290,7 +309,8 @@
         "Root ruxsati kerak edi; `sudo less` tiklaydi"
       ],
       "answer": 2,
-      "why": "Binar faylni `cat` qilish terminalni buzadi, `reset` tiklaydi. Fayl turini `file` aniqlaydi."
+      "why": "Binar faylda terminal uchun boshqaruv belgilari bor; `cat` ularni chiqarganda terminal holati buziladi. `reset` tiklaydi, oldindan esa `file` bilan turini tekshirish kerak.",
+      "example": "$ file /usr/bin/ls\n/usr/bin/ls: ELF 64-bit LSB pie executable, x86-64, dynamically linked\n$ file notes.txt\nnotes.txt: ASCII text"
     },
     {
       "id": "03-21",
@@ -305,7 +325,8 @@
         "stderr pipe'dan o'tmaydi va ekranga chiqaveradi; `2>/dev/null` kerak"
       ],
       "answer": 3,
-      "why": "Pipe faqat stdout'ni uzatadi. To'g'ri: `find /etc -name \"*.conf\" 2>/dev/null | wc -l`."
+      "why": "Pipe wc'ga faqat stdout'ni beradi. `Permission denied` stderr'da, u pipe'dan o'tmay to'g'ri ekranga chiqadi; `2>/dev/null` uni tashlab yuboradi.",
+      "example": "$ find /etc -name \"*.conf\" 2>/dev/null | wc -l\n87"
     },
     {
       "id": "03-22",
@@ -319,7 +340,8 @@
         "`head -n 10`"
       ],
       "answer": 2,
-      "why": "`tail -F` fayl nomini kuzatadi va rotatsiyadan keyin yangi faylga o'tadi."
+      "why": "`tail -F` fayl nomini kuzatadi: rotatsiyada yangi fayl paydo bo'lsa, unga o'tadi. `tail -f` esa eski fayl deskriptorida qolib ketadi.",
+      "example": "$ tail -F /var/log/nginx/access.log\n...\ntail: '/var/log/nginx/access.log' has been replaced;  following new file"
     },
     {
       "id": "03-23",
@@ -333,7 +355,8 @@
         "Qatorlarni teskari tartibda"
       ],
       "answer": 1,
-      "why": "`grep -v` — mos kelmaydigan qatorlar (invert)."
+      "why": "`-v` (invert) namunaga mos kelmaydigan qatorlarni chiqaradi. Healthcheck kabi shovqinni olib tashlash uchun qulay; teskari tartib esa `tac` ishi.",
+      "example": "$ grep -c healthz access.log\n120\n$ grep -v healthz access.log | wc -l\n380"
     },
     {
       "id": "03-24",
@@ -347,7 +370,8 @@
         "`head -n 1 skript.sh`"
       ],
       "answer": 0,
-      "why": "`cat -A` yashirin belgilarni ko'rsatadi, CRLF `^M$` bo'lib chiqadi."
+      "why": "`cat -A` ko'rinmas belgilarni ko'rsatadi: qator oxiri `$`, CR esa `^M`. Windows'da yozilgan skriptda har qator `^M$` bilan tugaydi.",
+      "example": "$ cat -A skript.sh\n#!/bin/bash^M$\necho salom^M$"
     },
     {
       "id": "03-25",
@@ -361,7 +385,8 @@
         "`cat -A`"
       ],
       "answer": 2,
-      "why": "Siqilgan loglar uchun `zcat`, `zless`, `zgrep` — ochmasdan o'qiydi."
+      "why": "`zgrep` .gz faylni ochmasdan ichidan qidiradi. Oddiy `grep` siqilgan baytlarni ko'radi va ichidagi matnni topa olmaydi.",
+      "example": "$ zgrep -c \" 404\" access.log.2.gz\n37\n$ zcat access.log.2.gz | wc -l\n4210"
     },
     {
       "id": "03-26",
@@ -375,7 +400,8 @@
         "`grep` bilan filtrlash"
       ],
       "answer": 0,
-      "why": "head, tail, less, grep faylni oqim sifatida o'qiydi; `cat` katta faylni terminalga to'kib yuboradi."
+      "why": "`cat` butun faylni birdaniga terminalga to'kadi. `tail`, `less`, `grep` faylni oqim sifatida o'qiydi, shuning uchun 50 GB logda ham ishlaydi.",
+      "example": "$ ls -lh app.log\n-rw-r--r-- 1 root root 4.2G Mar 12 10:00 app.log\n$ grep -c ERROR app.log\n1532"
     },
     {
       "id": "03-27",
@@ -389,7 +415,8 @@
         "`sudo less /var/log/...`"
       ],
       "answer": 3,
-      "why": "Butun shell'ni root qilmang: `sudo less /var/log/...`."
+      "why": "`sudo less` faqat shu bitta buyruqni root huquqi bilan ishlatadi. Butun shell root bo'lsa, keyingi har bir xato buyruq ham root sifatida bajariladi.",
+      "example": "$ less /var/log/auth.log\n/var/log/auth.log: Permission denied\n$ sudo less /var/log/auth.log"
     },
     {
       "id": "03-28",
@@ -400,7 +427,8 @@
         "sed -n '100,110p' access.log",
         "sed -n \"100,110p\" access.log"
       ],
-      "why": "`sed -n 'A,Bp' f` — A–B qatorlar oralig'i, ikkala chegara ham kiradi."
+      "why": "`-n` sed'ning har qatorni avtomatik chiqarishini o'chiradi, `'100,110p'` esa faqat 100–110-qatorlarni chop etadi. Ikkala chegara kiradi — 11 qator.",
+      "example": "$ sed -n '100,110p' access.log | wc -l\n11\n$ sed -n '1p' access.log\n10.0.4.12 - - [12/Mar/2025:10:00:01] \"GET / HTTP/1.1\" 200 612"
     },
     {
       "id": "03-29",
@@ -410,7 +438,8 @@
       "answers": [
         "wc -l access.log"
       ],
-      "why": "`wc -l` qatorlarni sanaydi."
+      "why": "`wc -l` qatorlarni, `-w` so'zlarni, `-c` baytlarni sanaydi. Natija yonida fayl nomi ham chiqadi.",
+      "example": "$ wc -l access.log notes.txt\n 500 access.log\n  12 notes.txt\n 512 total"
     },
     {
       "id": "03-30",
@@ -420,7 +449,8 @@
       "answers": [
         "echo $?"
       ],
-      "why": "`echo $?` oxirgi buyruqning exit code'ini ko'rsatadi."
+      "why": "`$?` oxirgi buyruqning exit code'ini saqlaydi: 0 — muvaffaqiyat, boshqasi — xato. Uni darhol o'qing, keyingi buyruq qiymatni almashtiradi.",
+      "example": "$ ls /yoq\nls: cannot access '/yoq': No such file or directory\n$ echo $?\n2"
     },
     {
       "id": "03-31",
@@ -430,7 +460,8 @@
       "answers": [
         "tail -F /var/log/nginx/error.log"
       ],
-      "why": "`tail -F` rotatsiyadan keyin yangi faylga o'tadi."
+      "why": "`tail -F` fayl nomini kuzatadi va rotatsiyadan keyin yangi faylga o'tadi. Kuzatish Ctrl+C bilan to'xtatiladi.",
+      "example": "$ tail -F /var/log/nginx/error.log\n2025/03/12 10:00:01 [error] 812#812: *1 open() \"/var/www/html/x\" failed (2: No such file or directory)\n^C"
     },
     {
       "id": "03-32",
@@ -441,7 +472,20 @@
         "ls /etc/hostname /mavjud-emas > all.txt 2>&1",
         "ls /etc/hostname /mavjud-emas &> all.txt"
       ],
-      "why": "`> f 2>&1` ikkala oqimni bitta faylga yuboradi; bash'da `&> f` ham."
+      "why": "Avval `> all.txt` stdout'ni faylga buradi, keyin `2>&1` stderr'ni ham o'sha joyga yuboradi. bash'da qisqa `&> all.txt` ham xuddi shunday.",
+      "example": "$ ./deploy.sh > deploy.log 2>&1\n$ cat deploy.log\nBuilding...\n./deploy.sh: line 7: rsync: command not found"
+    },
+    {
+      "id": "03-33",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "`app.log` ga yozilayotgan yangi qatorlarni jonli kuzating.",
+      "answers": [
+        "tail -f app.log",
+        "tail -F app.log"
+      ],
+      "why": "`tail -f` oxirgi 10 qatorni chiqaradi va tugamaydi: faylga yangi qator yozilishi bilan uni ekranga chiqaraveradi. Ctrl+C bilan to'xtatiladi; rotatsiyaga chidamli varianti `-F`.",
+      "example": "$ tail -f app.log\n2025-03-12 10:00:01 INFO server started\n2025-03-12 10:00:05 INFO GET /health 200\n^C"
     }
   ]
 }

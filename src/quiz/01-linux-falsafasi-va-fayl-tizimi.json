@@ -13,7 +13,8 @@
         "Debian distributivi"
       ],
       "answer": 0,
-      "why": "Bu buyruqlar GNU loyihasidan (coreutils, C'da yozilgan). Linux esa faqat kernel."
+      "why": "Bu buyruqlar GNU coreutils paketidan keladi. Linux esa faqat kernel: u buyruq emas, hardware bilan dasturlar orasidagi qatlam.",
+      "example": "$ ls --version | head -1\nls (GNU coreutils) 9.4"
     },
     {
       "id": "01-02",
@@ -27,7 +28,8 @@
         "Unix'ning yangi versiyasi"
       ],
       "answer": 2,
-      "why": "Linux — faqat kernel. Linux kernel + GNU vositalari birgalikda ishlatishga tayyor OS bo'ladi."
+      "why": "Linux — faqat kernel (yadro). Ishlatishga tayyor OS bo'lishi uchun unga GNU vositalari qo'shiladi; Ubuntu esa shu ikkalasidan yig'ilgan distributiv.",
+      "example": "$ uname -s\nLinux\n$ uname -r\n6.8.0-45-generic\n$ grep PRETTY /etc/os-release\nPRETTY_NAME=\"Ubuntu 24.04.1 LTS\""
     },
     {
       "id": "01-03",
@@ -41,7 +43,8 @@
         "\"Where there is a shell, there is a way\""
       ],
       "answer": 1,
-      "why": "1-qoida: har buyruq bitta ishni yaxshi qiladi, keyin ular pipe bilan ulanadi. \"Everything is a file\" — 2-qoida."
+      "why": "1-qoida: har buyruq bitta ishni yaxshi qiladi, keyin ular pipe bilan ulanadi. \"Everything is a file\" — bu 2-qoida.",
+      "example": "$ cat /var/log/nginx/access.log | grep \" 404 \" | wc -l\n17"
     },
     {
       "id": "01-04",
@@ -55,7 +58,8 @@
         "TCP socket ham fayl kabi o'qiladi/yoziladi"
       ],
       "answer": 3,
-      "why": "Disk, terminal, qurilma, `/proc` va hatto TCP socket ham fayl kabi ishlaydi. Lekin bu \"hamma narsa diskda\" degani emas."
+      "why": "Disk, terminal, `/proc` va hatto TCP socket ham fayl kabi o'qiladi/yoziladi. Lekin \"fayl\" \"diskda\" degani emas: `/proc` virtual, shuning uchun boshqa variantlar noto'g'ri.",
+      "example": "$ ls -l /proc/812/fd | grep socket\nlrwx------ 1 www-data www-data 64 Oct  9 10:12 6 -> socket:[48211]"
     },
     {
       "id": "01-05",
@@ -69,7 +73,8 @@
         "SRE (Site Reliability Engineering)"
       ],
       "answer": 3,
-      "why": "Google'da bu yo'nalish SRE (Site Reliability Engineering) deb ataladi."
+      "why": "Google DevOps g'oyasini SRE (Site Reliability Engineering) deb ataydi: asosiy vazifa — tizim barqaror va doim ishlab turishi.",
+      "example": "DevOps     = Development + Operations\nGoogle'da  = SRE (Site Reliability Engineering)\nVazifa     = protsess doim ishlab turishi"
     },
     {
       "id": "01-06",
@@ -83,7 +88,8 @@
         "Kod qaysi branch'dan deploy qilinganini"
       ],
       "answer": 1,
-      "why": "Tracing — so'rov qaysi funksiyalardan qancha vaqtda o'tganini ko'rsatadi."
+      "why": "Tracing bitta so'rovni ichkaridan kuzatadi: qaysi funksiyalardan o'tdi va har biri qancha vaqt oldi. Shu bilan sekin joy topiladi.",
+      "example": "GET /api/order      420 ms\n  auth()             15 ms\n  db.query()        380 ms   <- sekin joy\n  render()           25 ms"
     },
     {
       "id": "01-07",
@@ -97,7 +103,8 @@
         "Hech qachon, kernel yangilanmaydi"
       ],
       "answer": 2,
-      "why": "Ko'p narsani o'chirmasdan yangilash mumkin, lekin yangi kernel reboot'dan keyin kuchga kiradi."
+      "why": "Linux'da ko'p narsani to'xtatmasdan yangilash mumkin, lekin ishlab turgan kernel almashmaydi. Yangi kernel faqat reboot'dan keyin yuklanadi.",
+      "example": "$ uname -r\n6.8.0-45-generic\n$ sudo apt upgrade -y && sudo reboot\n$ uname -r\n6.8.0-49-generic"
     },
     {
       "id": "01-08",
@@ -111,7 +118,8 @@
         "Faqat `/tmp` ichida paydo bo'ladi"
       ],
       "answer": 0,
-      "why": "Linux'da bitta daraxt bor, ildizi `/`. Disklar, USB, tarmoq papkalari daraxtning biror papkasiga mount qilinadi."
+      "why": "Linux'da `C:`, `D:` kabi harflar yo'q, bitta daraxt bor (`/`). USB disk shu daraxtdagi biror papkaga mount qilinadi va o'sha papka orqali ko'rinadi.",
+      "example": "$ sudo mount /dev/sdb1 /mnt/usb\n$ df -h /mnt/usb\nFilesystem  Size  Used Avail Use% Mounted on\n/dev/sdb1    15G  2.1G   13G  15% /mnt/usb"
     },
     {
       "id": "01-09",
@@ -125,7 +133,8 @@
         "`/home/nginx` va `/srv/nginx`"
       ],
       "answer": 0,
-      "why": "Qoida: config — `/etc`, log — `/var/log`, dastur — `/usr/bin`."
+      "why": "Qoida: config — `/etc`, log — `/var/log`. nginx ham shunga amal qiladi. `/usr/bin` da dasturning o'zi turadi, `/tmp` esa vaqtinchalik.",
+      "example": "$ ls /etc/nginx\nnginx.conf  sites-available  sites-enabled\n$ ls /var/log/nginx\naccess.log  error.log"
     },
     {
       "id": "01-10",
@@ -139,7 +148,8 @@
         "`/var/log` ga yoziladi"
       ],
       "answer": 2,
-      "why": "`/dev/null` — \"qora tuynuk\": unga yozilgan hamma narsa yo'qoladi."
+      "why": "`/dev/null` — \"qora tuynuk\" qurilma: unga yozilgan ma'lumot hech qayerga saqlanmaydi. Shuning uchun keraksiz chiqishni unga yuboradilar.",
+      "example": "$ echo \"salom\" > /dev/null\n$ cat /dev/null\n$ wc -c < /dev/null\n0"
     },
     {
       "id": "01-11",
@@ -153,7 +163,8 @@
         "Data bloklar manzili"
       ],
       "answer": 1,
-      "why": "inode'da UID/GID, ruxsatlar, hajm, vaqtlar, link soni va bloklar manzili bor. Fayl nomi katalogdagi yozuvda."
+      "why": "Fayl nomi inode'da emas, katalogdagi yozuvda saqlanadi. Shuning uchun nomni o'zgartirsangiz inode raqami o'sha-o'sha qoladi.",
+      "example": "$ ls -i reja.txt\n1048601 reja.txt\n$ mv reja.txt plan.txt\n$ ls -i plan.txt\n1048601 plan.txt"
     },
     {
       "id": "01-12",
@@ -167,7 +178,8 @@
         "\"Nom → inode raqami\" jadvali"
       ],
       "answer": 3,
-      "why": "Katalog — shunchaki \"nom → inode raqami\" jadvali. Papka ham faylning maxsus turi."
+      "why": "Katalog ma'lumotni saqlamaydi: u faqat \"nom → inode raqami\" juftliklari ro'yxati. Shuning uchun papka ham faylning maxsus turi.",
+      "example": "$ ls -i hujjatlar/\n1048601 reja.txt  1048602 izoh.txt"
     },
     {
       "id": "01-13",
@@ -181,7 +193,8 @@
         "Link soni 0 bo'lib, uni hech bir protsess ochmaganda"
       ],
       "answer": 3,
-      "why": "Ma'lumot faqat link soni 0 bo'lib, hech bir protsess faylni ochib turmaganda o'chadi."
+      "why": "`rm` faqat bitta nomni o'chiradi va link sonini kamaytiradi. Ma'lumot link soni 0 bo'lib, faylni hech bir protsess ochmaganda o'chadi.",
+      "example": "$ ln asl.txt hard.txt\n$ rm asl.txt\n$ stat -c '%h' hard.txt\n1\n$ rm hard.txt      # endi link soni 0 — joy bo'shaydi"
     },
     {
       "id": "01-14",
@@ -195,7 +208,8 @@
         "1048601 raqamli user fayllarini topadi"
       ],
       "answer": 1,
-      "why": "`find -inum` bitta inode'ning barcha nomlarini (hardlink'larini) topadi."
+      "why": "`-inum` inode raqami bo'yicha qidiradi, shuning uchun shu inode'ga ishora qiluvchi barcha nomlar (hardlink'lar) chiqadi. `2>/dev/null` ruxsat xatolarini yashiradi.",
+      "example": "$ find / -inum 1048601 2>/dev/null\n/home/talaba/asl.txt\n/home/talaba/hard.txt"
     },
     {
       "id": "01-15",
@@ -209,7 +223,8 @@
         "Disk uchun symlink yaratadi"
       ],
       "answer": 2,
-      "why": "`mount` diskni fayl tizimi daraxtiga ulaydi."
+      "why": "`mount` diskdagi fayl tizimini daraxtdagi papkaga ulaydi. Formatlamaydi va nusxalamaydi: shundan keyin diskdagi fayllar `/mnt/usb` orqali ko'rinadi.",
+      "example": "$ ls /mnt/usb\n$ sudo mount /dev/sdb1 /mnt/usb\n$ ls /mnt/usb\nhujjatlar  rasmlar"
     },
     {
       "id": "01-16",
@@ -223,7 +238,8 @@
         "`/srv` va `/opt`"
       ],
       "answer": 0,
-      "why": "Best practice: avval `/etc` (config) va `/var/log` (log) ga qarang."
+      "why": "Muammoni tushunish uchun avval sozlamani (`/etc`) va nima bo'lganini (`/var/log`) ko'rish kerak. `/proc`, `/dev` va `/tmp` bunga javob bermaydi.",
+      "example": "$ ls /etc/nginx/sites-enabled\napp\n$ tail -1 /var/log/nginx/error.log\n2026/10/09 10:12:01 [error] 812#812: *1 connect() failed (111: Connection refused)"
     },
     {
       "id": "01-17",
@@ -238,7 +254,8 @@
         "/sbin"
       ],
       "answer": 0,
-      "why": "Yangi Ubuntu'da `/bin` → `/usr/bin` symlink; `readlink -f` oxirgi nishonni ko'rsatadi."
+      "why": "Yangi Ubuntu'da `/bin` — `/usr/bin` ga ishora qiluvchi symlink. `readlink -f` link'ni oxirigacha ochib, haqiqiy yo'lni chiqaradi.",
+      "example": "$ ls -ld /bin\nlrwxrwxrwx 1 root root 7 Apr 22  2024 /bin -> usr/bin"
     },
     {
       "id": "01-18",
@@ -253,7 +270,8 @@
         "Hech narsa (bo'sh)"
       ],
       "answer": 2,
-      "why": "Hardlink inode'ga ishora qiladi: inode hali bor, link soni 1 ga tushdi, ma'lumot qoldi."
+      "why": "Hardlink inode'ga ishora qiladi. `rm asl.txt` faqat bitta nomni o'chirdi, inode va ma'lumot qoldi, shuning uchun `salom` chiqadi.",
+      "example": "$ ls -li hard.txt\n1048601 -rw-r--r-- 1 talaba talaba 6 Oct  9 10:12 hard.txt"
     },
     {
       "id": "01-19",
@@ -268,7 +286,8 @@
         "Hech narsa (bo'sh)"
       ],
       "answer": 1,
-      "why": "Symlink nomga ishora qiladi; nishon nomi yo'q bo'lgani uchun link broken bo'ldi."
+      "why": "Symlink faqat nomni (`asl.txt`) saqlaydi. Shu nom o'chgach link hech narsaga olib bormaydi (broken), shuning uchun `cat` xato beradi.",
+      "example": "$ ls -l soft.txt\nlrwxrwxrwx 1 talaba talaba 7 Oct  9 10:12 soft.txt -> asl.txt\n$ test -e soft.txt || echo broken\nbroken"
     },
     {
       "id": "01-20",
@@ -283,7 +302,8 @@
         "`asl.txt` bilan bitta inode, link soni 2"
       ],
       "answer": 3,
-      "why": "Hardlink — bitta inode'ga ikkinchi nom: inode raqami bir xil, link soni 2."
+      "why": "`hard.txt` va `asl.txt` inode raqami bir xil (1048601) va link soni 2: bu bitta faylning ikki nomi. `l` turi va alohida inode esa `soft.txt` ga tegishli.",
+      "example": "$ stat -c '%i %h %n' asl.txt hard.txt\n1048601 2 asl.txt\n1048601 2 hard.txt"
     },
     {
       "id": "01-21",
@@ -298,7 +318,8 @@
         "Character device (qurilma)"
       ],
       "answer": 3,
-      "why": "`ls -l` da birinchi belgi turi: `c` = character device. `/dev` da qurilmalar turadi."
+      "why": "`ls -l` da birinchi belgi fayl turi: `c` — character device (bayt-bayt ishlaydigan qurilma). Katalog `d`, symlink `l`, oddiy fayl `-` bo'lardi.",
+      "example": "$ ls -l /dev/tty /dev/sda\ncrw-rw-rw- 1 root tty  5, 0 Oct  9 10:00 /dev/tty\nbrw-rw---- 1 root disk 8, 0 Oct  9 10:00 /dev/sda"
     },
     {
       "id": "01-22",
@@ -313,7 +334,8 @@
         "`/` symlink bo'lib qolgan"
       ],
       "answer": 1,
-      "why": "Joy bo'lsa ham inode tugasa fayl yaratib bo'lmaydi. Shuning uchun `df -h` va `df -i` ikkalasini tekshiring."
+      "why": "`df -h` da 30G bo'sh, demak joy bor. Lekin `df -i` da `IUse%` 100%: yangi fayl uchun inode qolmagan, shuning uchun fayl yaratilmaydi.",
+      "example": "$ touch yangi.txt\ntouch: cannot touch 'yangi.txt': No space left on device"
     },
     {
       "id": "01-23",
@@ -328,7 +350,8 @@
         "Katalog avval bo'sh bo'lishi kerak"
       ],
       "answer": 2,
-      "why": "Hardlink'ni katalogga yoki boshqa diskka qilish mumkin emas — faqat symlink mumkin."
+      "why": "Hardlink katalogga qilinmaydi — daraxtda aylana (loop) paydo bo'lishi mumkin. Katalogga faqat symlink qilish mumkin.",
+      "example": "$ ln -s /etc/nginx nginx-link\n$ ls -l nginx-link\nlrwxrwxrwx 1 talaba talaba 10 Oct  9 10:12 nginx-link -> /etc/nginx"
     },
     {
       "id": "01-24",
@@ -343,7 +366,8 @@
         "`ln` ga `-f` flag'i kerak"
       ],
       "answer": 0,
-      "why": "inode raqami faqat bitta filesystem ichida ma'noga ega, boshqa disk uchun symlink kerak."
+      "why": "inode raqami faqat o'z filesystem'i ichida ma'noga ega, `/mnt/usb` esa boshqa disk. Shuning uchun hardlink bo'lmaydi; boshqa diskka symlink kerak.",
+      "example": "$ ln /home/talaba/reja.txt /mnt/usb/\nln: failed to create hard link '/mnt/usb/reja.txt' => '/home/talaba/reja.txt': Invalid cross-device link"
     },
     {
       "id": "01-25",
@@ -358,7 +382,8 @@
         "Symlink faqat reboot'dan keyin ishlaydi"
       ],
       "answer": 0,
-      "why": "`ln -s` da nisbiy nishon joriy katalogga emas, link turgan katalogga nisbatan hisoblanadi; mutlaq yo'l bering."
+      "why": "Nisbiy nishon `app.conf` link turgan `/etc/nginx/sites-enabled/` ga nisbatan o'qiladi, joriy katalog (`~`) ga emas. U yerda bunday fayl yo'q, shuning uchun mutlaq yo'l bering.",
+      "example": "$ sudo ln -sf /home/talaba/app.conf /etc/nginx/sites-enabled/app.conf\n$ readlink -f /etc/nginx/sites-enabled/app.conf\n/home/talaba/app.conf"
     },
     {
       "id": "01-26",
@@ -373,7 +398,8 @@
         "Tahrir faqat reboot'dan keyin saqlanadi"
       ],
       "answer": 2,
-      "why": "Symlink nusxa emas: link orqali tahrirlasangiz asl fayl o'zgaradi."
+      "why": "Symlink nusxa emas, faqat yo'l ko'rsatkichi. Link orqali ochilgan fayl — asl `sites-available/app`, shuning uchun o'zgarish aslida qoladi.",
+      "example": "$ echo \"# test\" | sudo tee -a /etc/nginx/sites-enabled/app\n# test\n$ tail -1 /etc/nginx/sites-available/app\n# test"
     },
     {
       "id": "01-27",
@@ -388,7 +414,8 @@
         "`/tmp` ga `cp` bilan yozib bo'lmaydi"
       ],
       "answer": 1,
-      "why": "`/tmp` vaqtinchalik va ko'pincha reboot'da tozalanadi — muhim faylni u yerda saqlamang."
+      "why": "`/tmp` vaqtinchalik papka va ko'pincha reboot'da tozalanadi. Muhim zaxirani doimiy joyda (masalan `/var/backups` yoki home'da) saqlang.",
+      "example": "$ ls /tmp/backup.sql\n/tmp/backup.sql\n$ sudo reboot\n$ ls /tmp/backup.sql\nls: cannot access '/tmp/backup.sql': No such file or directory"
     },
     {
       "id": "01-28",
@@ -403,7 +430,8 @@
         "arm64 build `x86_64` serverda ishlamaydi"
       ],
       "answer": 3,
-      "why": "Arxitekturani bilib oling (`uname -m`): `arm64` uchun build qilingan dastur `x86_64` serverda ishlamaydi."
+      "why": "Dastur protsessor arxitekturasi uchun build qilinadi. Server `x86_64`, fayl esa `arm64` uchun — protsessor bu kodni bajara olmaydi; `sudo` ham yordam bermaydi.",
+      "example": "$ file app\napp: ELF 64-bit LSB executable, ARM aarch64\n$ ./app\nbash: ./app: cannot execute binary file: Exec format error"
     },
     {
       "id": "01-29",
@@ -414,7 +442,8 @@
         "df -i /",
         "df -i"
       ],
-      "why": "`df -i` inode bo'sh joyini ko'rsatadi."
+      "why": "`df -i` joy o'rniga inode sonini ko'rsatadi: qancha ishlatilgan (IUsed), qancha qolgan (IFree) va foizi (IUse%).",
+      "example": "$ df -i /\nFilesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/sda1      3276800 412530 2864270   13% /"
     },
     {
       "id": "01-30",
@@ -424,7 +453,8 @@
       "answers": [
         "ln -s asl.txt soft.txt"
       ],
-      "why": "Symlink: `ln -s NISHON LINK_NOMI`."
+      "why": "Symlink `ln -s NISHON LINK_NOMI` tartibida yoziladi: avval mavjud fayl, keyin yangi link nomi.",
+      "example": "$ ln -s asl.txt soft.txt\n$ ls -l soft.txt\nlrwxrwxrwx 1 talaba talaba 7 Oct  9 10:12 soft.txt -> asl.txt"
     },
     {
       "id": "01-31",
@@ -434,7 +464,8 @@
       "answers": [
         "ln asl.txt ikkinchi.txt"
       ],
-      "why": "Hardlink `-s` siz `ln` bilan yaratiladi: bitta inode'ga ikkinchi nom."
+      "why": "`-s` siz `ln` hardlink yaratadi: o'sha inode'ga ikkinchi nom qo'shiladi va link soni 2 bo'ladi.",
+      "example": "$ ln asl.txt ikkinchi.txt\n$ ls -li asl.txt ikkinchi.txt\n1048601 -rw-r--r-- 2 talaba talaba 6 Oct  9 10:12 asl.txt\n1048601 -rw-r--r-- 2 talaba talaba 6 Oct  9 10:12 ikkinchi.txt"
     },
     {
       "id": "01-32",
@@ -444,7 +475,8 @@
       "answers": [
         "uname -a"
       ],
-      "why": "`uname -a` kernel nomi, versiyasi va arxitekturasini (`x86_64`/`arm64`) ko'rsatadi."
+      "why": "`uname -a` (all) kernel nomi, versiyasi, host nomi va arxitekturani bitta qatorda chiqaradi. Faqat arxitektura kerak bo'lsa `uname -m`.",
+      "example": "$ uname -a\nLinux srv1 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC Fri Aug 30 12:02:04 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux"
     }
   ]
 }

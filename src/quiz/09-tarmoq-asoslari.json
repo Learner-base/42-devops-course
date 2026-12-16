@@ -13,7 +13,8 @@
         "193.168.1.1"
       ],
       "answer": 1,
-      "why": "Private diapazonlar: 10.x.x.x, 172.16–31.x.x, 192.168.x.x. 172.20 shu oraliqda, 172.40 esa yo'q."
+      "why": "Private diapazonlar: `10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`. `172.20` 16–31 oralig'ida, `172.40` esa undan tashqarida, demak public.",
+      "example": "$ ip -4 addr | grep inet\n    inet 127.0.0.1/8 scope host lo\n    inet 172.20.5.1/16 scope global eth0\n# 172.20 -> 16..31 ichida -> private"
     },
     {
       "id": "09-02",
@@ -27,7 +28,8 @@
         "6379"
       ],
       "answer": 2,
-      "why": "Port raqamlari 0–65535 oralig'ida. 70000 bu chegaradan katta."
+      "why": "Port raqami 0–65535 oralig'ida bo'ladi. 70000 bu chegaradan katta, shuning uchun bunday port yo'q.",
+      "example": "$ python3 -m http.server 70000\nOverflowError: bind(): port must be 0-65535."
     },
     {
       "id": "09-03",
@@ -41,7 +43,8 @@
         "Public IP"
       ],
       "answer": 0,
-      "why": "1024 dan kichik portni ochish uchun root huquqi kerak. 80 shu chegaradan kichik."
+      "why": "1024 dan kichik portlarni faqat root ocha oladi. 80 shu chegaradan kichik, shuning uchun oddiy user'ga `sudo` kerak.",
+      "example": "$ python3 -m http.server 80\nPermissionError: [Errno 13] Permission denied\n$ sudo python3 -m http.server 80\nServing HTTP on 0.0.0.0 port 80 ..."
     },
     {
       "id": "09-04",
@@ -56,7 +59,8 @@
         "8085-portni boshqa protsess allaqachon tinglayapti"
       ],
       "answer": 3,
-      "why": "Bitta portni bir vaqtda faqat bitta protsess tinglay oladi. Egasini `sudo ss -tlnp | grep :8085` bilan topasiz."
+      "why": "`address already in use` — 8085-portni boshqa protsess egallab turibdi; bitta portni bir vaqtda faqat bitta protsess tinglaydi. Firewall bunday xato bermaydi, u faqat tashqi ulanishni to'sadi.",
+      "example": "$ sudo ss -tlnp | grep :8085\nLISTEN 0  4096  *:8085  *:*  users:((\"app\",pid=2210,fd=3))\n$ kill 2210"
     },
     {
       "id": "09-05",
@@ -70,7 +74,8 @@
         "TCP 443"
       ],
       "answer": 1,
-      "why": "Note'da: DNS asosan UDP 53. ICMP — `ping`, 22 — SSH, 443 — HTTPS."
+      "why": "DNS asosan UDP 53-portda ishlaydi. 22 — SSH, 443 — HTTPS, ICMP esa `ping` protokoli.",
+      "example": "$ sudo ss -ulnp | grep :53\nUNCONN 0  0  127.0.0.53%lo:53  0.0.0.0:*  users:((\"systemd-resolve\",pid=512,fd=13))"
     },
     {
       "id": "09-06",
@@ -84,7 +89,8 @@
         "`SSH`"
       ],
       "answer": 2,
-      "why": "Firewall'da port TCP/UDP bilan ochiladi (`22/tcp`), protokol nomi (HTTP) bilan emas."
+      "why": "Firewall port raqami va transport protokolini (`tcp`/`udp`) biladi. SSH TCP ustida 22-portda ishlaydi, shuning uchun `22/tcp`.",
+      "example": "$ sudo ufw allow 22/tcp\nRule added\nRule added (v6)"
     },
     {
       "id": "09-07",
@@ -98,7 +104,8 @@
         "Odatda hamma interfeysda"
       ],
       "answer": 3,
-      "why": "Host'siz manzil (`:8085`) ham odatda `0.0.0.0` kabi hamma interfeysni bildiradi."
+      "why": "Host ko'rsatilmagan manzil (`:8085`) odatda \"hamma interfeys\" degani, ya'ni `0.0.0.0` bilan bir xil. Faqat `127.0.0.1` uchun uni aniq yozish kerak.",
+      "example": "$ ./app --addr=:8085 &\n$ sudo ss -tlnp | grep 8085\nLISTEN 0  4096  *:8085  *:*  users:((\"app\",pid=2210,fd=3))"
     },
     {
       "id": "09-08",
@@ -113,7 +120,8 @@
         "Hech biriga"
       ],
       "answer": 0,
-      "why": "`0.0.0.0` — barcha interfeyslar, tashqaridan ochiq. `127.0.0.1` — faqat shu mashinaning o'zidan."
+      "why": "`0.0.0.0` — barcha interfeyslar, tashqaridan ham ochiq. `127.0.0.1` — loopback, unga faqat shu mashinaning o'zidan ulanish mumkin.",
+      "example": "(boshqa kompyuterdan)\n$ ssh user@SERVER_IP          # 22 ishlaydi\n$ curl http://SERVER_IP:8082\ncurl: (7) Failed to connect to SERVER_IP port 8082: Connection refused"
     },
     {
       "id": "09-09",
@@ -127,7 +135,8 @@
         "`p`"
       ],
       "answer": 3,
-      "why": "`t` — TCP, `l` — listening, `n` — raqam bilan, `p` — protsess."
+      "why": "`p` — process: PID va dastur nomini qo'shadi. `t` — TCP, `l` — listening, `n` — nomga aylantirmasdan raqam bilan.",
+      "example": "$ sudo ss -tln | grep :22\nLISTEN 0  128  0.0.0.0:22  0.0.0.0:*\n$ sudo ss -tlnp | grep :22\nLISTEN 0  128  0.0.0.0:22  0.0.0.0:*  users:((\"sshd\",pid=812,fd=3))"
     },
     {
       "id": "09-10",
@@ -141,7 +150,8 @@
         "Faylni diskka yuklab oladi"
       ],
       "answer": 0,
-      "why": "`-I` — faqat header'lar. Redirect uchun `-L`, POST uchun `-X POST -d`, yuklab olish uchun `wget`."
+      "why": "`-I` HEAD so'rov yuboradi va faqat header'larni chiqaradi, sahifa tanasini emas. Redirect uchun `-L`, yuklab olish uchun `wget` ishlatiladi.",
+      "example": "$ curl -I https://42.uz\nHTTP/2 200\ncontent-type: text/html; charset=utf-8\nserver: nginx"
     },
     {
       "id": "09-11",
@@ -155,7 +165,8 @@
         "Javobni diskka saqlaydi"
       ],
       "answer": 1,
-      "why": "`curl -L` redirect (`3xx`) ortidan boradi."
+      "why": "Oddiy `curl` `301`/`302` javobini chiqarib to'xtaydi. `-L` esa `Location` header'idagi yangi manzilga o'zi boradi.",
+      "example": "$ curl -s -o /dev/null -w '%{http_code}\\n' http://github.com\n301\n$ curl -s -o /dev/null -w '%{http_code}\\n' -L http://github.com\n200"
     },
     {
       "id": "09-12",
@@ -170,7 +181,8 @@
         "Sahifaning HTTP header'lari"
       ],
       "answer": 2,
-      "why": "`dig +short` faqat IP'ni beradi. To'liq `dig` esa `ANSWER SECTION` da TTL va rekord turini ham ko'rsatadi."
+      "why": "`+short` faqat javobdagi IP'ni chiqaradi. `ANSWER SECTION`, TTL va rekord turi faqat oddiy `dig` da ko'rinadi.",
+      "example": "$ dig +short example.com\n203.0.113.10\n$ dig example.com | grep -A1 'ANSWER SECTION'\n;; ANSWER SECTION:\nexample.com.   300   IN   A   203.0.113.10"
     },
     {
       "id": "09-13",
@@ -185,7 +197,8 @@
         "curl'ning xato xabarlari"
       ],
       "answer": 1,
-      "why": "`>` — siz yuborgan, `<` — server qaytargan qatorlar."
+      "why": "`curl -v` da `>` — siz yuborgan request, `<` — server qaytargan javob. `*` bilan boshlangan qatorlar esa curl'ning o'z izohlari (ulanish va h.k.).",
+      "example": "$ curl -v http://localhost:8085\n* Connected to localhost (127.0.0.1) port 8085\n> GET / HTTP/1.1\n< HTTP/1.1 200 OK\n< Content-Type: text/plain"
     },
     {
       "id": "09-14",
@@ -200,7 +213,8 @@
         "`Location`"
       ],
       "answer": 3,
-      "why": "`3xx` — boshqa joyda: 301/302 javobi yangi manzilni `Location` header'ida beradi."
+      "why": "`3xx` javobida yangi manzil `Location` header'ida keladi. `Host` — siz so'ragan sayt nomi, u request'da bo'ladi.",
+      "example": "$ curl -sI http://github.com | grep -i location\nLocation: https://github.com/"
     },
     {
       "id": "09-15",
@@ -215,7 +229,8 @@
         "ICMP bloklangan"
       ],
       "answer": 2,
-      "why": "IP'ga ping ishlaydi, demak internet bor. Nomli ping avval DNS'ga murojaat qiladi va aynan shu qadam yiqildi."
+      "why": "IP'ga ping o'tdi — internet bor. Nomga ping avval DNS'dan IP so'raydi va aynan shu qadam yiqildi (`Name or service not known`).",
+      "example": "$ dig +short google.com\n$ cat /etc/resolv.conf\nnameserver 10.0.0.250    # javob bermayotgan DNS server"
     },
     {
       "id": "09-16",
@@ -230,7 +245,8 @@
         "Firewall"
       ],
       "answer": 0,
-      "why": "`Could not resolve host` — DNS muammosi: nom IP'ga aylanmadi."
+      "why": "`Could not resolve host` — curl nomni IP'ga aylantira olmadi, ulanishgacha ham yetmadi. Bu zinapoyaning DNS qadami.",
+      "example": "$ dig +short myapp.uz\n$                    # bo'sh javob: A rekord yo'q\n$ dig +short example.com\n203.0.113.10"
     },
     {
       "id": "09-17",
@@ -245,7 +261,8 @@
         "Host'ga yetdi, lekin portda hech kim tinglamayapti"
       ],
       "answer": 3,
-      "why": "`Connection refused` — host'ga yetdi, portda tinglovchi yo'q. Timeout esa paket yetmayotganini yoki firewall tashlayotganini bildiradi."
+      "why": "`Connection refused` — host'ga yetdi va u darhol \"bu portda hech kim yo'q\" dedi. Paket yetmasa yoki firewall tashlasa, refused emas, timeout bo'ladi.",
+      "example": "(serverda)\n$ sudo ss -tlnp | grep 8085\n$                    # bo'sh: 8085 ni hech kim tinglamayapti\n$ ./app --addr=:8085 &"
     },
     {
       "id": "09-18",
@@ -260,7 +277,8 @@
         "Dastur UDP'da tinglayapti"
       ],
       "answer": 1,
-      "why": "Brauzerdagi `localhost` o'z kompyuteringiz. Serverdagi dasturni `http://SERVER_IP:8085` bilan ochasiz."
+      "why": "Brauzerdagi `localhost` — sizning noutbukingiz, serverdagi dastur u yerda yo'q. Serverdagi dasturni `http://SERVER_IP:8085` bilan ochasiz.",
+      "example": "(noutbukda)\n$ curl localhost:8085\ncurl: (7) Failed to connect to localhost port 8085: Connection refused\n$ curl http://SERVER_IP:8085\nOK"
     },
     {
       "id": "09-19",
@@ -275,7 +293,8 @@
         "Dastur UDP'da tinglayapti"
       ],
       "answer": 0,
-      "why": "`127.0.0.1` da tinglayotgan dasturga faqat shu mashinadan kirish mumkin. Tashqaridan kirish uchun `0.0.0.0` kerak."
+      "why": "Dastur `127.0.0.1` ga bog'langan, shuning uchun so'rov faqat shu mashinaning ichidan qabul qilinadi. Tashqaridan kirish uchun uni `0.0.0.0` da tinglatish kerak.",
+      "example": "Oldin: ./app --addr=127.0.0.1:8082   ->  LISTEN 127.0.0.1:8082\nKeyin: ./app --addr=0.0.0.0:8082     ->  LISTEN 0.0.0.0:8082\n$ curl http://SERVER_IP:8082\nOK"
     },
     {
       "id": "09-20",
@@ -290,7 +309,8 @@
         "Dasturni 127.0.0.1 ga bog'lash"
       ],
       "answer": 2,
-      "why": "Ikki qavat: `ufw` va cloud firewall. Ikkalasi ham ruxsat berishi kerak."
+      "why": "Trafik ikki qavatdan o'tadi: cloud provayderning firewall'i va serverdagi `ufw`. Timeout — paketni hali ham kimdir tashlayapti, ko'pincha cloud firewall.",
+      "example": "Cloud panel -> Firewall -> Inbound rules:\n  TCP  22    0.0.0.0/0\n  TCP  8085  0.0.0.0/0   <- shu qoida qo'shilishi kerak"
     },
     {
       "id": "09-21",
@@ -305,7 +325,8 @@
         "`sudo`siz boshqa user protsesslari nomi ko'rinmaydi"
       ],
       "answer": 3,
-      "why": "`ss -tlnp` ni `sudo` bilan ishlating — aks holda boshqa user protsesslari nomi ko'rinmaydi."
+      "why": "`ss` boshqa user'larning protsess ma'lumotini faqat root'ga ko'rsatadi. Port band, lekin egasini ko'rish uchun `sudo` kerak.",
+      "example": "$ sudo ss -tlnp | grep 5432\nLISTEN 0  244  0.0.0.0:5432  0.0.0.0:*  users:((\"postgres\",pid=901,fd=5))"
     },
     {
       "id": "09-22",
@@ -319,7 +340,8 @@
         "Portni 0.0.0.0 ga o'tkazish"
       ],
       "answer": 1,
-      "why": "ICMP bloklangan bo'lishi mumkin, shuning uchun darrov \"server o'chgan\" demay, `curl`/`ssh` bilan ham tekshiriladi."
+      "why": "ICMP firewall'da bloklangan bo'lishi mumkin, shuning uchun ping'ga javob yo'qligi server o'chganini isbotlamaydi. `ssh` yoki `curl` bilan boshqa yo'ldan tekshirasiz.",
+      "example": "$ ping -c 2 SERVER_IP\n2 packets transmitted, 0 received, 100% packet loss\n$ curl -I http://SERVER_IP\nHTTP/1.1 200 OK"
     },
     {
       "id": "09-23",
@@ -333,7 +355,8 @@
         "`192.168.x.x`"
       ],
       "answer": 2,
-      "why": "Ichki servislarni (DB, Redis, nginx ortidagi app) `127.0.0.1` ga bog'lang: ochiq qolgan 5432/6379 butun tizimga yo'l."
+      "why": "DB va Redis'ga faqat shu serverdagi ilova ulanadi. `127.0.0.1` ga bog'lansa, tashqaridan 5432/6379 ga hech kim kira olmaydi; `0.0.0.0` da esa ular internetga ochiq qoladi.",
+      "example": "# /etc/postgresql/16/main/postgresql.conf\nlisten_addresses = 'localhost'\n# /etc/redis/redis.conf\nbind 127.0.0.1"
     },
     {
       "id": "09-24",
@@ -347,7 +370,8 @@
         "Port band"
       ],
       "answer": 0,
-      "why": "Boshqa nuqtadan tekshirish muammo kimda ekanini ko'rsatadi. Darsda provayder IP'ni bloklagan edi."
+      "why": "Boshqa serverdan ping o'tyapti, demak maqsad server ishlayapti. Muammo sizning tomoningizda: o'z tarmog'ingiz yoki provayder.",
+      "example": "(o'z serverdan)   $ ping -c 4 TARGET_IP\n4 packets transmitted, 0 received, 100% packet loss\n(boshqa serverdan) $ ping -c 4 TARGET_IP\n4 packets transmitted, 4 received, 0% packet loss"
     },
     {
       "id": "09-25",
@@ -357,7 +381,8 @@
       "answers": [
         "curl ifconfig.me"
       ],
-      "why": "`ip addr` faqat ichki IP'ni ko'rsatadi; public IP'ni `curl ifconfig.me` bilan bilasiz."
+      "why": "`ip addr` faqat interfeysdagi ichki IP'ni ko'rsatadi. Public IP'ni tashqi server ko'radi, shuning uchun uni `curl ifconfig.me` bilan undan so'raysiz.",
+      "example": "$ ip -4 addr | grep 'inet 192'\n    inet 192.168.1.5/24 scope global wlan0\n$ curl ifconfig.me\n203.0.113.25"
     },
     {
       "id": "09-26",
@@ -368,7 +393,8 @@
         "ping -c 4 8.8.8.8",
         "ping -c4 8.8.8.8"
       ],
-      "why": "`ping -c 4` — 4 ta paket yuborib to'xtaydi."
+      "why": "`-c 4` (count) 4 ta paket yuborib to'xtaydi. `-c` siz Linux'da `ping` `Ctrl+C` bosilguncha davom etadi.",
+      "example": "$ ping -c 4 8.8.8.8\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=21.4 ms\n...\n4 packets transmitted, 4 received, 0% packet loss"
     },
     {
       "id": "09-27",
@@ -380,7 +406,8 @@
         "sudo ss -tlnp | grep 80",
         "sudo ss -tlnp|grep :80"
       ],
-      "why": "`sudo ss -tlnp` tinglayotgan TCP portlarni protsess bilan chiqaradi, `grep :80` kerakli qatorni ajratadi."
+      "why": "`sudo ss -tlnp` hamma tinglayotgan TCP portlarni protsess nomi bilan chiqaradi, `grep :80` esa faqat 80-port qatorini qoldiradi. `sudo` siz protsess nomi ko'rinmasligi mumkin.",
+      "example": "$ sudo ss -tlnp | grep :80\nLISTEN 0  511  0.0.0.0:80  0.0.0.0:*  users:((\"nginx\",pid=1102,fd=6),(\"nginx\",pid=1101,fd=6))"
     },
     {
       "id": "09-28",
@@ -390,7 +417,21 @@
       "answers": [
         "sudo apt install dnsutils"
       ],
-      "why": "`dig` `dnsutils` paketida keladi."
+      "why": "`dig` alohida paket emas, `dnsutils` paketi ichida keladi. Shuning uchun `apt install dig` ishlamaydi.",
+      "example": "$ dig example.com\nCommand 'dig' not found\n$ sudo apt install dnsutils\n$ dig +short example.com\n203.0.113.10"
+    },
+    {
+      "id": "09-29",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Server `ping`'ga javob bermasa, demak u albatta o'chiq.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "Noto'g'ri. Ko'p server va cloud firewall ICMP'ni bloklaydi, shunda server ishlab tursa ham `ping` javob olmaydi. `curl` yoki `ssh` bilan ham tekshiring.",
+      "example": "$ ping -c 3 SERVER_IP\n3 packets transmitted, 0 received, 100% packet loss\n$ ssh user@SERVER_IP\nuser@server:~$"
     }
   ]
 }
