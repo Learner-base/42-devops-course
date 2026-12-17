@@ -197,6 +197,8 @@ find ~/tartib -type f | sort
 Glob bo'sh joyli nomlarni ham to'g'ri uzatadi. `rmdir` faqat bo'sh katalogni o'chiradi — qolib ketgan fayl bo'lsa xato beradi (bu yaxshi himoya).
 </details>
 
+7. Linux tizimida eng ko'p ishlatiladigan 100 ta asosiy buyruqni o'rganing va amalda qo'llang. Ro'yxat, misollar va mashqlar: **100 ta eng ko'p ishlatiladigan buyruq**.
+
 ## Recall
 
 <details><summary>`cd -` va argumentsiz `cd` nima qiladi?</summary>
