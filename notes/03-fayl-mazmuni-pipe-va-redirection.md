@@ -39,6 +39,27 @@ stdin (0) ──► dastur ──► stdout (1)  → ekran / fayl / pipe
 - **Fayl ko'rish vositalari:** `cat` (concatenate — fayllarni ulab chiqaradi, kichik fayl uchun), `tac` (teskari tartib), `head`/`tail` (boshi/oxiri, default 10 qator), `tail -f` (jonli kuzatish), `less` (varaqlash, faylni bo'lak-bo'lak o'qiydi), `wc` (qator/so'z/bayt sanash), `grep` (g/re/p — namunaga mos **butun qatorni** chiqaradi, filtr).
 - `head`, `tail`, `less`, `grep` faylni oqim sifatida o'qiydi — 50 GB logda ham ishlaydi. `cat` katta faylni terminalga to'kib yuboradi.
 
+**grep va find bilan qidirish**
+
+- `grep` — fayl **ichidan** naqsh bo'yicha qator qidiradi. `find` — fayl tizimidan **fayllarni** mezonlar bo'yicha (nom, tur, hajm, vaqt) qidiradi.
+- Asosiy regex belgilari (`grep`):
+
+| Belgi | Ma'nosi | Misol |
+| --- | --- | --- |
+| `.` | istalgan bitta belgi | `h.t` → `hat`, `hot` |
+| `*` | oldingi belgi 0 yoki ko'p marta | `ab*c` → `ac`, `abc`, `abbc` |
+| `^` / `$` | qator boshi / qator oxiri | `^ERROR`, `\.conf$` |
+| `[...]` / `[^...]` | to'plamdagi / to'plamda bo'lmagan bitta belgi | `[0-9]`, `[^ ]` |
+| `\` | escape: maxsus belgini oddiyga aylantiradi | `\.` — haqiqiy nuqta |
+
+- Kengaytirilgan regex (`grep -E`): `+` (1 yoki ko'p marta), `?` (0 yoki 1 marta), `|` (yoki), `(...)` (guruhlash), `{n,m}` (n dan m martagacha).
+- `grep` naqshini doim bitta qo'shtirnoqqa (`'...'`) oling — shell `*`, `$` va bo'sh joylarni talqin qilmasin.
+- `find` mezonlari: `-name "*.log"` / `-iname` (qo'shtirnoq majburiy — shell oldindan kengaytirmasin), `-type f`/`d`/`l` (fayl, katalog, symlink), `-size +100M` / `-size -1k`, `-mtime +7` (7 kundan eski) / `-mmin -30` (oxirgi 30 daqiqada), `-user`, `-perm`, `-maxdepth N`, `-xdev` (boshqa disk va virtual tizimlarga o'tmaslik), `-o` (yoki), `!` (emas).
+- Topilgan fayllarga buyruq qo'llash: pipe `stdin` uzatadi, `chmod` yoki `rm` esa fayl yo'llarini **argument** sifatida kutadi. Shuning uchun:
+  - `-exec cmd {} +` — `{}` topilgan fayl yo'li o'rniga qo'yiladigan to'ldiruvchi (placeholder), `+` barcha mos fayllarni bitta buyruqqa argument qilib yig'adi; `\;` har fayl uchun alohida ishga tushiradi.
+  - `xargs` — `stdin`'dan kelgan yo'llarni o'qib, keyingi buyruqqa argument qilib beradi. Nomida bo'sh joy bo'lsa: `find ... -print0 | xargs -0 cmd`.
+  - `-delete` — topilganlarni o'chiradi; doim barcha filtrlardan keyin, oxirida yoziladi.
+
 ## Cheat-sheet
 
 | Buyruq | Nima qiladi | Misol |
@@ -50,12 +71,21 @@ stdin (0) ──► dastur ──► stdout (1)  → ekran / fayl / pipe
 | `tail -n N` | oxirgi N qator | `tail -n 3 access.log` |
 | `tail -f` / `tail -F` | jonli kuzatish; `-F` log rotatsiyadan keyin yangi faylga o'tadi | `tail -F /var/log/nginx/error.log` |
 | `sed -n 'A,Bp' f` | A–B qatorlar oralig'i | `sed -n '100,110p' access.log` |
-| `less f` | varaqlash: Space/b, g/G, `/so'z`, n/N, F, q | `less +F access.log` |
+| `less f` | varaqlash: Space/b, g/G, `/so'z` (pastga) / `?so'z` (tepaga), n/N, F, q; `-S` — uzun qatorlarni o'ramaydi | `less -S access.log` |
 | `wc -l` / `-w` / `-c` | qatorlar / so'zlar / baytlar soni | `wc -l access.log` |
 | `grep PATTERN f` | mos qatorlar (avval pattern, keyin fayl) | `grep "10.0.4.12" access.log` |
 | `grep -v` | mos **kelmaydigan** qatorlar (invert) | `grep -v healthz access.log` |
 | `grep -i` / `-n` / `-c` | katta-kichik harfsiz / qator raqami bilan / sonini | `grep -in error app.log` |
-| `grep -r PATTERN dir` | papka ichidagi fayllardan rekursiv qidirish | `grep -r listen /etc/nginx/` |
+| `grep -r PATTERN dir` | papka ichidagi fayllardan rekursiv qidirish | `grep -rn "5432" /etc 2>/dev/null` |
+| `grep -l` | faqat moslik topilgan fayl nomlari | `grep -rl TODO ~/src` |
+| `grep -w` | faqat butun so'z bo'yicha | `grep -w root /etc/passwd` |
+| `grep -E` | kengaytirilgan regex (`\|`, `+`, `?`, `()`, `{n,m}`) | `grep -E ' (404\|500) ' access.log \| wc -l` |
+| `grep -F` | naqsh regex emas, oddiy matn | `grep -F '1.2.3.4' access.log` |
+| `grep -A/-B/-C N` | moslikdan keyin / oldin / atrofida N qator | `grep -C 3 ERROR app.log` |
+| `find -size` / `-mtime` | hajm / o'zgartirilgan vaqt bo'yicha | `find /var/log -size +100M -mtime +7` |
+| `find -exec cmd {} +` | topilganlarni buyruqqa argument qilib berish | `find ~/src -type f -exec grep -l "TODO" {} + > ~/todo.txt` |
+| `find -print0 \| xargs -0` | bo'sh joyli nomlar bilan xavfsiz | `find . -name "*.tmp" -print0 \| xargs -0 rm` |
+| `find -delete` | topilganlarni o'chirish (oxirida yoziladi) | `find /tmp -name "*.tmp" -mtime +7 -delete` |
 | `a \| b` | a stdout → b stdin | `grep GET access.log \| wc -l` |
 | `>` / `>>` | stdout faylga: ustidan / oxiriga | `date >> log.txt` |
 | `2>` | stderr faylga | `cmd > out.txt 2> err.txt` |
@@ -217,6 +247,7 @@ Bo'sh qatorda Ctrl+D — EOF yuboradi. Exit code: moslik bo'lgan bo'lsa 0, bo'lm
 - Notion eski note: [Shell bor joyda yo'l bor](arxiv-shell-bor-joyda-yol-bor.md) — stdin/stdout/stderr, grep nomi
 - Notion eski note: [Protsesslar, bash script va systemd](arxiv-protsesslar-bash-script-va-systemd.md) — `2>`, `/dev/null`, tac, `$?`
 - [lab.42.uz](http://lab.42.uz): [03 · Fayl mazmunini ko'rish](https://lab.42.uz/darslar/linux/2) — cat/head/tail/wc/less, mashqlar
+- [lab.42.uz](http://lab.42.uz): [grep va find bilan qidirish](https://lab.42.uz/darslar/linux/4) — grep bayroqlari, regex, find mezonlari, -exec va xargs
 - [42.uz](http://42.uz): [Standart oqimlar, pipe va grep](https://42.uz/course/devops/linux-shell-bor-joyda-yol-bor/standart-oqimlar-pipe-va-grep) — oqimlar, grep tarixi
 - [42.uz](http://42.uz): [3-laboratoriya: cat va > yo'naltirish](https://42.uz/course/devops/linux-shell-bor-joyda-yol-bor/3-laboratoriya-cat-va-yonaltirish) — cat, `>`
 - [42.uz](http://42.uz): [head, tail -f, wc va less](https://42.uz/course/devops/linux-shell-bor-joyda-yol-bor/head-tail-f-wc-va-less) — fayl ko'rish vositalari
