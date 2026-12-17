@@ -40,6 +40,14 @@
       ]
     },
     {
+      "id": "reference",
+      "title": "Reference",
+      "collapsed": false,
+      "files": [
+        { "path": "notes/100-buyruq.md", "added": "2026-12-17T11:42:21+05:00" }
+      ]
+    },
+    {
       "id": "archive",
       "title": "Archive",
       "collapsed": true,
