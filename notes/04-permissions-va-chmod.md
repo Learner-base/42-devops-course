@@ -58,6 +58,8 @@ natija     644 (rw-r--r--)     755 (rwxr-xr-x)
 
 - umask 002 bo'lsa (Ubuntu'da oddiy user uchun ko'p uchraydi) — 664 / 775. 027 — serverlar uchun yaxshi tanlov (640 / 750). umask process xossasi, bola process'larga meros o'tadi.
 - **`chown user:group f`** — egasi va guruhini o'zgartiradi; egani faqat root o'zgartira oladi. **chgrp** — faqat guruh (oddiy user faqat o'zi a'zo bo'lgan guruhga).
+- **Sticky bit (`t`)** — umumiy kataloglarda (`/tmp`, `drwxrwxrwt`) hamma yoza olsa ham, har kim faqat **o'z faylini** o'chira oladi. O'rnatish: `chmod +t dir` yoki `chmod 1775 dir` / `chmod 1777 dir`; tekshirish: `ls -ld dir` (oxirida `t` yoki `T`).
+- **`chattr` / `lsattr`** — fayl atributlari. `sudo chattr +i f` — immutable flag: hatto egasi ham faylni tasodifan o'zgartira yoki o'chira olmaydi; `-i` bilan olib tashlanadi, `lsattr f` bilan tekshiriladi.
 - **sudo** — bitta buyruqni root huquqi bilan bajarish. Doimiy root bo'lib ishlamang: root hamma narsani qila oladi, xatoni qaytarish qiyin — oddiy user + `sudo`. Yangi user yaratish — **10 · Server va nginx**.
 - **`sudo !!`** — `!!` = oldingi buyruq; uni sudo bilan qayta bajaradi (masalan, `/etc` dagi faylni sudo'siz ochib qo'yganda).
 - Servislar o'z user'i bilan ishlaydi: nginx — `www-data`. root yaratgan faylni nginx o'qiy olmasa — ruxsat yoki egasini to'g'rilang, `error.log` ga qarang.
@@ -77,6 +79,9 @@ natija     644 (rw-r--r--)     755 (rwxr-xr-x)
 | `chmod -R u=rwX,go=rX` | rekursiv, fayllarga x bermasdan | `chmod -R u=rwX,go=rX site/` |
 | `chown user:group` | egasi va guruhini o'zgartirish | `sudo chown -R www-data:www-data /var/www/site` |
 | `chgrp group` | faqat guruhni o'zgartirish | `chgrp devops deploy.sh` |
+| `chmod +t` / `chmod 1777` | sticky bit: faylni faqat egasi o'chira oladi | `chmod +t umumiy_papka`; `ls -ld umumiy_papka` |
+| `chattr +i` / `lsattr` | immutable flag qo'yish / tekshirish | `chmod 400 ~/maxfiy.txt && sudo chattr +i ~/maxfiy.txt` |
+| `find -exec chmod {} +` | topilgan fayllarga ruxsat berish | `find ~/skriptlar -type f -name "*.sh" -exec chmod u+x {} +` |
 | `umask` | joriy umask / o'rnatish | `umask` → `0022`; `umask 027` |
 | `id` / `groups` | user'ning UID, GID va guruhlari | `id deploy` |
 | `sudo cmd` | buyruqni root huquqi bilan | `sudo less /var/log/syslog` |
