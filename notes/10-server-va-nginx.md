@@ -114,6 +114,12 @@ server {
 }
 ```
 
+- `listen` — qaysi portda ishlashi; berilmasa nginx standart portni oladi.
+- `server_name` — qaysi domenga kelgan so'rovda shu config ishlashi.
+- `root` — sayt papkasi qayerdaligi.
+- `index` — kirganda birinchi nima yuklanishi; berilmasa ham nginx o'zi qidiradi.
+- `location` — `root` ichidan qidirish, topilmasa 404 qaytarish. Majburiy emas.
+
 Ilovaga proxy (darsdagi [mindful.so](http://mindful.so)):
 
 ```txt
@@ -158,6 +164,7 @@ server {
 
 ### HTTPS: certbot
 
+- HTTPS — aslida o'sha HTTP, faqat S = Secure (shifrlangan).
 - Let's Encrypt — bepul sertifikat, faqat domen egaligini tekshiradi. 90 kunlik, certbot uni timer orqali o'zi yangilaydi.
 - `certbot --nginx -d DOMEN` config'ni o'zi yozadi: `listen 443 ssl`, sertifikat yo'llari, HTTP → HTTPS redirect ("managed by Certbot").
 - Cloudflare proxy ham HTTPS beradi, lekin u o'rtakash — butun trafikni ko'radi. Avval proxy'siz ishlating, keyin qo'shing: "make it work, make it right, make it fast".
@@ -186,6 +193,8 @@ WS ulanishi uzoq yashaydi — `proxy_read_timeout`'ni uzoqroq qo'ying. `proxy_ht
 - Go — compiled: `go build` bitta binar beradi, serverda Go shart emas. Boshqa OS uchun: `GOOS=linux GOARCH=amd64 go build -o quiz50 .` (GOOS'siz Mac'da build qilingan binar Linux'da `exec format error` beradi).
 - Nusxalash: `scp quiz50 deploy@cs50.uz:~/` (papka uchun `-r`).
 - Python — interpreted: interpretator + venv + `requirements.txt` + app server (Gunicorn — sinxron, Uvicorn — asinxron). Django dev server production uchun emas.
+- Nechta protsessda yuritish kerak? Python (Gunicorn) worker soni CPU'ga qarab: `(2 × CPU) + 1`. 16 CPU'li server olib, 1 ta protsess ishlatsangiz CPU'lar bo'sh yotadi.
+- Go esa CPU'larga qarab o'zi ishlaydi: bo'sh CPU bo'lsa, undan foydalanadi.
 - So'ng: systemd unit → nginx `proxy_pass` → ilova portini ufw'da yopish.
 </details>
 

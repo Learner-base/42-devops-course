@@ -56,6 +56,7 @@ tur       link soni
 | `{a,b}` | brace expansion (glob emas): mos fayl bo'lmasa ham `a` va `b` yaratiladi |
 
 - Glob katta-kichik harfga sezgir: `*.jpg` `.JPG` ni olmaydi → `*.[jJ][pP][gG]`.
+- `[!abc]` — ro'yxatda **bo'lmagan** bitta belgi. Oddiy glob rekursiv emas: faqat ko'rsatilgan katalog darajasidagi fayllarga mos keladi.
 - `echo rm *.log` — "quruq yugurish": nima o'chishini oldin ko'rsatadi.
 - Bo'sh joyli nom qo'shtirnoqda yoki `\ ` bilan: `cd "Mening hujjatlarim"`. Aks holda shell ikki argument deb tushunadi.
 
@@ -98,6 +99,7 @@ tur       link soni
 | `rm -i` | har faylda so'raydi | `rm -i *.tmp` |
 | `rm -r` / `rm -rf` | rekursiv / rekursiv + so'ramasdan, xatosiz | `rm -r eski-papka/` |
 | `rmdir` | faqat bo'sh katalogni o'chiradi | `rmdir yuklamalar` |
+| `du -sh` | fayl/katalog diskda egallagan hajm (disk usage) | `du -sh /var/log` |
 | `find DIR -type f` | barcha darajadagi fayllar (`-type d` — kataloglar) | `find /var/log -type f -name "*.log"` |
 | `man` / `--help` | qo'llanma / qisqa yordam | `man cp`, `ls --help` |
 
@@ -194,6 +196,8 @@ find ~/tartib -type f | sort
 
 Glob bo'sh joyli nomlarni ham to'g'ri uzatadi. `rmdir` faqat bo'sh katalogni o'chiradi — qolib ketgan fayl bo'lsa xato beradi (bu yaxshi himoya).
 </details>
+
+7. Linux tizimida eng ko'p ishlatiladigan 100 ta asosiy buyruqni o'rganing va amalda qo'llang. Ro'yxat, misollar va mashqlar: **100 ta eng ko'p ishlatiladigan buyruq**.
 
 ## Recall
 

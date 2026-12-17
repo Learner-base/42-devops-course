@@ -31,6 +31,7 @@ tags:
 
 - 1-qoida: "Do one thing and do it well" — har buyruq bitta ishni yaxshi qiladi, keyin ular pipe bilan ulanadi (**03 · Fayl mazmuni, pipe va redirection**).
 - 2-qoida: "Everything is a file" — disk, terminal, qurilma (`/dev/null`), protsess ma'lumoti (`/proc`), hatto TCP socket ham fayl kabi o'qiladi/yoziladi.
+- Buyruqlar — kichik dasturlar: kiruvchi ma'lumot (input) oladi, ustida amal bajaradi va natijani (output) chiqaradi.
 - Shuning uchun bir xil vositalar (`cat`, `ls`, `grep`) hamma joyda ishlaydi. Lekin "hamma narsa fayl" — "hamma narsa diskda" degani emas (`/proc` virtual).
 
 **Fayl tizimi daraxti (FHS)**
@@ -68,6 +69,7 @@ katalog yozuvi          inode #1048601                    ma'lumot bloklari
 - Katalog — shunchaki "nom → inode raqami" jadvali. Nom — katalogdagi yozuv xolos.
 - inode'lar soni cheklangan: diskda joy bo'lsa ham, inode tugasa fayl yaratib bo'lmaydi (`df -i`, `IUse%` 100%).
 - Filesystem (ext4, XFS, Btrfs...) — diskdagi baytlarni fayl va papkaga aylantiradigan tartib.
+- Kengaytma (`.txt`, `.sh`, `.log`) — nomning nuqtadan keyingi qismi. Linux uchun majburiy emas, faqat fayl turini bilishga yordam beradi.
 
 **Hardlink va symlink**
 

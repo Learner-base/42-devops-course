@@ -36,5 +36,8 @@
   },
   "10-server-va-nginx": {
     "task": "Backend'ni 8080'da ishga tushirib, nginx'dan proxy_pass qiling. Keyin backend'ni to'xtatib, 502 ni va error.log'dagi xatoni o'z ko'zingiz bilan ko'ring."
+  },
+  "100-buyruq": {
+    "task": "Kuniga 5–10 ta buyruqni o'z serveringizda ishga tushiring va har biri uchun man'dan bitta yangi opsiyani sinang; xavflilarini avval konteynerda (docker run -it --rm ubuntu bash)."
   }
 }
