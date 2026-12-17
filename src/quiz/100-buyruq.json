@@ -1,0 +1,498 @@
+{
+  "note": "notes/100-buyruq.md",
+  "questions": [
+    {
+      "id": "100-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`ls -lah /var/log` da `/var/log` qaysi qism?",
+      "options": [
+        "Buyruq nomi",
+        "Opsiya",
+        "Argument",
+        "Pipe"
+      ],
+      "answer": 2,
+      "why": "Buyruq 3 qismdan iborat: nomi (`ls`), opsiyalar (`-lah` — `-l -a -h` birlashtirilgan) va argument (`/var/log` — ustida ishlanadigan katalog).",
+      "example": "$ ls -lah /var/log | head -n 3\ntotal 2.1M\ndrwxrwxr-x  10 root syslog 4.0K Mar 12 10:00 .\ndrwxr-xr-x  13 root root   4.0K Feb 01 09:12 .."
+    },
+    {
+      "id": "100-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Terminalda Ctrl+R nima qiladi?",
+      "options": [
+        "Ekranni tozalaydi",
+        "Buyruqlar tarixidan qidiradi",
+        "Buyruqni qayta ishga tushiradi",
+        "Qator boshiga o'tadi"
+      ],
+      "answer": 1,
+      "why": "Ctrl+R — tarixdan teskari qidiruv: so'z yozsangiz, unga mos oxirgi buyruq chiqadi; yana Ctrl+R — undan oldingisi. Ekranni Ctrl+L tozalaydi, qator boshiga Ctrl+A o'tadi.",
+      "example": "(reverse-i-search)`ssh': ssh deploy@1.2.3.4"
+    },
+    {
+      "id": "100-03",
+      "type": "output",
+      "section": "02-fayllarni-korish-va-tahrirlash",
+      "q": "Ekranga nima chiqadi?",
+      "code": "printf \"%s: %d%%\\n\" disk 85",
+      "options": [
+        "disk: 85%",
+        "%s: %d%%",
+        "disk 85",
+        "disk: 85%%"
+      ],
+      "answer": 0,
+      "why": "`%s` o'rniga birinchi argument (`disk`), `%d` o'rniga son (`85`) qo'yiladi; `%%` — oddiy `%` belgisi. `printf` o'zi yangi qator qo'shmaydi, shuning uchun `\\n` yozildi.",
+      "example": "$ printf \"%s: %d%%\\n\" disk 85\ndisk: 85%\n$ printf \"salom\"; echo \" dunyo\"\nsalom dunyo"
+    },
+    {
+      "id": "100-04",
+      "type": "does",
+      "section": "02-fayllarni-korish-va-tahrirlash",
+      "q": "`nano` da faylni saqlash va chiqish qaysi tugmalar bilan?",
+      "options": [
+        "`:wq`",
+        "Ctrl+S va Ctrl+Q",
+        "Ctrl+O, keyin Ctrl+X",
+        "Esc, keyin `q`"
+      ],
+      "answer": 2,
+      "why": "nano'da Ctrl+O (write Out) saqlaydi, Ctrl+X chiqadi. `:wq` — vim buyrug'i. Pastki qatordagi `^` belgisi Ctrl degani.",
+      "example": "$ sudo nano /etc/hosts\n^O Write Out   ^X Exit   ^W Where Is   ^K Cut"
+    },
+    {
+      "id": "100-05",
+      "type": "output",
+      "section": "03-matn-bilan-ishlash",
+      "q": "`/etc/passwd` ning birinchi qatori `root:x:0:0:root:/root:/bin/bash`. Natija nima?",
+      "code": "head -n 1 /etc/passwd | cut -d: -f1,7",
+      "options": [
+        "root",
+        "root:/bin/bash",
+        "root:x",
+        "/bin/bash"
+      ],
+      "answer": 1,
+      "why": "`-d:` — ajratuvchi `:`, `-f1,7` — 1- va 7-maydonlar. `cut` ularni o'sha ajratuvchi bilan qaytaradi: user nomi va shell.",
+      "example": "$ cut -d: -f1,7 /etc/passwd | head -n 2\nroot:/bin/bash\ndaemon:/usr/sbin/nologin"
+    },
+    {
+      "id": "100-06",
+      "type": "output",
+      "section": "03-matn-bilan-ishlash",
+      "q": "`ip.txt` da qatorlar: `a`, `b`, `a`. Natija nima?",
+      "code": "uniq ip.txt",
+      "options": [
+        "a, b",
+        "a, b, a",
+        "a",
+        "2 a, 1 b"
+      ],
+      "answer": 1,
+      "why": "`uniq` faqat **yonma-yon** turgan takrorlarni birlashtiradi. Bu yerda ikkita `a` orasida `b` bor, shuning uchun hech narsa o'chmaydi. Avval `sort` qilish kerak.",
+      "example": "$ uniq ip.txt\na\nb\na\n$ sort ip.txt | uniq -c\n      2 a\n      1 b"
+    },
+    {
+      "id": "100-07",
+      "type": "does",
+      "section": "03-matn-bilan-ishlash",
+      "q": "`awk '{print $1}' access.log` nima chiqaradi?",
+      "options": [
+        "Faylning birinchi qatorini",
+        "Har qatorning birinchi ustunini",
+        "Birinchi so'z qatnashgan qatorlarni",
+        "Qatorlar sonini"
+      ],
+      "answer": 1,
+      "why": "awk har qatorni bo'sh joy bo'yicha ustunlarga bo'ladi: `$1` — 1-ustun, `$NF` — oxirgisi, `$0` — butun qator. access.log'da 1-ustun — IP.",
+      "example": "$ awk '{print $1}' access.log | head -n 3\n10.0.4.12\n10.0.4.12\n192.168.1.7"
+    },
+    {
+      "id": "100-08",
+      "type": "type",
+      "section": "03-matn-bilan-ishlash",
+      "q": "access.log'dagi IP'lar (1-ustun) nechtadan so'rov yuborganini sanang: eng ko'pi tepada bo'lsin.",
+      "answers": [
+        "awk '{print $1}' access.log | sort | uniq -c | sort -rn",
+        "awk '{print $1}' access.log | sort | uniq -c | sort -nr",
+        "cut -d' ' -f1 access.log | sort | uniq -c | sort -rn",
+        "cut -d' ' -f1 access.log | sort | uniq -c | sort -nr",
+        "cut -d ' ' -f1 access.log | sort | uniq -c | sort -rn",
+        "cut -d ' ' -f1 access.log | sort | uniq -c | sort -nr"
+      ],
+      "why": "awk 1-ustunni ajratadi, `sort` bir xil IP'larni yonma-yon qo'yadi, `uniq -c` sanaydi, `sort -rn` son bo'yicha kamayish tartibida saralaydi.",
+      "example": "$ awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -n 3\n    212 10.0.4.12\n     97 192.168.1.7\n     12 10.0.4.30"
+    },
+    {
+      "id": "100-09",
+      "type": "output",
+      "section": "03-matn-bilan-ishlash",
+      "q": "Ekranga nima chiqadi?",
+      "code": "echo \"salom dunyo\" | tr a-z A-Z",
+      "options": [
+        "salom dunyo",
+        "SALOM DUNYO",
+        "Salom Dunyo",
+        "A-Z"
+      ],
+      "answer": 1,
+      "why": "`tr` birinchi to'plamdagi har belgini ikkinchisidagi mos belgiga almashtiradi: `a`→`A`, ..., `z`→`Z`. Bo'sh joy to'plamda yo'q — o'zgarmaydi.",
+      "example": "$ echo \"salom dunyo\" | tr a-z A-Z\nSALOM DUNYO\n$ echo \"a-b-c\" | tr -d '-'\nabc"
+    },
+    {
+      "id": "100-10",
+      "type": "error",
+      "section": "03-matn-bilan-ishlash",
+      "q": "Oddiy user `/etc/hosts` oxiriga qator qo'shmoqchi, lekin `Permission denied` oldi. Xato nimada?",
+      "code": "sudo echo \"10.0.0.5 db\" >> /etc/hosts",
+      "options": [
+        "`echo` sudo bilan ishlamaydi",
+        "`>>` ni sudo emas, oddiy user'ning shell'i ochadi",
+        "`/etc/hosts` ga hech kim yoza olmaydi",
+        "`>>` o'rniga `>` kerak"
+      ],
+      "answer": 1,
+      "why": "Redirection'ni buyruq emas, shell bajaradi — sudo faqat `echo` ga root huquqi beradi. To'g'risi: `echo \"10.0.0.5 db\" | sudo tee -a /etc/hosts` — faylni root bo'lib ishlayotgan `tee` ochadi.",
+      "example": "$ echo \"10.0.0.5 db\" | sudo tee -a /etc/hosts\n10.0.0.5 db\n$ tail -n 1 /etc/hosts\n10.0.0.5 db"
+    },
+    {
+      "id": "100-11",
+      "type": "type",
+      "section": "03-matn-bilan-ishlash",
+      "q": "`app.conf` faylining o'zida hamma `8080` larni `9090` ga almashtiring (`sed` bilan).",
+      "answers": [
+        "sed -i 's/8080/9090/g' app.conf",
+        "sed -i \"s/8080/9090/g\" app.conf"
+      ],
+      "why": "`s/eski/yangi/g` — almashtirish, `g` — qatordagi hamma mosliklar. `-i` natijani ekranga emas, faylning o'ziga yozadi. Avval `-i` siz ishlatib natijani tekshirish xavfsizroq.",
+      "example": "$ grep 8080 app.conf\nlisten 8080;\n$ sed -i 's/8080/9090/g' app.conf\n$ grep 9090 app.conf\nlisten 9090;"
+    },
+    {
+      "id": "100-12",
+      "type": "does",
+      "section": "03-matn-bilan-ishlash",
+      "q": "`diff -u eski.conf yangi.conf` chiqishidagi `+` bilan boshlangan qator nimani bildiradi?",
+      "options": [
+        "Faqat eski faylda bor qator",
+        "Faqat yangi faylda bor (qo'shilgan) qator",
+        "Ikkala faylda ham bir xil qator",
+        "Xato qator"
+      ],
+      "answer": 1,
+      "why": "Unified formatda `-` — birinchi (eski) fayldan olib tashlangan, `+` — ikkinchi (yangi) faylga qo'shilgan qator. Bo'sh joy bilan boshlanganlari — kontekst, o'zgarmagan.",
+      "example": "$ diff -u eski.conf yangi.conf\n--- eski.conf\n+++ yangi.conf\n@@ -1,2 +1,2 @@\n server_name cs50.uz;\n-listen 80;\n+listen 8080;"
+    },
+    {
+      "id": "100-13",
+      "type": "does",
+      "section": "04-qidirish",
+      "q": "`locate` yangi yaratilgan faylni topmayapti, `find` esa topyapti. Sabab?",
+      "options": [
+        "`locate` faqat root uchun ishlaydi",
+        "`locate` tayyor bazadan qidiradi, baza hali yangilanmagan",
+        "`locate` faqat `/usr` ichidan qidiradi",
+        "Fayl yashirin"
+      ],
+      "answer": 1,
+      "why": "`locate` diskni aylanmaydi — kuniga bir marta yangilanadigan bazadan o'qiydi, shuning uchun tez. Yangi fayl `sudo updatedb` dan keyin chiqadi. `find` har safar diskni o'zi aylanadi.",
+      "example": "$ touch ~/yangi.txt && locate yangi.txt\n$ sudo updatedb && locate yangi.txt\n/home/deploy/yangi.txt"
+    },
+    {
+      "id": "100-14",
+      "type": "output",
+      "section": "04-qidirish",
+      "q": "Ekranga nima chiqadi?",
+      "code": "type cd",
+      "options": [
+        "/usr/bin/cd",
+        "cd is a shell builtin",
+        "cd: not found",
+        "alias cd='cd'"
+      ],
+      "answer": 1,
+      "why": "`cd` alohida dastur emas, shell'ning ichki (builtin) buyrug'i. `type` alias, builtin va fayllarni ajratib ko'rsatadi; `which` esa faqat `PATH` dagi fayllarni ko'radi.",
+      "example": "$ type cd\ncd is a shell builtin\n$ type ls\nls is aliased to `ls --color=auto'\n$ which python3\n/usr/bin/python3"
+    },
+    {
+      "id": "100-15",
+      "type": "error",
+      "section": "05-ruxsatlar-va-foydalanuvchilar",
+      "q": "`ali` `sudo` guruhida edi. Bu buyruqdan keyin u sudo ishlata olmay qoldi. Nega?",
+      "code": "sudo usermod -G docker ali",
+      "options": [
+        "docker guruhi sudo'ni bloklaydi",
+        "`-a` siz `-G` boshqa hamma qo'shimcha guruhlarni almashtiradi",
+        "usermod faqat yangi user uchun ishlaydi",
+        "Parol o'zgarib qoldi"
+      ],
+      "answer": 1,
+      "why": "`-G` qo'shimcha guruhlar ro'yxatini **almashtiradi** — `ali` endi faqat `docker` da. Qo'shish uchun `-aG` (append). Guruh o'zgarishi yangi login'dan keyin kuchga kiradi.",
+      "example": "$ sudo usermod -aG docker ali\n$ groups ali\nali : ali sudo docker"
+    },
+    {
+      "id": "100-16",
+      "type": "type",
+      "section": "05-ruxsatlar-va-foydalanuvchilar",
+      "q": "`deploy` user'iga uning to'liq muhiti (home, PATH) bilan o'ting (`su` bilan).",
+      "answers": [
+        "su - deploy",
+        "su -l deploy",
+        "su --login deploy"
+      ],
+      "why": "`su -` login shell ochadi: home katalog, `PATH` va boshqa o'zgaruvchilar o'sha user'niki bo'ladi. `-` siz `su deploy` joriy muhitni saqlab qoladi.",
+      "example": "$ su - deploy\nPassword:\ndeploy@server:~$ pwd\n/home/deploy"
+    },
+    {
+      "id": "100-17",
+      "type": "does",
+      "section": "05-ruxsatlar-va-foydalanuvchilar",
+      "q": "`sudo userdel -r ali` dagi `-r` nima qiladi?",
+      "options": [
+        "Faqat parolni o'chiradi",
+        "User bilan birga home katalogini ham o'chiradi",
+        "User'ni qayta tiklaydi",
+        "Rekursiv guruhlarni o'chiradi"
+      ],
+      "answer": 1,
+      "why": "`userdel` o'zi faqat hisobni o'chiradi, `/home/ali` qoladi. `-r` home katalog va pochta qutisini ham o'chiradi — qaytarib bo'lmaydi.",
+      "example": "$ sudo userdel -r ali\n$ id ali\nid: 'ali': no such user\n$ ls /home\ndeploy"
+    },
+    {
+      "id": "100-18",
+      "type": "does",
+      "section": "06-protsesslar",
+      "q": "`pgrep -a nginx` nima qiladi?",
+      "options": [
+        "nginx protsesslarini o'ldiradi",
+        "nginx protsesslarining PID'larini buyruq qatori bilan chiqaradi",
+        "nginx'ni qayta ishga tushiradi",
+        "nginx loglarini ko'rsatadi"
+      ],
+      "answer": 1,
+      "why": "`pgrep` naqsh bo'yicha faqat PID topadi, signal yubormaydi; `-a` buyruq qatorini ham chiqaradi. Signal yuboradigan juftligi — `pkill`.",
+      "example": "$ pgrep -a nginx\n812 nginx: master process /usr/sbin/nginx\n813 nginx: worker process"
+    },
+    {
+      "id": "100-19",
+      "type": "does",
+      "section": "06-protsesslar",
+      "q": "`killall` va `pkill` farqi?",
+      "options": [
+        "Farqi yo'q",
+        "`killall` aniq nom bo'yicha, `pkill` naqsh (nomning bir qismi) bo'yicha signal yuboradi",
+        "`killall` faqat SIGKILL yuboradi",
+        "`pkill` faqat bitta protsessni o'ldiradi"
+      ],
+      "answer": 1,
+      "why": "`killall sleep` faqat nomi aynan `sleep` bo'lganlarni topadi. `pkill sle` nomida `sle` bor hammasini ushlaydi, `-f` bilan butun buyruq qatoridan qidiradi. Ikkalasi ham default SIGTERM yuboradi.",
+      "example": "$ pgrep -a -f app.py\n2201 python3 app.py\n$ pkill -f \"python3 app.py\"\n$ pgrep -f app.py; echo $?\n1"
+    },
+    {
+      "id": "100-20",
+      "type": "does",
+      "section": "07-tizim-malumoti-va-disklar",
+      "q": "`free -h` da `free` ustuni 200Mi, `available` esa 5.1Gi. Yangi dastur uchun qancha RAM bor?",
+      "options": [
+        "200 MB",
+        "Taxminan 5.1 GB",
+        "0 — RAM tugagan",
+        "5.3 GB"
+      ],
+      "answer": 1,
+      "why": "Linux bo'sh RAM'ni disk keshi uchun ishlatadi (`buff/cache`) va kerak bo'lganda bo'shatadi. Haqiqiy foydalanish mumkin bo'lgan RAM — `available` ustuni.",
+      "example": "$ free -h\n       total  used  free  shared  buff/cache  available\nMem:   7.7Gi  2.4Gi 200Mi  12Mi   5.1Gi       5.1Gi"
+    },
+    {
+      "id": "100-21",
+      "type": "type",
+      "section": "07-tizim-malumoti-va-disklar",
+      "q": "Kernel versiyasini chiqaring.",
+      "answers": [
+        "uname -r"
+      ],
+      "why": "`uname -r` — kernel release. `-a` hamma ma'lumotni (kernel nomi, host, versiya, arxitektura) bir qatorda beradi. Yangi kernel reboot'dan keyin kuchga kiradi.",
+      "example": "$ uname -r\n6.8.0-45-generic\n$ uname -m\nx86_64"
+    },
+    {
+      "id": "100-22",
+      "type": "does",
+      "section": "07-tizim-malumoti-va-disklar",
+      "q": "`uptime` chiqishidagi `load average: 0.50, 0.30, 0.20` dagi uch son nima?",
+      "options": [
+        "CPU, RAM va disk sarfi",
+        "Oxirgi 1, 5 va 15 daqiqadagi o'rtacha yuklama",
+        "Ishlayotgan, uxlayotgan va zombie protsesslar",
+        "Kun, soat va daqiqa"
+      ],
+      "answer": 1,
+      "why": "Load average — CPU navbatida turgan (va ishlayotgan) protsesslarning o'rtacha soni: 1, 5 va 15 daqiqa uchun. CPU soniga (`nproc`) teng yoki kichik bo'lsa — normal.",
+      "example": "$ uptime\n 10:15:02 up 12 days,  3:41,  1 user,  load average: 0.50, 0.30, 0.20\n$ nproc\n2"
+    },
+    {
+      "id": "100-23",
+      "type": "does",
+      "section": "07-tizim-malumoti-va-disklar",
+      "q": "Server kutilmaganda protsessni o'ldirdi. Kernel'ning \"Out of memory\" xabarini qayerdan ko'rasiz?",
+      "options": [
+        "`free -h`",
+        "`sudo dmesg -T`",
+        "`lsblk`",
+        "`uptime`"
+      ],
+      "answer": 1,
+      "why": "`dmesg` kernel xabarlarini ko'rsatadi: disk, USB, tarmoq kartasi va OOM killer. `-T` vaqtni odam o'qiydigan formatda beradi.",
+      "example": "$ sudo dmesg -T | grep -i 'out of memory'\n[Thu Mar 12 10:02:11 2025] Out of memory: Killed process 2201 (python3)"
+    },
+    {
+      "id": "100-24",
+      "type": "error",
+      "section": "07-tizim-malumoti-va-disklar",
+      "q": "Diskni uzmoqchisiz. Nima xato?",
+      "code": "sudo unmount /mnt",
+      "options": [
+        "`/mnt` ga ulab bo'lmaydi",
+        "Buyruq nomi `umount`, `unmount` emas",
+        "`-r` opsiyasi kerak",
+        "sudo kerak emas"
+      ],
+      "answer": 1,
+      "why": "Buyruq tarixan `umount` deb yoziladi (n harfisiz) — `unmount` yo'q, shell `command not found` beradi. \"target is busy\" chiqsa, katalog ichida turgan shell yoki ochiq fayl bor.",
+      "example": "$ sudo unmount /mnt\nsudo: unmount: command not found\n$ sudo umount /mnt\n$ lsblk | grep sdb1\n└─sdb1   8:17   0  50G  0 part"
+    },
+    {
+      "id": "100-25",
+      "type": "does",
+      "section": "08-tarmoq",
+      "q": "Sayt sekin ochilyapti va paket yo'lning qaysi router'ida kechikayotganini bilmoqchisiz. Qaysi buyruq?",
+      "options": [
+        "`ping`",
+        "`traceroute`",
+        "`nslookup`",
+        "`ss -tlnp`"
+      ],
+      "answer": 1,
+      "why": "`traceroute` paket yo'lidagi har bir router'ni (hop) va unga yetish vaqtini ko'rsatadi. `ping` faqat oxirgi host bilan aloqa va umumiy kechikishni beradi.",
+      "example": "$ traceroute 8.8.8.8\n 1  192.168.1.1  1.2 ms\n 2  10.20.0.1    8.4 ms\n 3  * * *\n 4  8.8.8.8      24.9 ms"
+    },
+    {
+      "id": "100-26",
+      "type": "does",
+      "section": "08-tarmoq",
+      "q": "`rsync -av site/ server:/var/www/site/` va `rsync -av site server:/var/www/site/` farqi?",
+      "options": [
+        "Farqi yo'q",
+        "`site/` papkaning ichini, `site` papkaning o'zini ko'chiradi",
+        "`site/` faqat yashirin fayllarni ko'chiradi",
+        "Ikkinchisi xato beradi"
+      ],
+      "answer": 1,
+      "why": "Manba oxiridagi `/` \"ichidagilarni\" degani. `/` siz papkaning o'zi ko'chadi va `/var/www/site/site/` hosil bo'ladi. `--delete` bilan ishlashdan oldin `-n` (dry run) bilan tekshiring.",
+      "example": "$ rsync -avn site/ deploy@1.2.3.4:/var/www/site/\nsending incremental file list\nindex.html\ncss/app.css"
+    },
+    {
+      "id": "100-27",
+      "type": "type",
+      "section": "09-arxivlash-va-siqish",
+      "q": "`/etc/nginx` ni gzip bilan siqilgan `backup.tar.gz` arxiviga oling.",
+      "answers": [
+        "tar -czf backup.tar.gz /etc/nginx",
+        "tar czf backup.tar.gz /etc/nginx",
+        "tar -zcf backup.tar.gz /etc/nginx",
+        "tar -cvzf backup.tar.gz /etc/nginx",
+        "tar -czvf backup.tar.gz /etc/nginx",
+        "sudo tar -czf backup.tar.gz /etc/nginx"
+      ],
+      "why": "`c` — create, `z` — gzip, `f` — undan keyin darhol arxiv nomi. Shuning uchun `f` oxirida turadi: `-czf arxiv.tar.gz`. Ochish — `-xzf`, ichini ko'rish — `-tzf`.",
+      "example": "$ tar -czf backup.tar.gz /etc/nginx\ntar: Removing leading `/' from member names\n$ tar -tzf backup.tar.gz | head -n 2\netc/nginx/\netc/nginx/nginx.conf"
+    },
+    {
+      "id": "100-28",
+      "type": "output",
+      "section": "09-arxivlash-va-siqish",
+      "q": "Katalogda faqat `access.log` bor. Natija nima?",
+      "code": "gzip access.log\nls",
+      "options": [
+        "access.log",
+        "access.log  access.log.gz",
+        "access.log.gz",
+        "access.gz"
+      ],
+      "answer": 2,
+      "why": "`gzip` siqilgan faylni yaratib, **aslini o'chiradi**. Aslini saqlash uchun `gzip -k`. Ochish — `gunzip` yoki `gzip -d`.",
+      "example": "$ gzip access.log && ls\naccess.log.gz\n$ zcat access.log.gz | head -n 1\n10.0.4.12 - - [12/Mar/2025:10:00:01] \"GET / HTTP/1.1\" 200 612"
+    },
+    {
+      "id": "100-29",
+      "type": "calc",
+      "section": "10-paketlar-servislar-va-avtomatlashtirish",
+      "q": "Cron qatori `0 3 * * 1 /home/deploy/backup.sh` qachon ishlaydi?",
+      "options": [
+        "Har kuni 03:00 da",
+        "Har dushanba 03:00 da",
+        "Har oyning 1-kuni 03:00 da",
+        "Har 3 soatda"
+      ],
+      "answer": 1,
+      "why": "Maydonlar: daqiqa (0), soat (3), oy kuni (*), oy (*), hafta kuni (1 = dushanba; 0 yoki 7 = yakshanba). Demak, har dushanba 03:00.",
+      "example": "$ crontab -l\n0 3 * * 1 /home/deploy/backup.sh >> /home/deploy/cron.log 2>&1\n*/5 * * * * /home/deploy/check.sh"
+    },
+    {
+      "id": "100-30",
+      "type": "does",
+      "section": "10-paketlar-servislar-va-avtomatlashtirish",
+      "q": "To'g'rimi: `crontab -r` hamma cron vazifalarini so'ramasdan o'chiradi.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 0,
+      "why": "`-r` (remove) user'ning butun crontab'ini darhol o'chiradi va tasdiq so'ramaydi. U klaviaturada `-e` yonida turadi — ehtiyot bo'ling, avval `crontab -l > cron.bak`.",
+      "example": "$ crontab -l > cron.bak\n$ crontab -r\n$ crontab -l\nno crontab for deploy\n$ crontab cron.bak"
+    },
+    {
+      "id": "100-31",
+      "type": "type",
+      "section": "10-paketlar-servislar-va-avtomatlashtirish",
+      "q": "O'rnatilgan paketlar ichidan `nginx` borligini `dpkg` bilan tekshiring.",
+      "answers": [
+        "dpkg -l | grep nginx",
+        "dpkg -l nginx",
+        "dpkg -l '*nginx*'"
+      ],
+      "why": "`dpkg -l` o'rnatilgan paketlar ro'yxati; boshidagi `ii` — o'rnatilgan. `apt` yuklab olish va bog'liqliklarni hal qiladi, `dpkg` esa faqat lokal `.deb` bilan ishlaydi.",
+      "example": "$ dpkg -l | grep nginx\nii  nginx         1.24.0-2ubuntu7  amd64  small, powerful, scalable web/proxy server\nii  nginx-common  1.24.0-2ubuntu7  all    small, powerful, scalable web/proxy server - common files"
+    },
+    {
+      "id": "100-32",
+      "type": "does",
+      "section": "11-shell-muhiti-va-yordam",
+      "q": "`env APP_ENV=test ./app` nima qiladi?",
+      "options": [
+        "`APP_ENV` ni butun shell uchun doimiy o'rnatadi",
+        "`./app` ni faqat shu ishga tushirish uchun `APP_ENV=test` bilan ishga tushiradi",
+        "`APP_ENV` ni o'chiradi",
+        "Muhit o'zgaruvchilari ro'yxatini faylga yozadi"
+      ],
+      "answer": 1,
+      "why": "`env VAR=qiymat cmd` o'zgaruvchini faqat shu buyruq uchun beradi, shell'da qolmaydi. Doimiy (bola protsesslarga ham) — `export`. Argumentsiz `env` — hamma o'zgaruvchilar ro'yxati.",
+      "example": "$ env APP_ENV=test ./app\nmode: test\n$ echo \"[$APP_ENV]\"\n[]"
+    },
+    {
+      "id": "100-33",
+      "type": "type",
+      "section": "11-shell-muhiti-va-yordam",
+      "q": "Disk holatini (`df -h`) har 2 soniyada yangilab kuzating.",
+      "answers": [
+        "watch -n 2 df -h",
+        "watch -n2 df -h",
+        "watch df -h",
+        "watch -n 2 'df -h'",
+        "watch -n 2 \"df -h\""
+      ],
+      "why": "`watch` buyruqni har N soniyada (default 2) qayta ishga tushiradi va ekranni yangilaydi; `-d` o'zgargan joylarni belgilaydi. Chiqish — Ctrl+C.",
+      "example": "$ watch -n 2 df -h\nEvery 2.0s: df -h\nFilesystem  Size  Used Avail Use% Mounted on\n/dev/vda1    25G  9.1G   15G  38% /"
+    }
+  ]
+}
