@@ -388,6 +388,287 @@
       ],
       "why": "`traceroute` TTL'ni 1, 2, 3... qilib paket yuboradi va har rauterdan \"Time to live exceeded\" javobini oladi — shunday yo'l ko'rinadi.",
       "example": "$ traceroute 42.uz\n 1  192.168.1.1   1.2 ms\n 2  10.20.0.1     4.8 ms\n 3  * * *\n 4  185.1.2.3    12.5 ms"
+    },
+    {
+      "id": "11-27",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "TCP handshake'ning to'g'ri tartibi qaysi?",
+      "options": [
+        "ACK → SYN → SYN-ACK",
+        "SYN → SYN-ACK → ACK",
+        "SYN → ACK → FIN",
+        "SYN-ACK → SYN → ACK"
+      ],
+      "answer": 1,
+      "why": "Mijoz SYN yuboradi, server SYN-ACK bilan javob beradi, mijoz ACK bilan tasdiqlaydi. Shundan keyingina ma'lumot yuboriladi.",
+      "example": "mijoz ──► SYN ──────► server\nmijoz ◄── SYN-ACK ◄── server\nmijoz ──► ACK ──────► server"
+    },
+    {
+      "id": "11-28",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "TCP bo'laklarni qabul qiluvchida to'g'ri tartibda yig'ish uchun nimadan foydalanadi?",
+      "options": [
+        "TTL",
+        "Port raqami",
+        "Tartib raqami (sequence number)",
+        "MAC manzil"
+      ],
+      "answer": 2,
+      "why": "TCP har bo'lakka tartib raqami beradi. Qabul qiluvchi shu raqamlar bo'yicha yig'adi va ACK bilan tasdiqlaydi; tasdiqlanmagani qayta yuboriladi.",
+      "example": "$ sudo tcpdump -n -c 2 port 22\n... Flags [P.], seq 1:37, ack 1, length 36\n... Flags [.], ack 37, length 0"
+    },
+    {
+      "id": "11-29",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Uy rauteri internetdan kelgan javobni qaysi noutbukka berishni qayerdan biladi?",
+      "options": [
+        "Har noutbukning public IP'si bor",
+        "Ulanishni kim boshlaganini port bo'yicha eslab qoladi (NAT)",
+        "Javobni hamma qurilmaga yuboradi",
+        "DNS orqali"
+      ],
+      "answer": 1,
+      "why": "Uydagi qurilmalarda private IP bor. Rauter chiquvchi ulanishni qaysi qurilma boshlaganini port bo'yicha eslab qoladi va javobni o'shanga qaytaradi — bu NAT.",
+      "example": "$ ip -4 addr | grep inet\n    inet 192.168.1.23/24 ... wlan0   # private\n$ curl ifconfig.me\n84.54.70.12                           # rauterning public IP'si"
+    },
+    {
+      "id": "11-30",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Quyidagi port raqamlaridan qaysi birini `nc -l` bilan ochib BO'LMAYDI?",
+      "options": [
+        "65534",
+        "8001",
+        "65567",
+        "1025"
+      ],
+      "answer": 2,
+      "why": "Port 16 bitli son: eng kattasi 65535. 65567 undan katta, shuning uchun xato beradi.",
+      "example": "$ nc -l 65567\nnc: getaddrinfo: nodename nor servname provided, or not known\n$ nc -l 65534      # ishlaydi"
+    },
+    {
+      "id": "11-31",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverga 100 000 mijoz 443-portga ulangan. Ulanishlarni bir-biridan nima ajratadi?",
+      "options": [
+        "Har mijozga server alohida port ochadi",
+        "Mijozning IP manzili va porti",
+        "Faqat TTL",
+        "Ular ajratilmaydi"
+      ],
+      "answer": 1,
+      "why": "Hamma mijoz serverning bitta portiga ulanadi. Har ulanish 4 qiymat bilan ajratiladi: mijoz IP, mijoz porti, server IP, server porti.",
+      "example": "$ ss -tn state established '( sport = :443 )' | head -3\nRecv-Q Send-Q Local Address:Port  Peer Address:Port\n0      0      10.0.0.5:443        85.1.2.3:51514\n0      0      10.0.0.5:443        85.1.2.3:51518"
+    },
+    {
+      "id": "11-32",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "`netstat` natijasidagi bu qatordagi ulanish qanday holatda?",
+      "code": "Proto Recv-Q Send-Q Local Address     Foreign Address    State\ntcp        0      0 10.0.0.5:8081     85.1.2.3:51514     TIME_WAIT",
+      "options": [
+        "Ulanish ishlayapti",
+        "Ulanish yopilgan, tizim kechikkan paketlarni kutyapti",
+        "Port faqat eshitilyapti",
+        "UDP ulanish"
+      ],
+      "answer": 1,
+      "why": "`TIME_WAIT` — ulanish yopilgan, lekin tizim kechikkan paketlar uchun biroz kutib turibdi. Ishlayotgan ulanish `ESTABLISHED` bo'ladi.",
+      "example": "$ netstat -an | grep -c EST       # ishlayotganlar\n$ netstat -an | grep -c TIME_WAIT # yopilganlar"
+    },
+    {
+      "id": "11-33",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "Python'da fayllarni ro'yxatda ochiq saqlab, 10 000 tasini ochmoqchi bo'ldingiz. Shu xato chiqdi. `ulimit -n` qancha?",
+      "code": "OSError: [Errno 24] Too many open files: 'file_1021'",
+      "options": [
+        "1021",
+        "1024",
+        "10000",
+        "65535"
+      ],
+      "answer": 1,
+      "why": "0, 1, 2 deskriptorlar boshidan band, `file_0`…`file_1020` (1021 ta) ochildi: 3 + 1021 = 1024. Keyingisida limit tugadi.",
+      "example": "$ ulimit -n\n1024\n$ ulimit -n 4096   # joriy shell uchun oshirish"
+    },
+    {
+      "id": "11-34",
+      "type": "error",
+      "section": "mashq",
+      "q": "Brauzer bu qo'lda yozilgan javobni sahifa sifatida ko'rsatmadi. Birinchi qatordagi xato nima?",
+      "code": "200 OK HTTP/1.1\n\n<h1>Salom, Devopschilar!</h1>",
+      "options": [
+        "`200` o'rniga `404` yozish kerak",
+        "Versiya boshida bo'lishi kerak: `HTTP/1.1 200 OK`",
+        "`OK` kichik harfda yozilishi kerak",
+        "Birinchi qator kerak emas"
+      ],
+      "answer": 1,
+      "why": "Javobning status line'ida versiya boshida turadi: `HTTP/1.1 200 OK`. So'rovda esa versiya oxirida (`GET / HTTP/1.1`).",
+      "example": "$ printf 'HTTP/1.1 200 OK\\r\\nContent-Type: text/html\\r\\nContent-Length: 29\\r\\n\\r\\n<h1>Salom, Devopschilar!</h1>' > response.http\n$ nc -l 8001 < response.http"
+    },
+    {
+      "id": "11-35",
+      "type": "does",
+      "section": "mashq",
+      "q": "Javob yuborildi, lekin ulanish ochiq va brauzer \"yuklanyapti\" holatida qoldi. Nima yetishmayapti?",
+      "options": [
+        "`Host` header",
+        "`Content-Length` (yoki javobdan keyin ulanishni yopish)",
+        "`User-Agent`",
+        "`Cookie`"
+      ],
+      "answer": 1,
+      "why": "Brauzer javob qayerda tugashini bilishi kerak: `Content-Length` body baytlarini aytadi. Aks holda ulanish yopilguncha kutadi.",
+      "example": "$ printf '<h1>Salom, Devopschilar!</h1>' | wc -c\n29"
+    },
+    {
+      "id": "11-36",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Bitta serverda bir nechta domen bor. nginx so'rov qaysi saytga ekanini qaysi header'dan biladi?",
+      "options": [
+        "`User-Agent`",
+        "`Accept`",
+        "`Host`",
+        "`Connection`"
+      ],
+      "answer": 2,
+      "why": "`Host` header so'ralgan domenni aytadi. nginx (yoki jprq kabi tunnel) shu bo'yicha so'rovni kerakli saytga yo'naltiradi.",
+      "example": "$ nc -l 8001\nGET / HTTP/1.1\nHost: localhost:8001\nUser-Agent: ..."
+    },
+    {
+      "id": "11-37",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "gRPC asosan qaysi transport ustida ishlaydi?",
+      "options": [
+        "UDP",
+        "HTTP/2, ya'ni TCP",
+        "ICMP",
+        "QUIC, ya'ni UDP"
+      ],
+      "answer": 1,
+      "why": "gRPC HTTP/2 ustida, demak TCP orqali ishlaydi. UDP (QUIC) ustida HTTP/3 ishlaydi.",
+      "example": "HTTP/1.1, HTTP/2, gRPC ──► TCP ──► IP\nHTTP/3 ──► QUIC, UDP ──► IP"
+    },
+    {
+      "id": "11-38",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`python3 -m http.server` ni faqat o'z kompyuteringizdan ochiladigan qilish uchun nima qo'shasiz?",
+      "options": [
+        "`--port 80`",
+        "`--bind 127.0.0.1`",
+        "`--private`",
+        "`-l`"
+      ],
+      "answer": 1,
+      "why": "Odatda server hamma interfeysda eshitadi — tarmoqdagilar ham ko'radi. `--bind 127.0.0.1` uni faqat loopback'ga bog'laydi.",
+      "example": "$ python3 -m http.server 8000 --bind 127.0.0.1\nServing HTTP on 127.0.0.1 port 8000 (http://127.0.0.1:8000/) ..."
+    },
+    {
+      "id": "11-39",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Admin `sshd_config` da shunday qildi va SSH'ni restart qildi, lekin parol bilan kirish hamon ishlayapti. Nega?",
+      "code": "# PasswordAuthentication yes\nPermitEmptyPasswords no",
+      "options": [
+        "Restart yetarli emas, reboot kerak",
+        "`#` qator izoh: parametr odatiy `yes` qiymatiga qaytdi",
+        "`PermitEmptyPasswords no` parolni yoqadi",
+        "Fayl nomi `ssh_config` bo'lishi kerak"
+      ],
+      "answer": 1,
+      "why": "Izohga olingan qator \"yo'q\" degani emas — parametr odatiy qiymatini oladi, `PasswordAuthentication` niki esa `yes`. `PasswordAuthentication no` deb aniq yozish kerak.",
+      "example": "$ sudo sshd -T | grep -i passwordauthentication\npasswordauthentication yes"
+    },
+    {
+      "id": "11-40",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Qaysi fayl SSH **serverining** sozlamasi (sizga ulanishganda)?",
+      "options": [
+        "`/etc/ssh/ssh_config`",
+        "`/etc/ssh/sshd_config`",
+        "`~/.ssh/known_hosts`",
+        "`~/.ssh/authorized_keys`"
+      ],
+      "answer": 1,
+      "why": "`sshd_config` — server (sshd) sozlamasi. `ssh_config` — mijoz sozlamasi, siz boshqa serverga ulanganda ishlaydi. Farqi bitta `d`.",
+      "example": "$ sudo sshd -t && sudo systemctl restart ssh\n$ sudo sshd -T | grep -i permitrootlogin"
+    },
+    {
+      "id": "11-41",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "SSH kalit bilan ulanmayapti va shu xatoni berdi. To'g'ri yechim?",
+      "code": "Permissions 0644 for '/home/u/.ssh/id_ed25519' are too open.\nWARNING: UNPROTECTED PRIVATE KEY FILE!",
+      "options": [
+        "`chmod 644 ~/.ssh/id_ed25519`",
+        "`chmod 600 ~/.ssh/id_ed25519`",
+        "`chmod 777 ~/.ssh`",
+        "Kalitni `authorized_keys` ga ko'chirish"
+      ],
+      "answer": 1,
+      "why": "Private key'ni boshqalar o'qiy olsa, SSH uni rad etadi. Private key — 600 (faqat egasi), 644 faqat `.pub` uchun.",
+      "example": "$ chmod 600 ~/.ssh/id_ed25519\n$ ls -l ~/.ssh/id_ed25519\n-rw------- 1 u u 411 ... id_ed25519"
+    },
+    {
+      "id": "11-42",
+      "type": "does",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Masofadagi serverda `ufw` ni yoqishdan oldin nima qilish kerak?",
+      "options": [
+        "`sudo ufw deny 22`",
+        "SSH portiga ruxsat berish: `sudo ufw allow 22/tcp`",
+        "sshd'ni o'chirish",
+        "Hech narsa, ufw SSH'ni o'zi ochadi"
+      ],
+      "answer": 1,
+      "why": "Yoqilgan ufw kiruvchi ulanishlarni yopadi. SSH portiga ruxsat bermasangiz, o'zingiz ham serverga kira olmay qolasiz.",
+      "example": "$ sudo ufw allow 22/tcp\n$ sudo ufw enable\n$ sudo ufw status\n22/tcp    ALLOW    Anywhere"
+    },
+    {
+      "id": "11-43",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "8001-portni eshitadigan netcat serverini ishga tushiring.",
+      "answers": [
+        "nc -l 8001",
+        "netcat -l 8001",
+        "nc -l -p 8001"
+      ],
+      "why": "`-l` — listen. Boshqa kompyuterdan `nc SERVER_IP 8001` bilan ulanib, chat qilish mumkin.",
+      "example": "$ nc -l 8001\nsalom chat"
+    },
+    {
+      "id": "11-44",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "O'rnatilgan (ESTABLISHED) ulanishlar sonini `netstat` va `grep` bilan sanang.",
+      "answers": [
+        "netstat -an | grep -c EST",
+        "netstat -an | grep -c ESTABLISHED"
+      ],
+      "why": "`grep -c` mos qatorlar sonini chiqaradi. WhatsApp 2011-yilda shu buyruq bilan bitta serverda 1 016 313 ulanishni sanagan.",
+      "example": "$ netstat -an | grep -c EST\n42"
+    },
+    {
+      "id": "11-45",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Parol so'ramasdan, faqat kalit bilan `user@SERVER_IP` da `hostname` ni bajaring (kalit ishlamasa xato bersin).",
+      "answers": [
+        "ssh -o BatchMode=yes user@SERVER_IP hostname"
+      ],
+      "why": "`BatchMode=yes` parol so'rashni o'chiradi: kalit ishlasa buyruq bajariladi, ishlamasa darhol xato chiqadi.",
+      "example": "$ ssh -o BatchMode=yes devops@localhost hostname\nlab42"
     }
   ]
 }
