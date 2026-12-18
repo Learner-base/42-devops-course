@@ -1,0 +1,393 @@
+{
+  "note": "notes/11-ip-port-va-protokollar.md",
+  "questions": [
+    {
+      "id": "11-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "IP protokoli paket haqida nimani kafolatlaydi?",
+      "code": "$ ping -c 4 10.255.255.1\n4 packets transmitted, 0 received, 100% packet loss",
+      "options": [
+        "Paket albatta yetib borishini",
+        "Paketlar tartibi saqlanishini",
+        "Hech narsani: u faqat yetkazishga urinadi",
+        "Paket shifrlanishini"
+      ],
+      "answer": 2,
+      "why": "IP paketni yetkazishga urinadi, lekin kafolat bermaydi: paket yo'qolishi yoki tartibi almashishi mumkin. Yetkazishni TCP nazorat qiladi.",
+      "example": "$ ping -c 4 10.255.255.1\nPING 10.255.255.1 56(84) bytes of data.\n--- 10.255.255.1 ping statistics ---\n4 packets transmitted, 0 received, 100% packet loss"
+    },
+    {
+      "id": "11-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Paket rauterdan rauterga o'tganda TTL bilan nima bo'ladi?",
+      "code": "$ ping -c 1 -t 1 8.8.8.8\nFrom 192.168.1.1 icmp_seq=1 Time to live exceeded",
+      "options": [
+        "1 ga oshadi",
+        "1 ga kamayadi, 0 bo'lsa paket tashlanadi",
+        "O'zgarmaydi",
+        "255 ga qaytariladi"
+      ],
+      "answer": 1,
+      "why": "Har rauter TTL'ni 1 ga kamaytiradi. 0 ga yetsa paket tashlab yuboriladi — adashgan paket tarmoqda abadiy aylanmaydi.",
+      "example": "$ ping -c 1 -t 1 8.8.8.8\nFrom 192.168.1.1 icmp_seq=1 Time to live exceeded"
+    },
+    {
+      "id": "11-03",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Server paketni TTL=64 bilan yubordi. Sizga `ttl=57` bilan yetib keldi. Paket nechta rauterdan o'tgan?",
+      "code": "$ ping -c 1 example.com\n64 bytes from 93.184.215.14: icmp_seq=1 ttl=57 time=41.2 ms",
+      "options": [
+        "57",
+        "64",
+        "7",
+        "121"
+      ],
+      "answer": 2,
+      "why": "Har rauter TTL'ni 1 ga kamaytiradi: 64 − 57 = 7 ta rauter.",
+      "example": "$ ping -c 1 example.com\n64 bytes from 93.184.215.14: icmp_seq=1 ttl=57 time=41.2 ms\n# 64 - 57 = 7 hop"
+    },
+    {
+      "id": "11-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Nega IP manzil \"resurs\" deyiladi?",
+      "code": "$ ip -4 addr show wlan0 | grep inet\n    inet 192.168.1.23/24 ... dynamic wlan0   # rauter tayinlagan",
+      "options": [
+        "U CPU vaqtini sarflaydi",
+        "Uni har kim o'zi tanlab e'lon qila oladi",
+        "Manzillar cheklangan: ular taqsimlanadi va qurilmalarga tayinlanadi",
+        "U faqat IPv6 da bor"
+      ],
+      "answer": 2,
+      "why": "IP manzillar soni cheklangan. Ular hududlar va tashkilotlarga taqsimlanadi, so'ng qurilmalarga tayinlanadi — xuddi PID yoki fayl deskriptori kabi.",
+      "example": "$ ip -4 addr show wlan0 | grep inet\n    inet 192.168.1.23/24 brd 192.168.1.255 scope global dynamic wlan0\n# dynamic -> rauter (DHCP) tayinlagan"
+    },
+    {
+      "id": "11-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Katta rasm bitta paketga sig'masa, TCP nima qiladi?",
+      "options": [
+        "Rasmni yubormaydi",
+        "Uni bo'laklarga bo'lib yuboradi, yo'qolganini qayta yuboradi va tartibini tiklaydi",
+        "Faqat birinchi bo'lagini yuboradi",
+        "Uni UDP'ga o'tkazadi"
+      ],
+      "answer": 1,
+      "why": "TCP ma'lumotni bo'laklarga bo'ladi, har biri yetib borganini tekshiradi, yo'qolganini qayta yuboradi va tartibda yig'adi. Shuning uchun u ishonchli, lekin sekinroq.",
+      "example": "$ ss -ti state established '( dport = :22 )' | grep -o 'retrans:[0-9/]*'\nretrans:0/3\n# 3 ta bo'lak qayta yuborilgan"
+    },
+    {
+      "id": "11-06",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Quyidagilardan qaysi biri UDP'ga tegishli EMAS?",
+      "options": [
+        "Oldindan ulanish o'rnatmaydi",
+        "Yo'qolgan bo'lakni qayta yubormaydi",
+        "Bo'laklar tartibini nazorat qilmaydi",
+        "Yetib borganini tasdiqlashni kutadi"
+      ],
+      "answer": 3,
+      "why": "Yetib borishini tekshirish TCP'ning ishi. UDP ulanish o'rnatmaydi, qayta yubormaydi va tartibni nazorat qilmaydi — shuning uchun tez.",
+      "example": "$ sudo ss -ulnp | grep :53\nUNCONN 0 0 127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=512,fd=13))\n# UDP: LISTEN emas, UNCONN — ulanish yo'q"
+    },
+    {
+      "id": "11-07",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "UDP qisqartmasi qanday ochiladi?",
+      "options": [
+        "Universal Data Protocol",
+        "User Datagram Protocol",
+        "Unified Delivery Protocol",
+        "User Diagram Protocol"
+      ],
+      "answer": 1,
+      "why": "UDP — User Datagram Protocol. Datagram — mustaqil yuboriladigan bitta paket.",
+      "example": "$ grep -w 53 /etc/services\ndomain    53/tcp\ndomain    53/udp\n$ man 7 udp | head -3\nudp - User Datagram Protocol for IPv4"
+    },
+    {
+      "id": "11-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Video qo'ng'iroq yoki o'yin nega ko'pincha UDP ishlatadi?",
+      "options": [
+        "UDP shifrlangan",
+        "Kech kelgan bo'lakni kutgandan ko'ra o'tkazib yuborgan yaxshi",
+        "UDP har doim yetkazadi",
+        "TCP port ishlatmaydi"
+      ],
+      "answer": 1,
+      "why": "Jonli ovoz va rasmda kech kelgan bo'lak foydasiz. UDP qayta yuborish va tartibni kutmaydi, shuning uchun kechikish kam.",
+      "example": "$ sudo ss -ulnp\nUNCONN 0 0 0.0.0.0:3478 0.0.0.0:* users:((\"turnserver\",pid=901,fd=12))\n# video qo'ng'iroq serveri UDP'da"
+    },
+    {
+      "id": "11-09",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Paket kompyuterga yetib keldi. Uni qaysi dasturga berishni nima hal qiladi?",
+      "code": "$ sudo ss -tlnp | grep :22\nLISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=812,fd=3))",
+      "options": [
+        "IP manzil",
+        "TTL",
+        "Port raqami",
+        "MAC manzil"
+      ],
+      "answer": 2,
+      "why": "IP paketni kompyutergacha yetkazadi, port esa kompyuter ichidagi aniq dasturni belgilaydi.",
+      "example": "$ sudo ss -tlnp | grep :22\nLISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=812,fd=3))"
+    },
+    {
+      "id": "11-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverning bir vaqtda ushlab turadigan ulanishlar sonini nima cheklaydi?",
+      "code": "$ ulimit -n\n1024",
+      "options": [
+        "Faqat dastur kodi",
+        "Faqat CPU soni",
+        "Ochiq fayllar limiti, portlar diapazoni va tarmoq sozlamalari ham",
+        "Faqat disk hajmi"
+      ],
+      "answer": 2,
+      "why": "Har ulanish bitta fayl deskriptori. Ochiq fayllar limiti, portlar diapazoni va tarmoq parametrlarini DevOps sozlaydi — kod yolg'iz hal qilmaydi.",
+      "example": "$ ulimit -n\n1024\n$ ls /proc/$(pgrep -o nginx)/fd | wc -l\n37\n$ cat /proc/sys/net/ipv4/ip_local_port_range\n32768\t60999"
+    },
+    {
+      "id": "11-11",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Brauzerdagi sahifa nega o'zi TCP ochib, o'z protokolini qura olmaydi va nima ishlatadi?",
+      "options": [
+        "Brauzer TCP ochmaydi, WebSocket ishlatadi",
+        "Brauzer faqat UDP ishlatadi",
+        "Brauzer SSH ishlatadi",
+        "Brauzer to'g'ridan-to'g'ri IP ishlatadi"
+      ],
+      "answer": 0,
+      "why": "Mobil va desktop ilovalar TCP ochib, ustiga o'z protokolini qura oladi. Brauzerdagi sahifa buni qila olmaydi — ikki tomonlama doimiy aloqa uchun WebSocket ishlatadi.",
+      "example": "$ curl -i -H 'Connection: Upgrade' -H 'Upgrade: websocket' http://localhost:8080/ws\nHTTP/1.1 101 Switching Protocols\nUpgrade: websocket"
+    },
+    {
+      "id": "11-12",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "HTTP/3 qaysi muammoni kamaytiradi?",
+      "options": [
+        "DNS sekinligini",
+        "Head-of-line blocking: bitta yo'qolgan paket boshqa oqimlarni kutdiradi",
+        "Port yetishmasligini",
+        "Parol bilan kirishni"
+      ],
+      "answer": 1,
+      "why": "TCP'da bitta yo'qolgan paket butun ulanishdagi boshqa oqimlarni ham kutdiradi. HTTP/3 UDP ustida ishlaydi, shuning uchun oqimlar bir-birini to'smaydi va ulanish tezroq o'rnatiladi.",
+      "example": "$ curl -sI https://www.google.com | grep -i alt-svc\nalt-svc: h3=\":443\"; ma=2592000\n# h3 = HTTP/3, UDP 443 da"
+    },
+    {
+      "id": "11-13",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Firewall nimani nazorat qiladi?",
+      "code": "$ sudo ufw allow 22/tcp\nRule added",
+      "options": [
+        "Diskdagi fayl ruxsatlarini",
+        "Kim va qaysi portdan kompyuterga ulana olishini",
+        "Protsesslar ustuvorligini",
+        "DNS keshini"
+      ],
+      "answer": 1,
+      "why": "Firewall tarmoq to'sig'i: qaysi manzil va qaysi port orqali ulanishga ruxsat borligini belgilaydi.",
+      "example": "$ sudo ufw allow 22/tcp\nRule added\n$ sudo ufw status\n22/tcp    ALLOW    Anywhere"
+    },
+    {
+      "id": "11-14",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`~/.ssh/known_hosts` faylida nima saqlanadi?",
+      "code": "$ ssh user@203.0.113.5\nAre you sure you want to continue connecting (yes/no)? yes\nWarning: Permanently added '203.0.113.5' to the list of known hosts.",
+      "options": [
+        "Serverga kirishga ruxsat berilgan public key'lar",
+        "Siz tanigan serverlarning kalitlari",
+        "Sizning private key'ingiz",
+        "SSH parollari"
+      ],
+      "answer": 1,
+      "why": "`known_hosts` sizning kompyuteringizda turadi: birinchi ulanishda \"yes\" deganingizdan keyin server kaliti shu yerga yoziladi.",
+      "example": "$ ssh user@203.0.113.5\nAre you sure you want to continue connecting (yes/no)? yes\nWarning: Permanently added '203.0.113.5' to the list of known hosts."
+    },
+    {
+      "id": "11-15",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverdagi `~/.ssh/authorized_keys` nima uchun kerak?",
+      "code": "$ cat ~/.ssh/authorized_keys\nssh-ed25519 AAAAC3Nza... user@laptop",
+      "options": [
+        "Server tanigan boshqa serverlar ro'yxati",
+        "Shu hisobga kirishga ruxsat berilgan public key'lar",
+        "Private key'lar zaxirasi",
+        "Firewall qoidalari"
+      ],
+      "answer": 1,
+      "why": "`authorized_keys` serverda turadi: unda shu user'ga kirishi mumkin bo'lgan public key'lar saqlanadi.",
+      "example": "$ cat ~/.ssh/authorized_keys\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... user@laptop"
+    },
+    {
+      "id": "11-16",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "SSH'ning asosiy xususiyati nima?",
+      "options": [
+        "Ma'lumotni ochiq matnda tez yuboradi",
+        "Ikki kompyuterni shifrlangan ulanish bilan bog'laydi",
+        "Faqat fayl yuboradi",
+        "UDP ustida ishlaydi"
+      ],
+      "answer": 1,
+      "why": "SSH — Secure SHell: masofadagi shell'da xavfsiz ishlash uchun shifrlangan ulanish. U TCP ustida, 22-portda ishlaydi; fayl ham yuborish mumkin (`scp`).",
+      "example": "$ sudo ss -tlnp | grep sshd\nLISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=812,fd=3))\n$ scp notes.txt user@203.0.113.5:~/"
+    },
+    {
+      "id": "11-17",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "`ssh-keygen -t ed25519` qaysi ikki faylni yaratadi?",
+      "code": "$ ssh-keygen -t ed25519\nYour identification has been saved in /home/u/.ssh/id_ed25519\nYour public key has been saved in /home/u/.ssh/id_ed25519.pub",
+      "options": [
+        "`known_hosts` va `authorized_keys`",
+        "`id_ed25519` (private) va `id_ed25519.pub` (public)",
+        "`ssh_config` va `sshd_config`",
+        "Faqat `id_ed25519.pub`"
+      ],
+      "answer": 1,
+      "why": "`ssh-keygen` kalit juftligini yaratadi: `id_ed25519` — private, sizda qoladi; `.pub` — public, serverga qo'yiladi.",
+      "example": "$ ls ~/.ssh\nid_ed25519  id_ed25519.pub  known_hosts"
+    },
+    {
+      "id": "11-18",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "Bu natija nima haqida?",
+      "code": "$ traceroute 42.uz\n 1  192.168.1.1   1.2 ms\n 2  10.20.0.1     4.8 ms\n 3  * * *\n 4  185.1.2.3    12.5 ms",
+      "options": [
+        "Ochiq TCP ulanishlar",
+        "Paket o'tgan rauterlar ketma-ketligi",
+        "DNS javobi",
+        "Tinglayotgan portlar"
+      ],
+      "answer": 1,
+      "why": "`traceroute` har qatorda bitta rauterni (hop) ko'rsatadi. Birinchisi odatda uydagi rauter.",
+      "example": "$ traceroute -n 8.8.8.8\n 1  192.168.1.1  1.1 ms\n 2  10.20.0.1    4.6 ms\n 3  8.8.8.8     18.9 ms"
+    },
+    {
+      "id": "11-19",
+      "type": "output",
+      "section": "cheat-sheet",
+      "q": "`ss -tn state established` nimani chiqaradi?",
+      "options": [
+        "Faqat tinglayotgan portlarni",
+        "Hozir ochiq turgan TCP ulanishlarni",
+        "UDP portlarni",
+        "Firewall qoidalarini"
+      ],
+      "answer": 1,
+      "why": "`state established` — o'rnatilgan, ishlab turgan TCP ulanishlar. Tinglayotgan portlar uchun `ss -tlnp`.",
+      "example": "$ ss -tn state established\nRecv-Q Send-Q Local Address:Port  Peer Address:Port\n0      0      10.0.0.5:22         85.1.2.3:51514"
+    },
+    {
+      "id": "11-20",
+      "type": "error",
+      "section": "mashq",
+      "q": "`ssh` ulanmayapti. Server haqiqatan qayta o'rnatilgan bo'lsa, to'g'ri yechim qaysi?",
+      "code": "$ ssh user@203.0.113.5\n@@@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @@@\nHost key verification failed.",
+      "options": [
+        "`chmod 777 ~/.ssh`",
+        "`ssh-keygen -R SERVER_IP` bilan eski kalitni o'chirib, qayta ulanish",
+        "`known_hosts` ni butunlay o'chirish va hech qachon tekshirmaslik",
+        "Parol bilan kirishni yoqish"
+      ],
+      "answer": 1,
+      "why": "Kalit o'zgargan: `known_hosts` dagi eski yozuv yangi server kalitiga mos emas. Server qayta o'rnatilganini bilsangiz, faqat shu server yozuvini `ssh-keygen -R` bilan o'chiring.",
+      "example": "$ ssh-keygen -R 203.0.113.5\n# Host 203.0.113.5 found: line 3\n/home/u/.ssh/known_hosts updated."
+    },
+    {
+      "id": "11-21",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Ko'p mijoz ulanganda server shu xatoni berdi. Sababi nima?",
+      "code": "accept4(): Too many open files",
+      "options": [
+        "DNS ishlamayapti",
+        "Protsessning ochiq fayllar (ulanishlar) limiti tugadi",
+        "Port raqami 65535 dan katta",
+        "TTL 0 ga yetdi"
+      ],
+      "answer": 1,
+      "why": "Har ulanish bitta fayl deskriptori. Limit tugasa yangi ulanish qabul qilinmaydi. `ulimit -n` bilan limitni tekshiring va kerak bo'lsa oshiring.",
+      "example": "$ ulimit -n\n1024"
+    },
+    {
+      "id": "11-22",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Foydalanuvchi serverga kalit qo'shmoqchi. Xatosi qayerda?",
+      "code": "$ cat ~/.ssh/id_ed25519 | ssh user@SERVER_IP 'cat >> ~/.ssh/authorized_keys'",
+      "options": [
+        "Xato yo'q",
+        "Private key `authorized_keys` ga qo'yildi — u yerga faqat `.pub` mazmuni boradi",
+        "Fayl nomi `known_hosts` bo'lishi kerak",
+        "Kalitni `/etc/passwd` ga yozish kerak"
+      ],
+      "answer": 1,
+      "why": "`authorized_keys` ga faqat public key (`id_ed25519.pub`) yoziladi. Private key hech qachon kompyuteringizdan chiqmasligi kerak.",
+      "example": "$ ssh-copy-id user@SERVER_IP   # .pub ni o'zi qo'shadi"
+    },
+    {
+      "id": "11-23",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Joriy protsess ocha oladigan fayllar limitini ko'rsatadigan buyruqni yozing.",
+      "answers": [
+        "ulimit -n"
+      ],
+      "why": "`ulimit -n` — ochiq fayl deskriptorlari limiti. Har TCP ulanish bitta deskriptor egallaydi.",
+      "example": "$ ulimit -n\n1024"
+    },
+    {
+      "id": "11-24",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`SERVER_IP` serverining eski kalitini `known_hosts` dan o'chiring.",
+      "answers": [
+        "ssh-keygen -R SERVER_IP"
+      ],
+      "why": "`ssh-keygen -R HOST` faqat shu host yozuvini `known_hosts` dan o'chiradi; boshqa serverlar kalitlari qoladi.",
+      "example": "$ ssh-keygen -R 203.0.113.5\n# Host 203.0.113.5 found: line 3\n/home/u/.ssh/known_hosts updated."
+    },
+    {
+      "id": "11-25",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Public key'ingizni `user@SERVER_IP` serveridagi `authorized_keys` ga qo'shadigan buyruqni yozing.",
+      "answers": [
+        "ssh-copy-id user@SERVER_IP"
+      ],
+      "why": "`ssh-copy-id` `~/.ssh/*.pub` ni serverga ko'chirib, `~/.ssh/authorized_keys` oxiriga qo'shadi va ruxsatlarni to'g'rilaydi.",
+      "example": "$ ssh-copy-id user@203.0.113.5\nNumber of key(s) added: 1\nNow try logging into the machine, with: \"ssh 'user@203.0.113.5'\""
+    },
+    {
+      "id": "11-26",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Paket `42.uz` ga yetguncha qaysi rauterlardan o'tishini ko'rsating.",
+      "answers": [
+        "traceroute 42.uz"
+      ],
+      "why": "`traceroute` TTL'ni 1, 2, 3... qilib paket yuboradi va har rauterdan \"Time to live exceeded\" javobini oladi — shunday yo'l ko'rinadi.",
+      "example": "$ traceroute 42.uz\n 1  192.168.1.1   1.2 ms\n 2  10.20.0.1     4.8 ms\n 3  * * *\n 4  185.1.2.3    12.5 ms"
+    }
+  ]
+}
