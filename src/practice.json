@@ -38,7 +38,7 @@
     "task": "Backend'ni 8080'da ishga tushirib, nginx'dan proxy_pass qiling. Keyin backend'ni to'xtatib, 502 ni va error.log'dagi xatoni o'z ko'zingiz bilan ko'ring."
   },
   "11-ip-port-va-protokollar": {
-    "task": "traceroute bilan 42.uz gacha bo'lgan rauterlarni sanang, ulimit -n va ss -tn bilan ulanishlar limitini ko'ring, keyin ssh-copy-id bilan kalitni serverga qo'shib authorized_keys ni tekshiring."
+    "task": "nc -l 8001 bilan HTTP javobini o'zingiz tuzing (status qator, Content-Type, Content-Length, bo'sh qator, \\r\\n): brauzerda localhost:8001 ochilganda \"Salom, Devopschilar!\" sarlavhasi chiqsin."
   },
   "100-buyruq": {
     "task": "Kuniga 5–10 ta buyruqni o'z serveringizda ishga tushiring va har biri uchun man'dan bitta yangi opsiyani sinang; xavflilarini avval konteynerda (docker run -it --rm ubuntu bash)."
