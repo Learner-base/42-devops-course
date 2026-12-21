@@ -70,6 +70,8 @@ sudo ufw status
 
 - Cloudflare'da `@` — domenning o'zi, nom yozsangiz subdomen (`api`, `lab`). O'zgarganini `dig cs50.uz` bilan tekshiring.
 - Ish tugagach VM bilan birga DNS rekordni ham o'chiring: IP boshqaga o'tadi va sizning domeningizda uning sayti chiqadi.
+- DNS'ni o'zgartirishdan **oldin** yangi serverni sinash: `curl --resolve cs50.uz:443:SERVER_IP https://cs50.uz/` — sertifikat ham haqiqiy nom bilan tekshiriladi. Batafsil: **16 · curl bilan HTTP**.
+- Boshqa yozuv turlari (`NS`, `SRV`, `PTR`, `SOA`) va `dig` opsiyalari: **14 · DNS: dig va resolv**.
 
 ### nginx: reverse proxy
 

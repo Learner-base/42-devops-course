@@ -1,0 +1,185 @@
+{
+  "note": "notes/16-curl-bilan-http.md",
+  "questions": [
+    {
+      "id": "16-01",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`curl -v` da `*` bilan boshlangan qatorlar nima?",
+      "code": "*   Trying 127.0.0.1:80...\n> GET /eski HTTP/1.1\n< HTTP/1.1 301 Moved Permanently",
+      "options": [
+        "Server sarlavhalari",
+        "Siz yuborgan sarlavhalar",
+        "Javob tanasi",
+        "curl'ning o'z izohlari: DNS, ulanish, TLS"
+      ],
+      "answer": 3,
+      "why": "`>` — so'rov, `<` — javob, `*` — curl'ning izohlari.",
+      "example": "* Connected to api.internal (127.0.0.1) port 80"
+    },
+    {
+      "id": "16-02",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Server `500` qaytardi, lekin skript \"OK\" yozdi. Nima yetishmayapti?",
+      "code": "curl -s http://api.internal/health && echo OK",
+      "options": [
+        "`-f` (`--fail`)",
+        "`-L`",
+        "`-k`",
+        "`-I`"
+      ],
+      "answer": 0,
+      "why": "`curl` default'da 4xx/5xx ni xato demaydi va `0` qaytaradi. `-f` bilan exit code `22` bo'ladi.",
+      "example": "$ curl -fsS --max-time 5 http://api.internal/health && echo OK\ncurl: (22) The requested URL returned error: 500"
+    },
+    {
+      "id": "16-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "HTTPS saytni DNS o'zgarmasidan yangi serverda sinash uchun eng to'g'ri usul qaysi?",
+      "options": [
+        "`curl -k https://10.0.0.5/`",
+        "`curl --resolve shop.example.com:443:10.0.0.5 https://shop.example.com/`",
+        "`curl -H 'Host: shop.example.com' https://10.0.0.5/`",
+        "`curl -L http://10.0.0.5/`"
+      ],
+      "answer": 1,
+      "why": "`--resolve` da SNI ham, sertifikat tekshiruvi ham haqiqiy domen nomi bilan ishlaydi. `-H 'Host: ...'` SNI'ni o'zgartirmaydi.",
+      "example": "$ curl -sI --resolve shop.example.com:443:10.0.0.5 https://shop.example.com/ | head -1\nHTTP/2 200"
+    },
+    {
+      "id": "16-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "SNI nima uchun kerak?",
+      "options": [
+        "Parolni shifrlash uchun",
+        "DNS so'rovini tezlashtirish uchun",
+        "Server TLS boshlanishida qaysi sertifikatni berishni bilishi uchun",
+        "Redirect'ni to'xtatish uchun"
+      ],
+      "answer": 2,
+      "why": "Bitta IP'da bir nechta HTTPS sayt bo'lsa, `Host` hali shifrlangan ulanish ichida — server domen nomini SNI'dan biladi.",
+      "example": "$ curl -v https://42.uz 2>&1 | grep 'subject:'"
+    },
+    {
+      "id": "16-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Doimiy redirect, `POST` metodi ham saqlanib qolishi kerak. Qaysi kod?",
+      "options": [
+        "301",
+        "302",
+        "307",
+        "308"
+      ],
+      "answer": 3,
+      "why": "`308` — doimiy va metodni saqlaydi. `307` ham saqlaydi, lekin vaqtinchalik. `301`/`302` da `POST` `GET` ga aylanishi mumkin.",
+      "example": "HTTP/1.1 308 Permanent Redirect\nLocation: https://api.example.com/v2/orders"
+    },
+    {
+      "id": "16-06",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Quyidagi natijada TLS kelishuvi qancha vaqt oldi?",
+      "code": "dns=0.012 tcp=0.050 tls=0.130 ttfb=0.210 jami=0.215",
+      "options": [
+        "130 ms",
+        "80 ms",
+        "210 ms",
+        "50 ms"
+      ],
+      "answer": 1,
+      "why": "Qiymatlar so'rov boshidan yig'ilib boradi, shuning uchun TLS = `tls − tcp` = 0.130 − 0.050 = 80 ms.",
+      "example": "tcp = 50 - 12 = 38 ms\nserver = 210 - 130 = 80 ms\nyuklash = 215 - 210 = 5 ms"
+    },
+    {
+      "id": "16-07",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu buyruqda nima xato?",
+      "code": "curl -oL sahifa.html http://api.internal/eski",
+      "options": [
+        "`L` chiqish fayli nomi bo'lib qoladi, redirect'ga ergashilmaydi",
+        "`-o` faqat HTTPS'da ishlaydi",
+        "URL birinchi yozilishi shart",
+        "`.html` faylga saqlab bo'lmaydi"
+      ],
+      "answer": 0,
+      "why": "`-o` o'zidan keyin darhol fayl nomini kutadi. `-L` ni alohida yozing.",
+      "example": "$ curl -L -o sahifa.html http://api.internal/eski"
+    },
+    {
+      "id": "16-08",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Tokenni `-H 'Authorization: ...'` deb buyruq qatoriga yozish nega xavfli?",
+      "options": [
+        "curl uni yubormaydi",
+        "Token DNS'ga ketadi",
+        "`ps` ro'yxatida boshqa user'larga ham ko'rinadi",
+        "Server uni rad etadi"
+      ],
+      "answer": 2,
+      "why": "Buyruq argumentlari protsesslar ro'yxatida ochiq turadi. Sarlavhani fayldan oling: `-H @token.txt`.",
+      "example": "$ chmod 600 token.txt\n$ curl -H @token.txt https://api.example.com/me"
+    },
+    {
+      "id": "16-09",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`-d '{\"a\":1}'` ishlatilganda `-X POST` yozish shart.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "`-d` metodni avtomatik `POST` qiladi. `-L` bilan birga `-X POST` esa redirect'dan keyin ham `POST` ni majburlaydi.",
+      "example": "$ curl -v -d 'a=1' http://localhost:8000 2>&1 | grep '^> POST'\n> POST / HTTP/1.1"
+    },
+    {
+      "id": "16-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Yangi redirect'ni nega avval `302` bilan sinash kerak?",
+      "options": [
+        "`302` tezroq ishlaydi",
+        "`301` faqat HTTPS'da ishlaydi",
+        "`302` metodni saqlaydi",
+        "Brauzer `301` ni uzoq keshlaydi, xatosini qaytarish qiyin"
+      ],
+      "answer": 3,
+      "why": "Xato `301` foydalanuvchi brauzerida qolib ketadi, server tuzatilsa ham u eski manzilga boraveradi.",
+      "example": "return 302 https://example.com$request_uri;   # ishlasa, 301 ga"
+    },
+    {
+      "id": "16-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`https://42.uz` ning faqat sarlavhalarini, jim rejimda chiqaradigan buyruqni yozing.",
+      "answers": [
+        "curl -sI https://42.uz",
+        "curl -Is https://42.uz",
+        "curl -s -I https://42.uz",
+        "curl -I -s https://42.uz"
+      ],
+      "why": "`-I` — `HEAD` so'rovi, `-s` — progress qatorisiz.",
+      "example": "$ curl -sI https://example.com | head -1\nHTTP/2 200"
+    },
+    {
+      "id": "16-12",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`URL` ni redirect'ga ergashib, `sahifa.html` fayliga saqlaydigan buyruqni yozing (manzil o'rniga `URL` deb yozing).",
+      "answers": [
+        "curl -L -o sahifa.html URL",
+        "curl -Lo sahifa.html URL",
+        "curl -o sahifa.html -L URL",
+        "curl -L URL -o sahifa.html"
+      ],
+      "why": "`-L` redirect uchun, `-o` dan keyin darhol fayl nomi. `-Lo` ham to'g'ri: `o` oxirida turibdi.",
+      "example": "$ curl -L -o sahifa.html http://github.com\n$ head -c 15 sahifa.html\n<!DOCTYPE html>"
+    }
+  ]
+}

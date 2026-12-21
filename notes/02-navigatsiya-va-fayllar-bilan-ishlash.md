@@ -111,7 +111,7 @@ tur       link soni
 - `mv`/`cp` da manzil papka bo'lsa oxiriga `/` qo'ying: `mv reja.txt loyihalar/`.
 - Zaxira uchun `cp -a`; katta va masofaviy nusxalar uchun `rsync` (faqat o'zgarganini ko'chiradi).
 - Skriptlarda mutlaq yo'l, `mkdir -p` va `find` ishlating; serverda fayl nomida bo'sh joy ishlatmang.
-- Muhim ma'lumotning backup'i bo'lsin — `rm` dan keyin yagona najot shu.
+- Muhim ma'lumotning backup'i bo'lsin — `rm` dan keyin yagona najot shu. Qanday olish va tiklash: **18 · Backup va snapshot**.
 
 ## Ko'p uchraydigan xatolar
 

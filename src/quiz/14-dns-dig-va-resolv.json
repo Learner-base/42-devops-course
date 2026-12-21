@@ -1,0 +1,183 @@
+{
+  "note": "notes/14-dns-dig-va-resolv.md",
+  "questions": [
+    {
+      "id": "14-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Qaysi server zonaning haqiqiy egasi va uning javobi yakuniy hisoblanadi?",
+      "options": [
+        "Stub resolver",
+        "Avtoritativ server",
+        "Rekursiv resolver",
+        "`systemd-resolved`"
+      ],
+      "answer": 1,
+      "why": "Avtoritativ server yozuvlarni o'zi saqlaydi. Rekursiv resolver ularni so'rab, TTL davomida keshlaydi, stub resolver esa faqat so'rovni uzatadi.",
+      "example": "$ dig +short NS example.com        # avtoritativ serverlar ro'yxati"
+    },
+    {
+      "id": "14-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "IP manzil bo'yicha nomni topadigan yozuv turi qaysi?",
+      "options": [
+        "`CNAME`",
+        "`MX`",
+        "`SRV`",
+        "`PTR`"
+      ],
+      "answer": 3,
+      "why": "`PTR` — teskari yozuv: IP → nom. `dig -x IP` aynan shuni so'raydi.",
+      "example": "$ dig +short -x 8.8.8.8\ndns.google."
+    },
+    {
+      "id": "14-03",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "`15.0.20.10.in-addr.arpa.` qaysi IP'ga tegishli?",
+      "options": [
+        "`10.20.0.15`",
+        "`15.0.20.10`",
+        "`20.10.15.0`",
+        "`10.0.20.15`"
+      ],
+      "answer": 0,
+      "why": "`PTR` nomida IP teskari tartibda yoziladi: 15.0.20.10 → 10.20.0.15.",
+      "example": "$ dig +short -x 10.20.0.15"
+    },
+    {
+      "id": "14-04",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu qatordagi `300` nimani bildiradi?",
+      "code": "shop.internal.   300   IN   A   10.42.0.10",
+      "options": [
+        "Port raqamini",
+        "Pochta ustuvorligini",
+        "Javob keshda necha soniya turishini (TTL)",
+        "Javob vaqtini, ms"
+      ],
+      "answer": 2,
+      "why": "`ANSWER SECTION` ustunlari: nom, TTL, sinf (`IN`), tur, qiymat.",
+      "example": "Keshdan ikkinchi marta so'ralganda kamayadi:\nshop.internal.   287   IN   A   10.42.0.10"
+    },
+    {
+      "id": "14-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`dig +trace 42.uz` nima qiladi?",
+      "options": [
+        "Faqat IP'ni chiqaradi",
+        "42.uz gacha bo'lgan routerlarni ko'rsatadi",
+        "Lokal DNS keshini tozalaydi",
+        "Root serverlardan boshlab zanjirni qadam-baqadam yurib chiqadi"
+      ],
+      "answer": 3,
+      "why": "`+trace` da `dig` root → `.uz` → avtoritativ server zanjirini o'zi yuradi. Routerlarni `traceroute` ko'rsatadi.",
+      "example": "$ dig +trace 42.uz\n.     518400 IN NS a.root-servers.net.\nuz.   172800 IN NS ..."
+    },
+    {
+      "id": "14-06",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`dig` yangi IP'ni beryapti, ilova esa eski IP'ga ulanyapti. Birinchi navbatda nimani tekshirasiz?",
+      "code": "$ dig +short api.internal\n10.0.0.9\n$ getent hosts api.internal\n10.0.0.4   api.internal",
+      "options": [
+        "Firewall qoidalarini",
+        "`/etc/hosts` faylini",
+        "MTU qiymatini",
+        "`MX` yozuvini"
+      ],
+      "answer": 1,
+      "why": "`getent` `/etc/hosts` ni ham o'qiydi, `dig` esa faqat DNS'dan so'raydi. Farq ko'pincha `/etc/hosts` da unutilgan qatordan.",
+      "example": "$ grep api.internal /etc/hosts\n10.0.0.4  api.internal"
+    },
+    {
+      "id": "14-07",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`status: NOERROR`, lekin `ANSWER SECTION` yo'q. Bu nimani bildiradi?",
+      "options": [
+        "Nom bor, lekin so'ralgan turdagi yozuv yo'q",
+        "Bunday nom umuman yo'q",
+        "DNS server javob bermadi",
+        "Javob `/etc/hosts` dan keldi"
+      ],
+      "answer": 0,
+      "why": "Nom umuman bo'lmasa `NXDOMAIN` chiqadi. Bo'sh `NOERROR` — masalan, `A` bor, `AAAA` esa yo'q.",
+      "example": "$ dig +noall +comments AAAA shop.internal | grep status\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4242"
+    },
+    {
+      "id": "14-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Ubuntu'da `/etc/resolv.conf` da `nameserver 127.0.0.53` turibdi. Bu nima?",
+      "options": [
+        "Xato sozlama",
+        "Google DNS",
+        "`systemd-resolved` ning lokal resolver'i",
+        "Provayder routeri"
+      ],
+      "answer": 2,
+      "why": "So'rovlar avval lokal `systemd-resolved` ga boradi. Haqiqiy serverlarni `resolvectl status` ko'rsatadi.",
+      "example": "$ resolvectl status | grep 'DNS Servers'\n  DNS Servers: 10.0.0.2"
+    },
+    {
+      "id": "14-09",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Ertaga domenni yangi serverga ko'chirasiz. Bugun nima qilgan ma'qul?",
+      "options": [
+        "Yozuvni o'chirib qo'yish",
+        "`A` ni `MX` ga almashtirish",
+        "`/etc/hosts` ni tozalash",
+        "Yozuv TTL'ini kamaytirish"
+      ],
+      "answer": 3,
+      "why": "Kichik TTL bilan eski javob keshlarda uzoq turmaydi va ko'chish tez tarqaladi.",
+      "example": "42.uz.  300  IN  A  ...     # 86400 o'rniga"
+    },
+    {
+      "id": "14-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`CNAME` — bu HTTP redirect.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "`CNAME` faqat DNS darajasidagi taxallus: brauzerdagi manzil o'zgarmaydi. Redirect — HTTP `3xx` javobi.",
+      "example": "www.example.com.  CNAME  example.com."
+    },
+    {
+      "id": "14-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`42.uz` ning IP'sini `1.1.1.1` DNS serveridan, qisqa ko'rinishda so'raydigan buyruqni yozing.",
+      "answers": [
+        "dig +short 42.uz @1.1.1.1",
+        "dig @1.1.1.1 +short 42.uz",
+        "dig @1.1.1.1 42.uz +short",
+        "dig +short @1.1.1.1 42.uz",
+        "dig 42.uz @1.1.1.1 +short",
+        "dig 42.uz +short @1.1.1.1"
+      ],
+      "why": "`@SERVER` so'rovni aynan shu serverga yuboradi, `+short` faqat qiymatni chiqaradi.",
+      "example": "$ dig +short example.com @1.1.1.1\n203.0.113.10"
+    },
+    {
+      "id": "14-12",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`42.uz` nomini ilova ko'radigan tartibda (`/etc/hosts`, keyin DNS) tekshiradigan buyruqni yozing.",
+      "answers": [
+        "getent hosts 42.uz",
+        "getent ahosts 42.uz"
+      ],
+      "why": "`getent` `/etc/nsswitch.conf` tartibidan foydalanadi, `dig` esa `/etc/hosts` ga qaramaydi.",
+      "example": "$ getent hosts example.com\n203.0.113.10   example.com"
+    }
+  ]
+}

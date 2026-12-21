@@ -70,12 +70,21 @@ tags:
 - 4-qadam o'tsa-yu, tashqaridan baribir ulanmasa — firewall (ufw va cloud firewall): **10 · Server va nginx**.
 - `Could not resolve host` — DNS muammosi. `Connection refused` — host'ga yetdi, lekin portda hech kim tinglamayapti. Timeout — paket yetib bormayapti yoki firewall tashlab yuboryapti.
 - Muammo kimda ekanini bilish uchun **boshqa nuqtadan** tekshiring. Darsdagi misol: SSH ulanmadi → `ping` 100% loss → boshqa serverdan 0% loss → demak muammo o'z tarmog'imizda (provayder IP'ni bloklagan edi).
+- 1- va 2-qadam orasida marshrutni ham tekshiring: `ip route get IP` paket qaysi interfeys va gateway orqali chiqishini aytadi (VPN va Docker'da ayniqsa kerak).
+
+**Har qadam batafsil**
+
+- IP va interfeys: **12 · Interfeyslar va ip addr**, marshrut: **17 · Marshrut jadvallari: ip route**.
+- Host: **13 · ping va ICMP**. DNS: **14 · DNS: dig va resolv**.
+- Port: **15 · Portlar va soketlar: ss**. Ilova: **16 · curl bilan HTTP**.
 
 ## Cheat-sheet
 
 | Buyruq | Nima qiladi | Misol |
 | --- | --- | --- |
 | `ip addr` (`ip a`) | Interfeyslar va ularning IP'lari | `ip -4 addr` — faqat IPv4 |
+| `ip -br a` | Qisqa ko'rinish: interfeys, holat, IP | `ip -br a` |
+| `ip route get` | Shu IP'ga qaysi yo'l bilan boriladi | `ip route get 8.8.8.8` |
 | `curl ifconfig.me` | Public IP'ni tashqi serverdan so'rash | |
 | `ping` | ICMP: host javob beradimi, necha ms | `ping -c 4 8.8.8.8` |
 | `dig` | DNS so'rov: nom qaysi IP'ga | `dig +short 42.uz` |

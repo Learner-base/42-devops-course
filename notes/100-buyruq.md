@@ -158,9 +158,9 @@ ls -lah /var/log
 | 64 | `free` | RAM va swap sarfi; `-h` odam o'qiydigan | `free -h` | — |
 | 65 | `df` | disklarning bo'sh joyi; `-i` inode'lar | `df -h /` | [01](01-linux-falsafasi-va-fayl-tizimi.md) |
 | 66 | `du` | fayl/katalog diskda egallagan hajm | `du -sh /var/log/*` | [02](02-navigatsiya-va-fayllar-bilan-ishlash.md) |
-| 67 | `lsblk` | disklar va bo'limlar daraxti | `lsblk` | — |
+| 67 | `lsblk` | disklar va bo'limlar daraxti | `lsblk` | [18](18-backup-va-snapshot.md) |
 | 68 | `mount` | fayl tizimini katalogga ulash | `sudo mount /dev/sdb1 /mnt` | [01](01-linux-falsafasi-va-fayl-tizimi.md) |
-| 69 | `umount` | ulashni olib tashlash (`unmount` emas) | `sudo umount /mnt` | — |
+| 69 | `umount` | ulashni olib tashlash (`unmount` emas) | `sudo umount /mnt` | [18](18-backup-va-snapshot.md) |
 | 70 | `date` | sana va vaqt; `+FORMAT` bilan | `date +%F` | [07](07-bash-script-va-shell-muhiti.md) |
 | 71 | `dmesg` | kernel xabarlari (disk, USB, OOM killer) | `sudo dmesg -T \| tail` | — |
 
@@ -172,17 +172,17 @@ ls -lah /var/log
 
 | # | Buyruq | Nima qiladi | Misol | Note |
 | --- | --- | --- | --- | --- |
-| 72 | `ip` | interfeyslar, IP manzillar va marshrutlar | `ip a` | [09](09-tarmoq-asoslari.md) |
-| 73 | `ping` | host bilan aloqani tekshirish (ICMP); `-c N` — N ta paket | `ping -c 4 8.8.8.8` | [09](09-tarmoq-asoslari.md) |
-| 74 | `curl` | HTTP so'rov; `-I` faqat header, `-v` batafsil | `curl -I https://42.uz` | [09](09-tarmoq-asoslari.md) |
+| 72 | `ip` | interfeyslar, IP manzillar va marshrutlar | `ip a` | [12](12-interfeyslar-va-ip-addr.md), [17](17-marshrut-jadvallari-ip-route.md) |
+| 73 | `ping` | host bilan aloqani tekshirish (ICMP); `-c N` — N ta paket | `ping -c 4 8.8.8.8` | [09](09-tarmoq-asoslari.md), [13](13-ping-va-icmp.md) |
+| 74 | `curl` | HTTP so'rov; `-I` faqat header, `-v` batafsil | `curl -I https://42.uz` | [09](09-tarmoq-asoslari.md), [16](16-curl-bilan-http.md) |
 | 75 | `wget` | faylni yuklab olish; `-c` uzilganini davom ettirish | `wget https://example.com/file.tar.gz` | [09](09-tarmoq-asoslari.md) |
-| 76 | `ss` | socket va portlar; `-tlnp` — tinglayotgan TCP portlar | `sudo ss -tlnp` | [09](09-tarmoq-asoslari.md) |
-| 77 | `dig` | DNS so'rov; `+short` faqat javob | `dig +short 42.uz` | [09](09-tarmoq-asoslari.md) |
+| 76 | `ss` | socket va portlar; `-tlnp` — tinglayotgan TCP portlar | `sudo ss -tlnp` | [09](09-tarmoq-asoslari.md), [15](15-portlar-va-soketlar-ss.md) |
+| 77 | `dig` | DNS so'rov; `+short` faqat javob | `dig +short 42.uz` | [09](09-tarmoq-asoslari.md), [14](14-dns-dig-va-resolv.md) |
 | 78 | `nslookup` | oddiy DNS so'rov (Windows'da ham bor) | `nslookup 42.uz` | — |
-| 79 | `traceroute` | paket yo'lidagi routerlar va kechikish | `traceroute 8.8.8.8` | — |
+| 79 | `traceroute` | paket yo'lidagi routerlar va kechikish | `traceroute 8.8.8.8` | [13](13-ping-va-icmp.md) |
 | 80 | `ssh` | masofaviy serverga xavfsiz kirish | `ssh deploy@1.2.3.4` | [10](10-server-va-nginx.md) |
 | 81 | `scp` | SSH ustidan fayl nusxalash (`-r` papka) | `scp app.tar.gz deploy@1.2.3.4:~/` | [10](10-server-va-nginx.md) |
-| 82 | `rsync` | faqat o'zgarganini ko'chiradigan aqlli nusxa | `rsync -avz site/ deploy@1.2.3.4:/var/www/site/` | [02](02-navigatsiya-va-fayllar-bilan-ishlash.md) |
+| 82 | `rsync` | faqat o'zgarganini ko'chiradigan aqlli nusxa | `rsync -avz site/ deploy@1.2.3.4:/var/www/site/` | [02](02-navigatsiya-va-fayllar-bilan-ishlash.md), [18](18-backup-va-snapshot.md) |
 
 - `rsync` da manba oxiridagi `/` muhim: `site/` — papkaning **ichini**, `site` — papkaning **o'zini** ko'chiradi. `--delete` manzildagi ortiqcha fayllarni o'chiradi — avval `-n` (dry run).
 
@@ -190,7 +190,7 @@ ls -lah /var/log
 
 | # | Buyruq | Nima qiladi | Misol | Note |
 | --- | --- | --- | --- | --- |
-| 83 | `tar` | arxiv: `-c` yaratish, `-x` ochish, `-t` ro'yxat, `-z` gzip, `-f` fayl nomi | `tar -czf backup.tar.gz /etc/nginx` | — |
+| 83 | `tar` | arxiv: `-c` yaratish, `-x` ochish, `-t` ro'yxat, `-z` gzip, `-f` fayl nomi | `tar -czf backup.tar.gz /etc/nginx` | [18](18-backup-va-snapshot.md) |
 | 84 | `gzip` | faylni siqadi va **aslini o'chiradi** (`-k` — saqlaydi) | `gzip -k access.log` | — |
 | 85 | `gunzip` | `.gz` ni ochadi (`gzip -d` bilan bir xil) | `gunzip access.log.gz` | — |
 | 86 | `zip` | `.zip` arxiv; `-r` papka bilan | `zip -r site.zip site/` | — |
@@ -213,7 +213,7 @@ tar -xzf backup.tar.gz -C /tmp        # /tmp ga ochish
 | 89 | `dpkg` | past darajali paket vositasi; `-l` o'rnatilganlar | `dpkg -l \| grep nginx` | — |
 | 90 | `systemctl` | systemd servislarini boshqarish | `sudo systemctl status nginx` | [08](08-systemd-va-service-fayllar.md) |
 | 91 | `journalctl` | systemd loglari; `-u` servis, `-f` jonli | `journalctl -u nginx -f` | [08](08-systemd-va-service-fayllar.md) |
-| 92 | `crontab` | jadval bo'yicha vazifalar; `-e` tahrirlash, `-l` ro'yxat | `crontab -e` | — |
+| 92 | `crontab` | jadval bo'yicha vazifalar; `-e` tahrirlash, `-l` ro'yxat | `crontab -e` | [18](18-backup-va-snapshot.md) |
 | 93 | `ufw` | oddiy firewall | `sudo ufw allow 22/tcp` | [10](10-server-va-nginx.md) |
 
 ```txt

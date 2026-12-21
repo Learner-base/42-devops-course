@@ -5,7 +5,7 @@ tags:
 ---
 # Notes from 42-devops course
 
-42.uz DevOps kursi bo'yicha qisqa, mavzu bo'yicha notelar. Qamrov: [42.uz](http://42.uz)'dagi 1–2 darslar va "Muloqot" darsi, [lab.42.uz](http://lab.42.uz)'dagi Linux asoslari 01–04, 1- va 2-hafta jonli darslari.
+42.uz DevOps kursi bo'yicha qisqa, mavzu bo'yicha notelar. Qamrov: [42.uz](http://42.uz)'dagi 1–2 darslar va "Muloqot" darsi, [lab.42.uz](http://lab.42.uz)'dagi Linux asoslari 01–04 va tarmoq darslari 01–06, 1- va 2-hafta jonli darslari, backup va snapshot videosi.
 
 ## Qanday o'qish
 
@@ -19,8 +19,8 @@ Har sahifa oxirida Manbalar bo'limi bor: [42.uz](http://42.uz) dars, [lab.42.uz]
 ## Asosiy manbalar
 
 - [42.uz DevOps kursi](https://42.uz/course/devops) · [1-dars: Linux - shell bor joyda, yo'l bor](https://42.uz/course/devops/linux-shell-bor-joyda-yol-bor) · [2-dars: Protsesslar, bash skript va systemd](https://42.uz/course/devops/protsesslar-bash-skript-va-systemd) · [Muloqot: IP, port va protokollar](https://42.uz/course/devops/muloqot-ip-port-va-protokollar)
-- [lab.42.uz: Linux asoslari](https://lab.42.uz/course/linux)
-- YouTube: [Hafta 1 | DevOps Qish](https://www.youtube.com/watch?v=sHhTKILZo_w) · [2 hafta | DevOps](https://www.youtube.com/watch?v=35cfPugay84) · [Shell bor joyda, yo'l bor](https://www.youtube.com/watch?v=PcoP1mykdEs)
+- [lab.42.uz: Linux asoslari](https://lab.42.uz/course/linux) · [tarmoq darslari](https://lab.42.uz/darslar/net/0)
+- YouTube: [Hafta 1 | DevOps Qish](https://www.youtube.com/watch?v=sHhTKILZo_w) · [2 hafta | DevOps](https://www.youtube.com/watch?v=35cfPugay84) · [Shell bor joyda, yo'l bor](https://www.youtube.com/watch?v=PcoP1mykdEs) · [3 Postgres restore](https://www.youtube.com/watch?v=0kJO-wAl92o)
 - [wiki.42.uz](http://wiki.42.uz): [inode](https://wiki.42.uz/inode.md) · [Hard link](https://wiki.42.uz/Hard-link.md) · [Filesystem](https://wiki.42.uz/Filesystem.md)
 
 ## Mavzular
@@ -36,5 +36,12 @@ Har sahifa oxirida Manbalar bo'limi bor: [42.uz](http://42.uz) dars, [lab.42.uz]
 9. [09 · Tarmoq asoslari](09-tarmoq-asoslari.md)
 10. [10 · Server va nginx](10-server-va-nginx.md)
 11. [11 · Muloqot: IP, port va protokollar](11-ip-port-va-protokollar.md)
-12. [100 ta eng ko'p ishlatiladigan buyruq](100-buyruq.md)
-13. [Arxiv · eski notelar](arxiv-index.md)
+12. [12 · Interfeyslar va ip addr](12-interfeyslar-va-ip-addr.md)
+13. [13 · ping va ICMP](13-ping-va-icmp.md)
+14. [14 · DNS: dig va resolv](14-dns-dig-va-resolv.md)
+15. [15 · Portlar va soketlar: ss](15-portlar-va-soketlar-ss.md)
+16. [16 · curl bilan HTTP](16-curl-bilan-http.md)
+17. [17 · Marshrut jadvallari: ip route](17-marshrut-jadvallari-ip-route.md)
+18. [18 · Backup va snapshot](18-backup-va-snapshot.md)
+19. [100 ta eng ko'p ishlatiladigan buyruq](100-buyruq.md)
+20. [Arxiv · eski notelar](arxiv-index.md)

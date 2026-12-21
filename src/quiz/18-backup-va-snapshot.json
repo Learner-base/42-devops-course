@@ -1,0 +1,183 @@
+{
+  "note": "notes/18-backup-va-snapshot.md",
+  "questions": [
+    {
+      "id": "18-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "3-2-1 qoidasidagi `1` nimani bildiradi?",
+      "options": [
+        "Kuniga 1 marta backup olish",
+        "1 ta nusxa boshqa binoda bo'lishi",
+        "1 ta faylga siqish",
+        "1 kishi javobgar bo'lishi"
+      ],
+      "answer": 1,
+      "why": "3 nusxa, 2 xil joy, 1 tasi boshqa binoda — bitta joydagi falokat hamma nusxani yo'q qilmasin.",
+      "example": "1) serverdagi disk  2) backup server  3) boshqa provayder"
+    },
+    {
+      "id": "18-02",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "\"Qancha ma'lumotni yo'qotishga rozimiz?\" savoli nimani belgilaydi?",
+      "options": [
+        "Backup qanchalik tez-tez olinishini",
+        "Disk turini",
+        "PostgreSQL versiyasini",
+        "Mount papkasini"
+      ],
+      "answer": 0,
+      "why": "Bu RPO. Kuniga bir marta backup olinsa, eng yomon holatda bir kunlik ma'lumot yo'qoladi.",
+      "example": "RPO = 1 soat  ->  backup kamida har soatda"
+    },
+    {
+      "id": "18-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`tar -czf` dagi `-c` nimani bildiradi?",
+      "options": [
+        "Compress — siqish",
+        "Check — tekshirish",
+        "Copy — nusxalash",
+        "Create — arxiv yaratish"
+      ],
+      "answer": 3,
+      "why": "`-c` — create. Siqishni `-z` (gzip) bajaradi, `-f` dan keyin esa fayl nomi keladi.",
+      "example": "$ tar -cf  etc.tar /etc      # siqilmagan\n$ tar -czf etc.tar.gz /etc   # siqilgan"
+    },
+    {
+      "id": "18-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`rsync` ning `cp` dan asosiy farqi nima?",
+      "options": [
+        "Faylni siqib saqlaydi",
+        "Faqat matnli fayllar bilan ishlaydi",
+        "Faqat o'zgargan fayllarni ko'chiradi",
+        "Asl faylni o'chiradi"
+      ],
+      "answer": 2,
+      "why": "Ikkinchi va keyingi safarlar faqat o'zgarganlari ko'chadi, shuning uchun katta papkalarda tez.",
+      "example": "$ rsync -a /data/ backup:/data/"
+    },
+    {
+      "id": "18-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`pg_dump mydb > mydb.sql` natijasida faylda nima bo'ladi?",
+      "options": [
+        "Diskning to'liq nusxasi",
+        "Bazani qayta quradigan SQL instruksiyalari",
+        "Faqat foydalanuvchi parollari",
+        "PostgreSQL loglari"
+      ],
+      "answer": 1,
+      "why": "`pg_dump` jadvallarni yaratadigan va to'ldiradigan SQL yozadi. Uni `psql` bilan tiklaysiz.",
+      "example": "$ grep -m1 'CREATE TABLE' mydb.sql\nCREATE TABLE public.users ("
+    },
+    {
+      "id": "18-06",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Qaysi gap snapshot'ga tegishli?",
+      "options": [
+        "Butun diskning bir lahzadagi holati, tez tiklanadi",
+        "Bitta jadvalni tiklash uchun eng qulay",
+        "Doim boshqa cloud'da saqlanadi",
+        "Faqat matnli fayllarni saqlaydi"
+      ],
+      "answer": 0,
+      "why": "Bitta fayl yoki jadvalni tiklash — backup'ning kuchli tomoni. Snapshot odatda o'sha cloud va region ichida turadi.",
+      "example": "snapshot -> yangi disk -> attach -> mount"
+    },
+    {
+      "id": "18-07",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "attach va mount farqi nima?",
+      "options": [
+        "Ikkalasi bir xil",
+        "attach — formatlash, mount — nusxalash",
+        "attach — server ichida, mount — cloud panelda",
+        "attach — diskni tashqaridan ulash, mount — ichkarida papkaga bog'lash"
+      ],
+      "answer": 3,
+      "why": "attach — fleshka tiqqandek, serverda yangi qurilma paydo bo'ladi. mount esa uni qaysi papkada ko'rishni belgilaydi.",
+      "example": "$ lsblk                             # attach'dan keyin sdb1 ko'rinadi\n$ sudo mount -o ro /dev/sdb1 /mnt/tiklash"
+    },
+    {
+      "id": "18-08",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Cron'dagi bu qator arxiv yaratmayapti. Nega?",
+      "code": "0 2 * * * tar -czf /backup/etc-$(date +%F).tar.gz /etc",
+      "options": [
+        "Soat 2 da cron ishlamaydi",
+        "`tar` cron'da taqiqlangan",
+        "Crontab'da `%` maxsus belgi, uni `\\%` deb yozish kerak",
+        "`/etc` ni arxivlab bo'lmaydi"
+      ],
+      "answer": 2,
+      "why": "Cron ekranlanmagan `%` ni yangi qator deb tushunadi va buyruq o'sha joyda uziladi.",
+      "example": "0 2 * * * tar -czf /backup/etc-$(date +\\%F).tar.gz /etc"
+    },
+    {
+      "id": "18-09",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Snapshot'dan yaratilgan disk ulandi. Keyingi buyruqlardan qaysi biri ma'lumotni yo'q qiladi?",
+      "options": [
+        "`lsblk`",
+        "`sudo mkfs.ext4 /dev/sdb1`",
+        "`sudo mount -o ro /dev/sdb1 /mnt/tiklash`",
+        "`df -h`"
+      ],
+      "answer": 1,
+      "why": "`mkfs` yangi fayl tizimini yaratadi va eskisini o'chiradi. Snapshot diskida fayl tizimi allaqachon bor.",
+      "example": "$ lsblk -f /dev/sdb1     # avval fayl tizimi borligini ko'ring"
+    },
+    {
+      "id": "18-10",
+      "type": "does",
+      "section": "best-practices",
+      "q": "Backup har kecha xatosiz olinyapti, lekin hech kim tiklab ko'rmagan. Bu ishonchli backup.",
+      "options": [
+        "Noto'g'ri",
+        "To'g'ri"
+      ],
+      "answer": 0,
+      "why": "Tiklab ko'rilmagan backup — backup emas: fayl buzuq, to'liqsiz yoki noto'g'ri bazadan olingan bo'lishi mumkin.",
+      "example": "$ createdb mydb_sinov\n$ psql -v ON_ERROR_STOP=1 mydb_sinov < mydb.sql"
+    },
+    {
+      "id": "18-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`arxiv.tar.gz` ichidagi fayllar ro'yxatini ochmasdan ko'radigan buyruqni yozing.",
+      "answers": [
+        "tar -tzf arxiv.tar.gz",
+        "tar tzf arxiv.tar.gz",
+        "tar -tf arxiv.tar.gz",
+        "tar tf arxiv.tar.gz",
+        "tar -ztf arxiv.tar.gz"
+      ],
+      "why": "`-t` — ro'yxat, `-z` — gzip, `-f` — fayl nomi. Hech narsa diskka yozilmaydi.",
+      "example": "$ tar -tzf arxiv.tar.gz | head -2\netc/\netc/hostname"
+    },
+    {
+      "id": "18-12",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "`mydb` bazasidan `mydb.sql` fayliga nusxa oladigan buyruqni yozing.",
+      "answers": [
+        "pg_dump mydb > mydb.sql",
+        "pg_dump -f mydb.sql mydb",
+        "pg_dump mydb -f mydb.sql",
+        "pg_dump mydb >mydb.sql"
+      ],
+      "why": "`pg_dump` SQL'ni stdout'ga chiqaradi, `>` uni faylga yozadi.",
+      "example": "$ pg_dump mydb > mydb.sql && ls -lh mydb.sql"
+    }
+  ]
+}

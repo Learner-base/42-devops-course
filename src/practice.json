@@ -40,6 +40,39 @@
   "11-ip-port-va-protokollar": {
     "task": "nc -l 8001 bilan HTTP javobini o'zingiz tuzing (status qator, Content-Type, Content-Length, bo'sh qator, \\r\\n): brauzerda localhost:8001 ochilganda \"Salom, Devopschilar!\" sarlavhasi chiqsin."
   },
+  "12-interfeyslar-va-ip-addr": {
+    "title": "01 · Interfeyslar va ip addr",
+    "url": "https://lab.42.uz/darslar/net/0",
+    "task": "ip -br a bilan loopback va tarmoqqa chiqadigan interfeysni toping, gateway'ga ping yuboring va uning MAC manzilini ip neigh dan aniqlang."
+  },
+  "13-ping-va-icmp": {
+    "title": "02 · ping va ICMP",
+    "url": "https://lab.42.uz/darslar/net/1",
+    "task": "Gateway'ga va 8.8.8.8 ga 10 tadan paket yuborib, avg va mdev ni solishtiring. Keyin traceroute -n 42.uz da vaqt qaysi hop'da oshishini toping."
+  },
+  "14-dns-dig-va-resolv": {
+    "title": "03 · DNS: dig va resolv",
+    "url": "https://lab.42.uz/darslar/net/2",
+    "task": "/etc/hosts ga 127.0.0.1 sinov.test qatorini qo'shib, getent hosts va dig javoblari nega farq qilishini tushuntiring. Oxirida qatorni o'chiring."
+  },
+  "15-portlar-va-soketlar-ss": {
+    "title": "04 · Portlar va soketlar: ss",
+    "url": "https://lab.42.uz/darslar/net/3",
+    "task": "8000-portda python3 -m http.server ishga tushiring, uning PID'ini ss va awk bilan bitta qatorda ajratib oling va protsessni to'xtating."
+  },
+  "16-curl-bilan-http": {
+    "title": "05 · curl bilan HTTP",
+    "url": "https://lab.42.uz/darslar/net/4",
+    "task": "http://github.com ning redirect zanjirini curl -sIL bilan chiqaring, keyin -w yordamida https://42.uz uchun DNS, TCP, TLS va server vaqtini alohida hisoblang."
+  },
+  "17-marshrut-jadvallari-ip-route": {
+    "title": "06 · Marshrut jadvallari (ip route)",
+    "url": "https://lab.42.uz/darslar/net/5",
+    "task": "VM yoki konteynerda 192.168.100.0/24 ga statik marshrut qo'shing, ip route get 192.168.100.5 bilan tekshiring va marshrutni o'chiring."
+  },
+  "18-backup-va-snapshot": {
+    "task": "/etc ni sanali tar arxivga oling, ichini tar -tzf bilan tekshiring, bitta faylni alohida papkaga tiklang va diff bilan asl fayl bilan solishtiring."
+  },
   "100-buyruq": {
     "task": "Kuniga 5–10 ta buyruqni o'z serveringizda ishga tushiring va har biri uchun man'dan bitta yangi opsiyani sinang; xavflilarini avval konteynerda (docker run -it --rm ubuntu bash)."
   }
