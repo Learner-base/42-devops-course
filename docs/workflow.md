@@ -32,6 +32,7 @@ The source of truth is [`.claude/rules/`](../.claude/rules/). This page summaris
 | Action | How |
 |---|---|
 | Add a note | `add-note` skill: create file → commit (still hidden) → ask → publish |
+| Add notes from Notion Drafts | `sync-notion-drafts` skill: read drafts → ask once → notes, quizzes, publish → push, pull request → update Notion |
 | Show a note | `/publish-file notes/x.md [folder]` — asks first, sets `added` |
 | Hide a note | `/hide-file notes/x.md` — asks first, file stays in the repo |
 

@@ -73,6 +73,7 @@ One line per file. Keep it in sync: `npm run check` fails if a file is missing h
 - `.claude/skills/add-note/SKILL.md` — skill: add a note or folder
 - `.claude/skills/build-site/SKILL.md` — skill: change build, templates, SEO, Vercel
 - `.claude/skills/design-system/SKILL.md` — skill: change the look
+- `.claude/skills/sync-notion-drafts/SKILL.md` — skill: Notion drafts → notes, quizzes, push, PR, Notion update
 - `.claude/commands/check-site.md` — `/check-site`
 - `.claude/commands/preview.md` — `/preview`
 - `.claude/commands/publish-file.md` — `/publish-file`

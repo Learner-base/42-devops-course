@@ -22,6 +22,7 @@ Loaded on demand when the task matches.
 | `add-note` | adding a new note or folder of notes |
 | `build-site` | converter, build, templates, search, SEO, Vercel config |
 | `design-system` | colours, layout, components, Notion-style rendering |
+| `sync-notion-drafts` | new notes from the Notion Drafts page: notes, quizzes, push, pull request, Notion update |
 
 ## Slash commands
 
