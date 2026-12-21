@@ -1,0 +1,186 @@
+{
+  "note": "notes/15-portlar-va-soketlar-ss.md",
+  "questions": [
+    {
+      "id": "15-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Nega bitta 5432-port minglab mijozga xizmat qila oladi?",
+      "options": [
+        "Har mijozga yangi server porti ochiladi",
+        "PostgreSQL UDP ishlatadi",
+        "Ulanishlar mijozning IP'si va porti bilan farqlanadi",
+        "Mijozlar navbat bilan ulanadi"
+      ],
+      "answer": 2,
+      "why": "TCP ulanish 5 qiymat bilan aniqlanadi: protokol, manba IP, manba port, nishon IP, nishon port. Server porti bir xil, manba esa har xil.",
+      "example": "10.0.0.7:41822 -> 10.0.0.5:5432\n10.0.0.7:41830 -> 10.0.0.5:5432\n10.0.0.8:41822 -> 10.0.0.5:5432"
+    },
+    {
+      "id": "15-02",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu servisga kim ulana oladi?",
+      "code": "LISTEN 0  244  127.0.0.1:5432  0.0.0.0:*",
+      "options": [
+        "Faqat shu mashinadagi dasturlar",
+        "Hamma",
+        "Faqat bitta subnet",
+        "Hech kim"
+      ],
+      "answer": 0,
+      "why": "`127.0.0.1` — loopback. `0.0.0.0:*` bu yerda peer ustuni: tinglayotgan soketda qarshi tomon hali yo'q degani.",
+      "example": "Tashqaridan: nc -zv SERVER_IP 5432  -> Connection refused"
+    },
+    {
+      "id": "15-03",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Serverning 80-portiga ulangan mijozlarni ko'rish uchun qaysi filtr to'g'ri?",
+      "options": [
+        "`( dport = :80 )`",
+        "`( sport = :80 )`",
+        "`( port = :80 )`",
+        "`( peer = :80 )`"
+      ],
+      "answer": 1,
+      "why": "Buyruq serverda bajariladi, 80 — shu mashinaning porti, ya'ni `sport`. `dport` — qarshi tomonning porti.",
+      "example": "$ ss -Htn state established '( sport = :80 )' | wc -l"
+    },
+    {
+      "id": "15-04",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "`CLOSE-WAIT` soni soatdan soatga oshyapti. Sabab qayerda?",
+      "code": "$ ss -Htan | awk '{print $1}' | sort | uniq -c\n     12 ESTAB\n   3870 CLOSE-WAIT",
+      "options": [
+        "Firewall `DROP` qilyapti",
+        "DNS sekin",
+        "Bu normal kutish holati",
+        "Ilova soketlarni yopmayapti"
+      ],
+      "answer": 3,
+      "why": "`CLOSE-WAIT` — qarshi tomon yopgan, bizning ilova esa `close()` qilmagan. Bu ilova xatosi, oxirida ochiq fayllar limiti tugaydi.",
+      "example": "$ sudo ss -tnp state close-wait | head     # qaysi protsess"
+    },
+    {
+      "id": "15-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`TIME-WAIT` qaysi tomonda paydo bo'ladi?",
+      "options": [
+        "Faqat serverda",
+        "Faqat mijozda",
+        "Ulanishni birinchi yopgan tomonda",
+        "Ikkala tomonda ham doim"
+      ],
+      "answer": 2,
+      "why": "Birinchi `FIN` yuborgan tomon oxirida 60 soniya `TIME-WAIT` da turadi. Bu normal holat.",
+      "example": "$ ss -tan state time-wait | head"
+    },
+    {
+      "id": "15-06",
+      "type": "error",
+      "section": "tushunchalar",
+      "q": "`Connection timed out` nimani bildirishi ehtimoli ko'proq?",
+      "options": [
+        "Firewall paketni tashlayapti yoki host o'chiq",
+        "Portda hech kim tinglamayapti",
+        "Parol noto'g'ri",
+        "Port band"
+      ],
+      "answer": 0,
+      "why": "Timeout — umuman javob yo'q. Portda hech kim bo'lmasa, host darhol RST qaytaradi va `Connection refused` chiqadi.",
+      "example": "$ nc -zv -w 3 192.0.2.1 80\nnc: connect to 192.0.2.1 port 80 (tcp) timed out"
+    },
+    {
+      "id": "15-07",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu buyruq nega doim `0` chiqaradi?",
+      "code": "ss -Htan > soketlar.txt | wc -l",
+      "options": [
+        "`-H` natijani o'chiradi",
+        "`>` butun chiqishni faylga yuboradi, pipe'ga hech narsa bormaydi",
+        "`wc -l` soketlarni sanay olmaydi",
+        "`sudo` yo'q"
+      ],
+      "answer": 1,
+      "why": "Chiqish faylga ketgan, `wc` bo'sh oqim oladi. Ikkalasi kerak bo'lsa — `tee`.",
+      "example": "$ ss -Htan | tee soketlar.txt | wc -l"
+    },
+    {
+      "id": "15-08",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Kutilgan 6-ustun o'rniga butun qator chiqdi. Nega?",
+      "code": "sudo ss -Htlnp | awk \"{print $6}\"",
+      "options": [
+        "`ss` da 6-ustun yo'q",
+        "`awk` `sudo` siz ishlamaydi",
+        "`print` o'rniga `echo` kerak",
+        "Qo'shaloq qo'shtirnoqda Bash `$6` ni bo'sh qatorga almashtiradi"
+      ],
+      "answer": 3,
+      "why": "`awk` ga `{print }` yetib boradi, bu esa butun qatorni chiqaradi. Bitta qo'shtirnoq kerak: `'{print $6}'`.",
+      "example": "$ sudo ss -Htlnp | awk '{print $6}'\nusers:((\"sshd\",pid=812,fd=3))"
+    },
+    {
+      "id": "15-09",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`uniq -c` dan oldin `sort` nega kerak?",
+      "options": [
+        "`uniq` faqat yonma-yon turgan takrorlarni sanaydi",
+        "`sort` sarlavhani olib tashlaydi",
+        "`uniq` faqat sonlar bilan ishlaydi",
+        "Tezlik uchun"
+      ],
+      "answer": 0,
+      "why": "Saralanmagan ro'yxatda bir xil holat bir necha marta alohida sanaladi.",
+      "example": "$ ss -Htan | awk '{print $1}' | sort | uniq -c"
+    },
+    {
+      "id": "15-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`32768–60999` diapazoni Linux'da nima uchun?",
+      "options": [
+        "Faqat root dasturlari uchun",
+        "Mijoz ulanishlariga avtomatik beriladigan vaqtinchalik portlar",
+        "UDP uchun ajratilgan portlar",
+        "Yopiq portlar"
+      ],
+      "answer": 1,
+      "why": "Mijoz ulanishida OS shu diapazondan bo'sh portni o'zi tanlaydi (ephemeral portlar).",
+      "example": "$ cat /proc/sys/net/ipv4/ip_local_port_range\n32768\t60999"
+    },
+    {
+      "id": "15-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Tinglayotgan TCP portlarni protsess nomi va PID bilan ko'rsatadigan `ss` buyrug'ini yozing.",
+      "answers": [
+        "sudo ss -tlnp",
+        "sudo ss -ltnp",
+        "sudo ss -lntp",
+        "sudo ss -tnlp"
+      ],
+      "why": "`t` — TCP, `l` — listening, `n` — raqamlar, `p` — protsess. Boshqa user protsesslari uchun `sudo` kerak.",
+      "example": "$ sudo ss -tlnp\nLISTEN 0  128  0.0.0.0:22  0.0.0.0:*  users:((\"sshd\",pid=812,fd=3))"
+    },
+    {
+      "id": "15-12",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Soketlar bo'yicha umumiy statistikani chiqaradigan `ss` buyrug'ini yozing.",
+      "answers": [
+        "ss -s",
+        "ss --summary",
+        "sudo ss -s"
+      ],
+      "why": "`-s` (summary) — TCP holatlari bo'yicha umumiy sonlar.",
+      "example": "$ ss -s\nTotal: 214\nTCP:   31 (estab 12, closed 9, orphaned 0, timewait 7)"
+    }
+  ]
+}

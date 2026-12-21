@@ -1,0 +1,185 @@
+{
+  "note": "notes/13-ping-va-icmp.md",
+  "questions": [
+    {
+      "id": "13-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`ping` nimani yuboradi va nimani kutadi?",
+      "options": [
+        "TCP SYN va SYN-ACK",
+        "UDP so'rov va javob",
+        "HTTP HEAD va status kod",
+        "ICMP echo request va echo reply"
+      ],
+      "answer": 3,
+      "why": "`ping` ICMP ishlatadi: echo request yuborib, echo reply kutadi. ICMP'da port yo'q.",
+      "example": "$ sudo tcpdump -ni eth0 icmp\nIP 172.17.0.3 > 8.8.8.8: ICMP echo request, id 7, seq 1\nIP 8.8.8.8 > 172.17.0.3: ICMP echo reply, id 7, seq 1"
+    },
+    {
+      "id": "13-02",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Quyidagi statistikada jitter'ni qaysi son ko'rsatadi?",
+      "code": "rtt min/avg/max/mdev = 20.1/24.8/61.3/12.9 ms",
+      "options": [
+        "20.1",
+        "24.8",
+        "12.9",
+        "61.3"
+      ],
+      "answer": 2,
+      "why": "`mdev` — RTT tebranishi, ya'ni jitter. Bu yerda u katta: kechikish barqaror emas.",
+      "example": "Barqaror tarmoq: rtt min/avg/max/mdev = 20.1/20.4/20.9/0.2 ms"
+    },
+    {
+      "id": "13-03",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu natijaga qarab nima bo'lgan?",
+      "code": "64 bytes from 10.0.0.5: icmp_seq=1 ttl=64 time=0.4 ms\n64 bytes from 10.0.0.5: icmp_seq=2 ttl=64 time=0.5 ms\n64 bytes from 10.0.0.5: icmp_seq=4 ttl=64 time=0.4 ms",
+      "options": [
+        "3-paketga javob kelmagan",
+        "Server qayta yuklangan",
+        "TTL tugagan",
+        "MTU juda katta"
+      ],
+      "answer": 0,
+      "why": "`icmp_seq` 2 dan 4 ga sakragan — 3-paket yoki uning javobi yo'qolgan.",
+      "example": "4 packets transmitted, 3 received, 25% packet loss"
+    },
+    {
+      "id": "13-04",
+      "type": "calc",
+      "section": "mashq",
+      "q": "Javobda `ttl=53`. U tomonda Linux bo'lsa, qaytish yo'lida taxminan nechta router bor?",
+      "options": [
+        "53",
+        "11",
+        "64",
+        "75"
+      ],
+      "answer": 1,
+      "why": "Linux boshlang'ich TTL'i odatda 64. Har router 1 ga kamaytiradi: 64 − 53 = 11.",
+      "example": "Windows bo'lsa (128): ttl=117 -> 128 - 117 = 11 router"
+    },
+    {
+      "id": "13-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`traceroute` birinchi routerni qanday topadi?",
+      "options": [
+        "DNS'dan so'raydi",
+        "Gateway'ning ARP jadvalini o'qiydi",
+        "22-portga ulanadi",
+        "TTL=1 bilan yuboradi va \"TTL tugadi\" javobini oladi"
+      ],
+      "answer": 3,
+      "why": "TTL'i 0 ga yetgan paketni router tashlab, xabar qaytaradi — shu bilan o'zini ko'rsatadi. Keyin TTL=2, 3 va hokazo.",
+      "example": " 1  172.17.0.1  0.05 ms   <- TTL=1\n 2  10.10.0.1   4.1 ms    <- TTL=2"
+    },
+    {
+      "id": "13-06",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "2-hop `* * *`, 3-hop esa oddiy javob berdi. Bu nimani bildiradi?",
+      "code": " 1  172.17.0.1  0.05 ms  0.03 ms  0.03 ms\n 2  * * *\n 3  10.10.0.1  4.1 ms  4.0 ms  4.2 ms",
+      "options": [
+        "Tarmoq 2-hop'da uzilgan",
+        "2-router ICMP javobini cheklagan, muammo emas",
+        "DNS ishlamayapti",
+        "3-hop — loopback"
+      ],
+      "answer": 1,
+      "why": "Paket 3-hop'ga yetib borgan, demak 2-router uni o'tkazyapti, faqat o'zi javob bermayapti.",
+      "example": "Haqiqiy uzilishda * * * oxirigacha davom etadi."
+    },
+    {
+      "id": "13-07",
+      "type": "calc",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "MTU 1500 ni `-M do` bilan tekshirishda `-s` qiymati qancha bo'lishi kerak?",
+      "options": [
+        "1472",
+        "1500",
+        "1528",
+        "1400"
+      ],
+      "answer": 0,
+      "why": "`-s` — faqat ma'lumot hajmi. Unga 20 bayt IP va 8 bayt ICMP sarlavhasi qo'shiladi: 1472 + 28 = 1500.",
+      "example": "$ ping -c 2 -M do -s 1472 8.8.8.8"
+    },
+    {
+      "id": "13-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "\"Qaysi hop'da sekinlashadi?\" savoliga eng yaxshi vosita qaysi?",
+      "options": [
+        "`dig`",
+        "`ss`",
+        "`mtr`",
+        "`nc`"
+      ],
+      "answer": 2,
+      "why": "`mtr` — `traceroute` va `ping` birga: har hop bo'yicha kechikish va yo'qotishni uzluksiz o'lchaydi.",
+      "example": "$ mtr -rwc 20 42.uz"
+    },
+    {
+      "id": "13-09",
+      "type": "does",
+      "section": "best-practices",
+      "q": "`ping` javob berdi. Bundan sayt ishlayapti degan xulosa chiqadimi?",
+      "options": [
+        "Ha",
+        "Yo'q"
+      ],
+      "answer": 1,
+      "why": "`ping` faqat IP qatlamini tekshiradi. Port yopiq yoki ilova o'chiq bo'lishi mumkin — `nc -zv` va `curl` bilan tekshiring.",
+      "example": "$ ping -c 1 HOST      # 0% packet loss\n$ nc -zv HOST 443     # Connection refused"
+    },
+    {
+      "id": "13-10",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Skript shu qatorda to'xtab qoldi. Nega?",
+      "code": "#!/bin/bash\nping 8.8.8.8\necho \"tarmoq bor\"",
+      "options": [
+        "`8.8.8.8` javob bermaydi",
+        "`echo` noto'g'ri yozilgan",
+        "`sudo` kerak",
+        "`-c` yo'q, Linux'da `ping` to'xtamaydi"
+      ],
+      "answer": 3,
+      "why": "`-c` siz `ping` `Ctrl+C` gacha ishlaydi va keyingi qatorga navbat kelmaydi.",
+      "example": "ping -c 3 8.8.8.8 && echo \"tarmoq bor\""
+    },
+    {
+      "id": "13-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`example.com` ning 443-porti ochiqligini `nc` bilan tekshiradigan buyruqni yozing.",
+      "answers": [
+        "nc -zv example.com 443",
+        "nc -vz example.com 443",
+        "nc -z -v example.com 443",
+        "nc -v -z example.com 443"
+      ],
+      "why": "`-z` — ma'lumot yubormasdan faqat ulanishni tekshiradi, `-v` — natijani yozadi.",
+      "example": "$ nc -zv example.com 443\nConnection to example.com 443 port [tcp/https] succeeded!"
+    },
+    {
+      "id": "13-12",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "`8.8.8.8` ga 10 ta paket yuborib, faqat yakuniy statistikani chiqaradigan buyruqni yozing.",
+      "answers": [
+        "ping -q -c 10 8.8.8.8",
+        "ping -c 10 -q 8.8.8.8",
+        "ping -qc 10 8.8.8.8",
+        "ping -q -c10 8.8.8.8"
+      ],
+      "why": "`-q` har paket qatorini yashiradi, `-c 10` esa 10 ta paketdan keyin to'xtatadi.",
+      "example": "10 packets transmitted, 10 received, 0% packet loss, time 9012ms\nrtt min/avg/max/mdev = 20.1/20.4/20.9/0.2 ms"
+    }
+  ]
+}

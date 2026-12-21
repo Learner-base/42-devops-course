@@ -1,0 +1,170 @@
+{
+  "note": "notes/12-interfeyslar-va-ip-addr.md",
+  "questions": [
+    {
+      "id": "12-01",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Tarmoq muammosini qaysi tartibda tekshirish kerak?",
+      "options": [
+        "Yuqoridan pastga: avval HTTP",
+        "Avval DNS, qolgani muhim emas",
+        "Pastdan yuqoriga: avval interfeys va IP",
+        "Tartibning farqi yo'q"
+      ],
+      "answer": 2,
+      "why": "Har qatlam pastdagisiga tayanadi. Interfeysda manzil bo'lmasa, DNS yoki HTTP'ni tekshirish befoyda.",
+      "example": "ip addr -> ping -> dig -> ss -> curl"
+    },
+    {
+      "id": "12-02",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu natijada tarmoqqa chiqadigan interfeysning IP manzili qaysi?",
+      "code": "$ ip -br a\nlo        UNKNOWN  127.0.0.1/8 ::1/128\neth0@if12 UP       172.17.0.3/16",
+      "options": [
+        "127.0.0.1",
+        "172.17.0.3",
+        "::1",
+        "12"
+      ],
+      "answer": 1,
+      "why": "`lo` — loopback, tashqariga chiqmaydi. `eth0` `UP` holatida va uning manzili `172.17.0.3`.",
+      "example": "$ ip addr show eth0 | grep 'inet '\n    inet 172.17.0.3/16 brd 172.17.255.255 scope global eth0"
+    },
+    {
+      "id": "12-03",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "`eth0@if12` yozuvidagi `@if12` nimani bildiradi?",
+      "options": [
+        "`veth` juftligining narigi uchidagi interfeys raqamini",
+        "Interfeysda 12 ta manzil borligini",
+        "VLAN 12 ga ulanganini",
+        "Tezlik 12 Mbit/s ekanini"
+      ],
+      "answer": 0,
+      "why": "Konteyner `eth0` si — `veth` juftligining bir uchi. `if12` — host tomonidagi ikkinchi uchining raqami.",
+      "example": "(host'da)\n$ ip -br link | grep veth\nveth3f1a@if2  UP  ..."
+    },
+    {
+      "id": "12-04",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "ARP nima qiladi?",
+      "options": [
+        "Domen nomini IP'ga aylantiradi",
+        "Paketni shifrlaydi",
+        "Portni protsessga bog'laydi",
+        "Bir tarmoqda IP bo'yicha MAC manzilni topadi"
+      ],
+      "answer": 3,
+      "why": "ARP — IP → MAC. Nomni IP'ga aylantirish — DNS'ning ishi.",
+      "example": "$ ip neigh\n172.17.0.1 dev eth0 lladdr 02:42:9a:11:22:33 REACHABLE"
+    },
+    {
+      "id": "12-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`netstat -tlnp` ning zamonaviy o'rinbosari qaysi?",
+      "options": [
+        "`ip neigh`",
+        "`ss -tlnp`",
+        "`ip link`",
+        "`ip route`"
+      ],
+      "answer": 1,
+      "why": "`ss` — `netstat` o'rnida. `ip neigh` — `arp -n`, `ip route` — `route -n`, `ip link` — `ifconfig` ning L2 qismi o'rnida.",
+      "example": "$ sudo ss -tlnp | head -2"
+    },
+    {
+      "id": "12-06",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "`docker0` va `br0` qanday interfeyslar?",
+      "options": [
+        "VPN tunnellari",
+        "Wi-Fi kartalari",
+        "Ko'prik (bridge) — virtual kommutator",
+        "Loopback nusxalari"
+      ],
+      "answer": 2,
+      "why": "Bridge bir nechta interfeysni (masalan, konteynerlarning `veth` larini) bitta tarmoqqa birlashtiradi. VPN uchun — `wg0`, `tun0`.",
+      "example": "$ ip -br a show docker0\ndocker0  UP  172.17.0.1/16"
+    },
+    {
+      "id": "12-07",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Kecha qo'shilgan manzil reboot'dan keyin yo'qoldi. Sababi nima?",
+      "code": "sudo ip addr add 10.0.0.5/24 dev eth0",
+      "options": [
+        "Prefiks noto'g'ri yozilgan",
+        "`sudo` kerak emas edi",
+        "`eth0` o'chirib qo'yilgan",
+        "`ip addr add` vaqtinchalik, doimiy sozlama yozilmagan"
+      ],
+      "answer": 3,
+      "why": "`ip addr add` faqat ishlab turgan yadroni o'zgartiradi. Doimiy qilish uchun `netplan`, `NetworkManager` yoki `systemd-networkd` kerak.",
+      "example": "# /etc/netplan/01-net.yaml ichida:\naddresses: [10.0.0.5/24]"
+    },
+    {
+      "id": "12-08",
+      "type": "does",
+      "section": "cheat-sheet",
+      "q": "`ip` da `-j` opsiyasi nima qiladi?",
+      "options": [
+        "Natijani JSON formatda chiqaradi",
+        "Statistikani ko'rsatadi",
+        "Qisqa ko'rinish beradi",
+        "Paketlar sonini cheklaydi"
+      ],
+      "answer": 0,
+      "why": "`-j` — JSON (skriptlar uchun), `-s` — statistika, `-br` — qisqa. Paketlar sonini cheklash — `ping -c`.",
+      "example": "$ ip -j addr | jq -r '.[].ifname'\nlo\neth0"
+    },
+    {
+      "id": "12-09",
+      "type": "does",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`lo` interfeysining `UNKNOWN` holati nosozlikni bildiradi.",
+      "options": [
+        "To'g'ri",
+        "Noto'g'ri"
+      ],
+      "answer": 1,
+      "why": "Loopback'ning fizik ulanishi yo'q, shuning uchun `UNKNOWN` — uning odatiy holati.",
+      "example": "$ ip -br link show lo\nlo  UNKNOWN  00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>"
+    },
+    {
+      "id": "12-10",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Hamma interfeys, holati va IP'sini qisqa ko'rinishda chiqaradigan buyruqni yozing.",
+      "answers": [
+        "ip -br a",
+        "ip -br addr",
+        "ip -brief addr",
+        "ip -brief a",
+        "ip -br address"
+      ],
+      "why": "`-br` (`-brief`) har interfeysni bitta qatorda ko'rsatadi: nom, holat, manzillar.",
+      "example": "$ ip -br a\nlo    UNKNOWN  127.0.0.1/8\neth0  UP       172.17.0.3/16"
+    },
+    {
+      "id": "12-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "ARP jadvalini (IP ↔ MAC) ko'rsatadigan `ip` buyrug'ini yozing.",
+      "answers": [
+        "ip neigh",
+        "ip n",
+        "ip neighbour",
+        "ip neighbor",
+        "ip neigh show"
+      ],
+      "why": "`ip neigh` — qo'shnilar jadvali, eski `arp -n` o'rnida.",
+      "example": "$ ip neigh\n172.17.0.1 dev eth0 lladdr 02:42:9a:11:22:33 REACHABLE"
+    }
+  ]
+}

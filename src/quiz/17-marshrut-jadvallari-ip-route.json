@@ -1,0 +1,183 @@
+{
+  "note": "notes/17-marshrut-jadvallari-ip-route.md",
+  "questions": [
+    {
+      "id": "17-01",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Shu jadvalda `10.8.0.5` ga paket qayerdan ketadi?",
+      "code": "default via 172.17.0.1 dev eth0\n10.0.0.0/8 via 10.1.1.1 dev eth1\n10.8.0.0/24 dev wg0",
+      "options": [
+        "`172.17.0.1` orqali, chunki u birinchi qatorda",
+        "`10.1.1.1` orqali",
+        "`wg0` dan",
+        "Hech qayerdan"
+      ],
+      "answer": 2,
+      "why": "Uchala qator ham mos, lekin `/24` eng uzun prefiks — eng aniq yo'l g'olib. Qatorlar tartibi muhim emas.",
+      "example": "$ ip route get 10.8.0.5\n10.8.0.5 dev wg0 src 10.8.0.2 uid 1001"
+    },
+    {
+      "id": "17-02",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "Ikkita `default` marshrut bor. Qaysi biri ishlatiladi?",
+      "code": "default via 192.168.1.1 dev eth0 metric 100\ndefault via 192.168.2.1 dev wlan0 metric 600",
+      "options": [
+        "`eth0`, chunki metrikasi kichik",
+        "`wlan0`, chunki metrikasi katta",
+        "Ikkalasi navbat bilan",
+        "Hech biri, bu xato"
+      ],
+      "answer": 0,
+      "why": "Prefikslar teng bo'lsa, kichikroq `metric` ustun.",
+      "example": "$ ip route get 8.8.8.8\n8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20"
+    },
+    {
+      "id": "17-03",
+      "type": "calc",
+      "section": "tushunchalar",
+      "q": "`/24` tarmoqda nechta ishlatiladigan host manzili bor?",
+      "options": [
+        "24",
+        "256",
+        "255",
+        "254"
+      ],
+      "answer": 3,
+      "why": "8 bit = 256 manzil, birinchisi tarmoqning o'zi, oxirgisi broadcast: 256 − 2 = 254.",
+      "example": "192.168.1.0/24 -> hostlar 192.168.1.1 - 192.168.1.254"
+    },
+    {
+      "id": "17-04",
+      "type": "output",
+      "section": "tushunchalar",
+      "q": "Bu qatorda `scope link` nimani bildiradi?",
+      "code": "172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.3",
+      "options": [
+        "Marshrut o'chirilgan",
+        "Tarmoq bevosita ulangan, gateway kerak emas",
+        "Trafik VPN orqali ketadi",
+        "Bu default marshrut"
+      ],
+      "answer": 1,
+      "why": "Bu tarmoqdagi qurilmalarga paket to'g'ridan-to'g'ri (ARP orqali) yetadi, shuning uchun `via` yo'q.",
+      "example": "$ ip route get 172.17.0.9\n172.17.0.9 dev eth0 src 172.17.0.3"
+    },
+    {
+      "id": "17-05",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Paket gateway orqali ketganda nima o'zgaradi?",
+      "options": [
+        "Nishon IP gateway IP'siga almashadi",
+        "Nishon port o'zgaradi",
+        "Faqat Ethernet kadri gateway'ning MAC manziliga yo'naltiriladi",
+        "Paket DNS'dan qayta o'tadi"
+      ],
+      "answer": 2,
+      "why": "IP sarlavhasidagi nishon manzil o'sha-o'sha qoladi — keyingi routerlar shunga qarab uzatadi.",
+      "example": "IP:       172.17.0.3 -> 8.8.8.8\nEthernet: mening MAC -> gateway MAC"
+    },
+    {
+      "id": "17-06",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "Bu xatoning sababi nima?",
+      "code": "$ ip -br a show eth0\neth0  UP  172.20.0.4/16\n$ sudo ip route add 192.168.100.0/24 via 172.17.0.254\nError: Nexthop has invalid gateway.",
+      "options": [
+        "Gateway bevosita ulangan subnetda emas",
+        "`sudo` yo'q",
+        "`/24` o'rniga `/16` kerak",
+        "Nishon tarmoq mavjud emas"
+      ],
+      "answer": 0,
+      "why": "`eth0` `172.20.0.0/16` da, `172.17.0.254` esa undan tashqarida — yadro unga to'g'ridan-to'g'ri yeta olmaydi.",
+      "example": "$ sudo ip route add 192.168.100.0/24 via 172.20.0.1"
+    },
+    {
+      "id": "17-07",
+      "type": "error",
+      "section": "kop-uchraydigan-xatolar",
+      "q": "`RTNETLINK answers: Operation not permitted` chiqdi. Nima qilish kerak?",
+      "code": "$ ip route add 10.5.0.0/16 via 172.17.0.254\nRTNETLINK answers: Operation not permitted",
+      "options": [
+        "Prefiksni o'zgartirish",
+        "`metric` qo'shish",
+        "Serverni qayta yuklash",
+        "`sudo` bilan bajarish"
+      ],
+      "answer": 3,
+      "why": "Marshrut jadvalini o'zgartirish uchun root huquqi kerak, o'qish uchun esa kerak emas.",
+      "example": "$ sudo ip route add 10.5.0.0/16 via 172.17.0.254"
+    },
+    {
+      "id": "17-08",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "So'rov serverga yetib boryapti, javob esa boshqa interfeysdan chiqib yo'qolyapti. Bu nima deyiladi?",
+      "options": [
+        "SYN flood",
+        "Asimmetrik marshrut",
+        "DNS keshi",
+        "NAT"
+      ],
+      "answer": 1,
+      "why": "Ikki tarmoq kartali serverlar va VPN'da ko'p uchraydi. Ikkala tomonda `tcpdump` bilan topiladi.",
+      "example": "$ sudo tcpdump -ni eth0 host 10.8.0.5\n$ sudo tcpdump -ni wg0 host 10.8.0.5"
+    },
+    {
+      "id": "17-09",
+      "type": "does",
+      "section": "best-practices",
+      "q": "SSH orqali marshrutni o'zgartirishdan oldin nima qilgan eng xavfsiz?",
+      "options": [
+        "SSH oynasini yopish",
+        "`default` marshrutni o'chirib turish",
+        "Avtomatik qaytarishni oldindan rejalash yoki veb-konsolni tayyorlash",
+        "`ping` ni ishga tushirish"
+      ],
+      "answer": 2,
+      "why": "Xato marshrut SSH'ni darhol uzadi. Oldindan qo'yilgan taymer sessiyasiz ham o'zgarishni qaytaradi.",
+      "example": "$ sudo systemd-run --on-active=60 ip route del 192.168.100.0/24"
+    },
+    {
+      "id": "17-10",
+      "type": "does",
+      "section": "tushunchalar",
+      "q": "Konteyner ichidagi `ip route` host'ning marshrut jadvalini ko'rsatadi.",
+      "options": [
+        "Noto'g'ri",
+        "To'g'ri"
+      ],
+      "answer": 0,
+      "why": "Konteynerning o'z network namespace'i bor: interfeyslari, marshrutlari va `iptables` qoidalari alohida.",
+      "example": "$ docker run --rm alpine ip route\ndefault via 172.17.0.1 dev eth0"
+    },
+    {
+      "id": "17-11",
+      "type": "type",
+      "section": "cheat-sheet",
+      "q": "Yadro `8.8.8.8` ga qaysi yo'l bilan chiqishini ko'rsatadigan buyruqni yozing.",
+      "answers": [
+        "ip route get 8.8.8.8",
+        "ip r get 8.8.8.8"
+      ],
+      "why": "`ip route get` jadvalga qarab taxmin qilmasdan, yadroning haqiqiy qarorini ko'rsatadi.",
+      "example": "$ ip route get 8.8.8.8\n8.8.8.8 via 172.17.0.1 dev eth0 src 172.17.0.3 uid 1001"
+    },
+    {
+      "id": "17-12",
+      "type": "type",
+      "section": "tushunchalar",
+      "q": "`192.168.100.0/24` tarmog'iga `172.17.0.254` gateway orqali marshrut qo'shadigan buyruqni yozing.",
+      "answers": [
+        "sudo ip route add 192.168.100.0/24 via 172.17.0.254",
+        "sudo ip r add 192.168.100.0/24 via 172.17.0.254",
+        "ip route add 192.168.100.0/24 via 172.17.0.254"
+      ],
+      "why": "Avval nishon tarmoq, `via` dan keyin gateway. Marshrut qayta yuklashgacha saqlanadi.",
+      "example": "$ ip route | grep 192.168.100\n192.168.100.0/24 via 172.17.0.254 dev eth0"
+    }
+  ]
+}
