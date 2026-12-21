@@ -41,7 +41,8 @@ tags:
   - `ms` — shu rauterga borib-qaytish vaqti; vaqt keskin sakrasa (6 → 36 ms), paket uzoq masofani bosib o'tgan;
   - `* * *` — javob kelmadi. Ko'p rauterlar ataylab javob bermaydi, bu har doim ham nosozlik emas;
   - bir tarmoqdagi kompyuterga yo'l bitta hop bo'ladi.
-- Har paketda **TTL** (time to live) bor: uni yuboruvchi belgilaydi, ko'pi bilan 255. Har rauter uni 1 ga kamaytiradi; 0 ga yetsa paket tashlab yuboriladi — adashgan paket tarmoqda abadiy aylanmaydi. Linux'dagi `traceroute` odatda 30 hopgacha tekshiradi.
+- Har paketda **TTL** (time to live) bor: uni yuboruvchi belgilaydi, ko'pi bilan 255. Har rauter uni 1 ga kamaytiradi; 0 ga yetsa paket tashlab yuboriladi — adashgan paket tarmoqda abadiy aylanmaydi. Linux'dagi `traceroute` odatda 30 hopgacha tekshiradi. Odatiy boshlang'ich qiymat: Linux — 64, Windows — 128.
+- `mtr` — `traceroute` va `ping` birga: har hop bo'yicha kechikish va yo'qotish. Batafsil: **13 · ping va ICMP**. Paketning keyingi manzili qanday tanlanadi: **17 · Marshrut jadvallari: ip route**.
 
 ### TCP — ishonchli yetkazish
 
@@ -102,7 +103,7 @@ nc SERVER_IP 8001       # 2-kompyuter: ulanadi; yozilgan qator narigi tomonda ch
 
 ### netstat va ulanishlar
 
-- `ps` protsesslarni, **`netstat`** tarmoq holatini ko'rsatadi: kim kimga, qaysi IP, port va protokol bilan ulangan. Ubuntu'da: `sudo apt install net-tools`. Zamonaviy o'rinbosari — `ss` (**09 · Tarmoq asoslari**).
+- `ps` protsesslarni, **`netstat`** tarmoq holatini ko'rsatadi: kim kimga, qaysi IP, port va protokol bilan ulangan. Ubuntu'da: `sudo apt install net-tools`. Zamonaviy o'rinbosari — `ss` (**15 · Portlar va soketlar: ss**).
 
 | Ustun | Ma'nosi |
 | --- | --- |
@@ -112,6 +113,7 @@ nc SERVER_IP 8001       # 2-kompyuter: ulanadi; yozilgan qator narigi tomonda ch
 | `State` | TCP ulanish holati |
 
 - `ESTABLISHED` — ulanish o'rnatilgan. `TIME_WAIT` — ulanish yopilgan, tizim kechikkan paketlar uchun biroz kutyapti. UDP'da ulanish tushunchasi yo'q.
+- `CLOSE_WAIT` ko'payib borsa — ilova xatosi: qarshi tomon ulanishni yopgan, ilova esa soketni yopmayapti.
 - `unix` bilan boshlangan qatorlar tarmoqqa chiqmaydi — bitta kompyuter ichidagi dasturlar aloqasi (Unix socket).
 - Kalitlar: `-a` barchasi, `-l` faqat eshitayotganlar, `-n` raqamlar, `-p` PID va dastur, `-c` uzluksiz yangilash, `-W` keng (manzillar qirqilmaydi).
 - Portni taxmin qilmang: servis qaysi portda ishlashini uning unit faylidagi `ExecStart` qatori aytadi (masalan, `jprq http 8081` → 8081), keyin `netstat | grep 8081`. Unit fayllar: **08 · Systemd va service fayllar**.
